@@ -13,7 +13,6 @@ const eventTypeSelect = document.getElementById('eventType');
 const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
 const summaryEl = document.getElementById('summary');
-const cityTitleEl = document.getElementById('cityTitle');
 const cityMetaEl = document.getElementById('cityMeta');
 const dailyCardsEl = document.getElementById('dailyCards');
 const rankingEl = document.getElementById('ranking');
@@ -29,12 +28,6 @@ function fmt(n, d = 1) {
 
 function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v));
-}
-
-function levelLabel(score) {
-  if (score >= 70) return { text: '高', cls: 'lv-high' };
-  if (score >= 40) return { text: '中', cls: 'lv-mid' };
-  return { text: '低', cls: 'lv-low' };
 }
 
 function nearestIndex(times, targetIso) {
@@ -175,26 +168,8 @@ function scoreGreenFlash(inv, cloudCover, baseBias = 0) {
 }
 
 function formatEventTime(iso) {
-  return new Date(iso).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-function formatDateLabel(iso) {
-  return new Date(iso).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', weekday: 'short' });
-}
-
-function tempToColor(temp, minTemp, maxTemp) {
-  if (temp == null || Number.isNaN(temp)) return 'rgba(80, 90, 110, 0.22)';
-  const bands = [
-    '#173b8f',
-    '#245fbf',
-    '#2f8fe3',
-    '#f2c44f',
-    '#f07d2d',
-    '#d94b3d',
-  ];
-  const t = clamp((temp - minTemp) / Math.max(1e-6, maxTemp - minTemp), 0, 1);
-  const idx = Math.min(bands.length - 1, Math.floor(t * bands.length));
-  return bands[idx];
+  if (!/[Z]|[+-]\d\d:\d\d$/.test(iso)) return iso.slice(11,16);
+  return new Date(iso).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Shanghai' });
 }
 
 function buildDayProfileFromHourly(hourly, day) {
@@ -220,215 +195,6 @@ function buildDayProfileFromHourly(hourly, day) {
     minTemp: temps.length ? Math.min(...temps) : null,
     maxTemp: temps.length ? Math.max(...temps) : null,
   };
-}
-
-function buildSyntheticDayProfile(city, day, baseM, topM, centerDiff, persistence) {
-  const altitudes = LEVELS.map(pressureToAltitudeM);
-  const hours = Array.from({ length: 24 }, (_, i) => i);
-  const grid = altitudes.map(() => Array(24).fill(null));
-  const latBias = clamp((city.lat - 20) / 20, 0, 1);
-  const coastalBias = city.coastal ? 1 : 0;
-  const seedBase = [...String(city.id), ...String(day)].reduce((acc, ch, idx) => acc + ch.charCodeAt(0) * (idx + 1), 0);
-
-  for (let h = 0; h < 24; h += 1) {
-    const diurnal = Math.cos(((h - 15) / 24) * Math.PI * 2) * (2.2 - latBias * 0.8);
-    const surface = 21 - latBias * 8 + coastalBias * 1.2 + diurnal + (seededValue(seedBase + h * 7) - 0.5) * 0.8;
-    const peakKm = ((baseM + topM) / 2) / 1000;
-    const widthKm = Math.max(0.35, (topM - baseM) / 1000);
-    for (let li = 0; li < altitudes.length; li += 1) {
-      const altKm = altitudes[li] / 1000;
-      const lapse = 5.8 + li * 0.7;
-      const bump = centerDiff * Math.exp(-Math.pow((altKm - peakKm) / widthKm, 2));
-      const coolTop = Math.max(0, altKm - peakKm) * (1.2 + latBias * 0.3);
-      grid[li][h] = surface - lapse * altKm + bump - coolTop + persistence * 0.3;
-    }
-  }
-
-  const temps = grid.flat().filter((v) => Number.isFinite(v));
-  return {
-    day,
-    hours,
-    altitudes,
-    grid,
-    minTemp: temps.length ? Math.min(...temps) : null,
-    maxTemp: temps.length ? Math.max(...temps) : null,
-  };
-}
-
-function buildInterpolatedSlices(profile, slicesPerLayer = 4) {
-  const altitudes = [];
-  const grid = [];
-  const weights = [];
-  for (let i = 0; i < profile.altitudes.length - 1; i += 1) {
-    const a1 = profile.altitudes[i];
-    const a2 = profile.altitudes[i + 1];
-    const t1 = profile.grid[i];
-    const t2 = profile.grid[i + 1];
-    for (let s = 0; s < slicesPerLayer; s += 1) {
-      const frac = s / slicesPerLayer;
-      altitudes.push(a1 + (a2 - a1) * frac);
-      grid.push(t1.map((v, h) => {
-        const v1 = v;
-        const v2 = t2[h];
-        if (!Number.isFinite(v1) || !Number.isFinite(v2)) return null;
-        return v1 + (v2 - v1) * frac;
-      }));
-      weights.push(1 - frac * 0.22);
-    }
-  }
-  altitudes.push(profile.altitudes[profile.altitudes.length - 1]);
-  grid.push(profile.grid[profile.grid.length - 1].slice());
-  weights.push(1);
-
-  const temps = grid.flat().filter((v) => Number.isFinite(v));
-  return {
-    altitudes,
-    grid,
-    weights,
-    minTemp: temps.length ? Math.min(...temps) : null,
-    maxTemp: temps.length ? Math.max(...temps) : null,
-  };
-}
-
-function renderTemperatureHeatmap(cityData) {
-  const root = document.getElementById('temperatureHeatmap');
-  const note = document.getElementById('heatmapMeta');
-  if (!root || !cityData) return;
-
-  const day = cityData.daily?.[0];
-  const profile = day?.profile || null;
-  if (!profile?.grid?.length) {
-    root.innerHTML = '<div class="heatmap-empty">暂无剖面数据</div>';
-    if (note) note.textContent = '当前城市没有可用的小时级分层温度数据。';
-    return;
-  }
-
-  const width = 1040;
-  const height = 560;
-  const padL = 86;
-  const padR = 24;
-  const padT = 34;
-  const padB = 44;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
-  const cellW = plotW / 24;
-  const smoothProfile = buildInterpolatedSlices(profile, 5);
-  const cellH = plotH / smoothProfile.altitudes.length;
-  const minTemp = smoothProfile.minTemp ?? 0;
-  const maxTemp = smoothProfile.maxTemp ?? 1;
-  const minAlt = smoothProfile.altitudes[0];
-  const maxAlt = smoothProfile.altitudes[smoothProfile.altitudes.length - 1];
-  const altLabels = profile.altitudes.map((m) => `${Math.round(m)}m`);
-  const hourLabels = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
-  const contours = [];
-  const contourStart = Math.floor(minTemp / 2) * 2;
-  const contourEnd = Math.ceil(maxTemp / 2) * 2;
-
-  const altitudeToY = (alt) => padT + (1 - (alt - minAlt) / Math.max(1, maxAlt - minAlt)) * plotH;
-  const hourToX = (h) => padL + h * cellW + cellW / 2;
-  const contourAltitudeAtHour = (targetTemp, hourIdx, prevAlt) => {
-    const samples = [];
-    for (let r = 0; r < smoothProfile.altitudes.length - 1; r += 1) {
-      const a1 = smoothProfile.altitudes[r];
-      const a2 = smoothProfile.altitudes[r + 1];
-      const t1 = smoothProfile.grid[r][hourIdx];
-      const t2 = smoothProfile.grid[r + 1][hourIdx];
-      if (!Number.isFinite(t1) || !Number.isFinite(t2)) continue;
-      const crosses = (t1 - targetTemp) * (t2 - targetTemp) <= 0;
-      if (!crosses) continue;
-      const ratio = Math.abs(t2 - t1) < 1e-6 ? 0.5 : (targetTemp - t1) / (t2 - t1);
-      const alt = a1 + clamp(ratio, 0, 1) * (a2 - a1);
-      samples.push(alt);
-    }
-    if (!samples.length) return null;
-    if (prevAlt == null) return samples[0];
-    samples.sort((a, b) => Math.abs(a - prevAlt) - Math.abs(b - prevAlt));
-    return samples[0];
-  };
-
-  const buildContourPath = (targetTemp) => {
-    let d = '';
-    let prevAlt = null;
-    let drawing = false;
-    for (let h = 0; h < 24; h += 1) {
-      const alt = contourAltitudeAtHour(targetTemp, h, prevAlt);
-      if (alt == null) {
-        drawing = false;
-        prevAlt = null;
-        continue;
-      }
-      const x = hourToX(h);
-      const y = altitudeToY(alt);
-      if (!drawing) {
-        d += `M ${x.toFixed(1)} ${y.toFixed(1)} `;
-        drawing = true;
-      } else {
-        d += `L ${x.toFixed(1)} ${y.toFixed(1)} `;
-      }
-      prevAlt = alt;
-    }
-    return d.trim();
-  };
-
-  for (let t = contourStart; t <= contourEnd; t += 2) {
-    const path = buildContourPath(t);
-    if (path) contours.push({ temp: t, path });
-  }
-
-  const cells = [];
-  for (let r = 0; r < smoothProfile.altitudes.length; r += 1) {
-    for (let c = 0; c < 24; c += 1) {
-      const temp = smoothProfile.grid[r][c];
-      const x = padL + c * cellW;
-      const y = padT + r * cellH;
-      const opacity = temp == null ? 0.12 : smoothProfile.weights[r] ?? 1;
-      cells.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cellW + 0.7).toFixed(1)}" height="${(cellH + 0.7).toFixed(1)}" fill="${tempToColor(temp, minTemp, maxTemp)}" fill-opacity="${opacity.toFixed(2)}"></rect>`);
-    }
-  }
-
-  const xTicks = hourLabels.filter((_, h) => h % 3 === 0).map((label, h) => {
-    const x = padL + h * 3 * cellW + 2;
-    return `<g><line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/><text x="${x.toFixed(1)}" y="${height - 14}" class="heatmap-axis">${label}</text></g>`;
-  }).join('');
-
-  const yTicks = altLabels.map((label, i) => {
-    const y = padT + i * cellH + cellH / 2 + 4;
-    return `<g><line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.05)"/><text x="${padL - 10}" y="${y.toFixed(1)}" text-anchor="end" class="heatmap-axis">${label}</text></g>`;
-  }).join('');
-
-  const contourSvg = contours.map(({ temp, path }) => {
-    const color = temp >= 0 ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.22)';
-    return `<g><path d="${path}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="${padL + 4}" y="${altitudeToY(smoothProfile.altitudes[0]) - 6}" class="heatmap-axis">${temp}°</text></g>`;
-  }).join('');
-
-  const bandLabels = ['极冷', '偏冷', '微冷', '微暖', '偏暖', '极暖'];
-  const bandTemps = Array.from({ length: 6 }, (_, i) => minTemp + (i + 0.5) * ((maxTemp - minTemp) / 6));
-  const legendStops = bandLabels.map((label, i) => {
-    const c = tempToColor(bandTemps[i], minTemp, maxTemp);
-    const low = minTemp + (i * (maxTemp - minTemp)) / 6;
-    const high = minTemp + ((i + 1) * (maxTemp - minTemp)) / 6;
-    return `<div class="heatmap-legend-item"><span class="heatmap-swatch" style="background:${c}"></span><span>${label} ${fmt(low, 1)}–${fmt(high, 1)}°C</span></div>`;
-  }).join('');
-
-  root.innerHTML = `
-    <div class="heatmap-frame">
-      <svg viewBox="0 0 ${width} ${height}" class="heatmap-svg" role="img" aria-label="时间海拔温度剖面图">
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="18" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.09)"></rect>
-        ${cells.join('')}
-        ${xTicks}
-        ${yTicks}
-        ${contourSvg}
-        <text x="${padL}" y="${padT - 10}" class="heatmap-title">${day ? formatDateLabel(day.day) : ''} · 时间-海拔温度剖面</text>
-        <text x="${padL}" y="${height - 6}" class="heatmap-axis">时间</text>
-        <text x="12" y="${padT + plotH / 2}" class="heatmap-axis" transform="rotate(-90 12 ${padT + plotH / 2})">海拔</text>
-      </svg>
-      <div class="heatmap-legend">${legendStops}</div>
-    </div>
-  `;
-
-  if (note) {
-    note.textContent = `横轴为时间，纵轴为海拔；颜色从蓝到红表示温度从低到高，并叠加等温线。当前剖面：${day ? formatDateLabel(day.day) : '—'}。`;
-  }
 }
 
 async function fetchJson(url) {
@@ -469,26 +235,6 @@ function renderCityOptions(groups) {
   `;
 }
 
-function ensureHeatmapProfiles(cityData) {
-  if (!cityData?.daily?.length) return cityData;
-  if (cityData.daily.some((day) => day.profile)) return cityData;
-  const city = cityData.city;
-  return {
-    ...cityData,
-    daily: cityData.daily.map((day) => ({
-      ...day,
-      profile: buildSyntheticDayProfile(
-        city,
-        day.day,
-        day.daytime?.window?.best?.baseM ?? 180,
-        day.daytime?.window?.best?.topM ?? 620,
-        day.daytime?.window?.best?.centerDiffCPerKm ?? 1.2,
-        day.daytime?.window?.persistence ?? 0.2,
-      ),
-    })),
-  };
-}
-
 async function mapLimit(items, limit, mapper) {
   const results = new Array(items.length);
   let index = 0;
@@ -514,124 +260,36 @@ function seededValue(seed) {
   return x - Math.floor(x);
 }
 
-function addHours(base, hours) {
-  return new Date(base.getTime() + hours * 3600 * 1000);
-}
-
-function makeIso(date, hour, minute = 0) {
-  const d = new Date(date);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
-
+// Demo only. Run the same detection and scoring as the GFS path.
 function buildSyntheticForecast(city, startDate = new Date()) {
-  const days = [];
-  const latBias = clamp((city.lat - 20) / 20, 0, 1);
-  const coastalBias = city.coastal ? 1 : 0;
-  const seedBase = [...String(city.id)].reduce((acc, ch, idx) => acc + ch.charCodeAt(0) * (idx + 1), 0);
-
-  for (let d = 0; d < 7; d += 1) {
-    const day = new Date(startDate);
-    day.setDate(day.getDate() + d);
-
-    const season = 0.5 + 0.5 * Math.sin((day.getMonth() / 12) * Math.PI * 2);
-    const rng = (n) => seededValue(seedBase + d * 97 + n);
-    const sunriseHour = 6 + Math.round((1 - latBias) * 20) / 20;
-    const sunsetHour = 18 + Math.round(latBias * 20) / 20;
-    const sunrise = makeIso(day, Math.max(5, Math.min(7, sunriseHour)), 20 + Math.round(rng(1) * 20));
-    const sunset = makeIso(day, Math.max(17, Math.min(19, sunsetHour)), 10 + Math.round(rng(2) * 30));
-
-    const strengthBase = 0.6 + coastalBias * 0.8 + latBias * 0.5 + season * 0.3 + rng(3) * 0.6;
-    const baseM = 180 + Math.round(rng(4) * 1000 + (1 - coastalBias) * 180);
-    const topM = baseM + 140 + Math.round(rng(5) * 320);
-    const persistence = clamp(0.08 + coastalBias * 0.22 + latBias * 0.12 + rng(6) * 0.18, 0, 0.8);
-    const meanStrength = strengthBase + rng(7) * 1.0;
-    const centerDiff = clamp(meanStrength + rng(13) * 0.8, 0.2, 5.5);
-    const mirageScore = Math.round(clamp(10 + 16 * coastalBias + 10 * latBias + 18 * persistence + 9 * centerDiff, 0, 100));
-    const sunriseGreen = Math.round(clamp(6 + 10 * coastalBias + 12 * persistence + 14 * rng(8), 0, 100));
-    const sunsetGreen = Math.round(clamp(8 + 10 * coastalBias + 10 * persistence + 14 * rng(9), 0, 100));
-    const sunriseCloud = Math.round(clamp(35 + 30 * rng(10) - 12 * coastalBias, 0, 100));
-    const sunsetCloud = Math.round(clamp(35 + 28 * rng(11) - 10 * coastalBias, 0, 100));
-    const seaTemp = city.coastal ? Math.round((12 + 18 * season + rng(12) * 5) * 10) / 10 : null;
-    const seaContrast = city.coastal ? Math.round((Math.abs((seaTemp ?? 0) - (18 - latBias * 8)) * 10)) / 10 : null;
-
-    days.push({
-      day: day.toISOString().slice(0, 10),
-      sunrise: {
-        time: sunrise,
-        inversion: {
-          baseM: baseM * 0.9,
-          peakM: (baseM + topM) / 2,
-          topM: topM * 0.95,
-          thicknessM: Math.max(120, topM - baseM),
-          strengthCPerKm: Math.max(0.3, meanStrength + 0.2),
-          centerDiffCPerKm: centerDiff,
-        },
-        lowInversion: {
-          baseM,
-          peakM: (baseM + topM) / 2,
-          topM,
-          thicknessM: topM - baseM,
-          strengthCPerKm: meanStrength,
-          centerDiffCPerKm: centerDiff,
-        },
-        cloudCover: sunriseCloud,
-        greenScore: sunriseGreen,
-      },
-      sunset: {
-        time: sunset,
-        inversion: {
-          baseM: baseM * 0.95,
-          peakM: (baseM + topM) / 2,
-          topM: topM * 1.02,
-          thicknessM: Math.max(120, topM - baseM),
-          strengthCPerKm: Math.max(0.3, meanStrength + 0.1),
-          centerDiffCPerKm: centerDiff,
-        },
-        lowInversion: {
-          baseM,
-          peakM: (baseM + topM) / 2,
-          topM,
-          thicknessM: topM - baseM,
-          strengthCPerKm: meanStrength,
-          centerDiffCPerKm: centerDiff,
-        },
-        cloudCover: sunsetCloud,
-        greenScore: sunsetGreen,
-      },
-      daytime: {
-        window: {
-          best: {
-            baseM,
-            peakM: (baseM + topM) / 2,
-            topM,
-            thicknessM: topM - baseM,
-            strengthCPerKm: meanStrength,
-            centerDiffCPerKm: centerDiff,
-            lowLevel: true,
-          },
-          persistence,
-          meanStrength,
-          lowestBase: baseM,
-          hours: 12,
-        },
-        mirageScore,
-        seaTemp,
-        seaContrast,
-      },
-      bestGreenScore: Math.max(sunriseGreen, sunsetGreen),
-      profile: buildSyntheticDayProfile(city, day.toISOString().slice(0, 10), baseM, topM, centerDiff, persistence),
-      source: 'synthetic-fallback',
-    });
+  const daily = { time: [], sunrise: [], sunset: [] };
+  const hourly = { time: [], cloud_cover: [] };
+  for (const p of LEVELS) hourly[`temperature_${p}hPa`] = [];
+  const sea = [];
+  const seed = [...city.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(+startDate + (i * 24 + 8) * 3600000);
+    const day = date.toISOString().slice(0, 10);
+    const random = n => seededValue(seed + Math.floor(+date / 86400000) * 97 + n);
+    daily.time.push(day);
+    daily.sunrise.push(day + 'T06:20');
+    daily.sunset.push(day + 'T18:10');
+    const peak = random(1) < .7 ? 1 : 2;
+    const center = 6 + random(2) * 12;
+    const width = 2 + random(3) * 4;
+    for (let h = 0; h < 24; h++) {
+      hourly.time.push(day + 'T' + pad(h) + ':00');
+      hourly.cloud_cover.push(Math.round(random(20 + h) * 90));
+      sea.push(22 - (city.lat - 25) * .4 + random(5));
+      const surface = 36 - city.lat * .55 + 4 * Math.cos((h - 15) * Math.PI / 12);
+      LEVELS.forEach((p, j) => {
+        const warm = j === peak ? (5 + 5 * random(4)) * Math.exp(-(((h - center) / width) ** 2)) : 0;
+        hourly[`temperature_${p}hPa`].push(surface - pressureToAltitudeM(p) * .006 + warm);
+      });
+    }
   }
-
-  return {
-    city,
-    coastal: city.coastal,
-    generatedAt: new Date().toISOString(),
-    daily: days,
-    source: 'synthetic-fallback',
-  };
+  const marine = city.coastal ? { hourly: { time: hourly.time, sea_surface_temperature: sea } } : null;
+  return { ...buildCityForecast(city, { hourly, daily }, marine), source: 'synthetic-fallback' };
 }
 
 async function loadStaticForecast() {
@@ -752,152 +410,256 @@ function selectMetricRow(day) {
   return { score: day.daytime.mirageScore, inv: day.daytime.window.best, label: '白天海市蜃楼' };
 }
 
-function getRankMetric(cityData) {
-  const today = cityData.daily[0];
-  return selectMetricRow(today).score;
+const el = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const palette = ['#213d80','#327cb3','#6bc7c9','#f1e6ac','#ffa061','#dc4635'];
+let dayIndex = 0, hour = 12, zoom = false;
+let selected, profile, segments;
+
+function canvas(id) {
+  const node = el(id);
+  const w = node.clientWidth, h = node.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  node.width = w * ratio;
+  node.height = h * ratio;
+  const c = node.getContext('2d');
+  c.scale(ratio, ratio);
+  c.font = '11px monospace';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#48616c';
+  return { c, w, h };
 }
 
-function renderSummary() {
-  const rows = allCityData.map((x) => {
-    const today = x.daily[0];
-    const metric = selectMetricRow(today);
-    return { city: x.city.name, score: metric.score, day: today, coastal: x.coastal };
+function line(c, x, y, endX, endY, color, width = 1) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(endX, endY);
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+function draw() {
+  if (!selected) return;
+  const { c, w, h } = canvas('map');
+  const curve = canvas('curve');
+  if (!profile) {
+    c.fillText('暂无逐小时分层数据', 45, h / 2);
+    return;
+  }
+  const { grid, altitudes } = profile;
+  const values = grid.flat().filter(Number.isFinite);
+  const min = Math.floor(Math.min(...values)), max = Math.ceil(Math.max(...values));
+  const ceiling = zoom ? 2000 : 5600;
+  const step = (w - 42) / 24;
+  const x = i => 42 + i * step;
+  const y = z => h - 24 - z / ceiling * (h - 38);
+  const color = t => {
+    const k = clamp((t - min) / (max - min || 1), 0, 1) * (palette.length - 1);
+    const i = Math.min(Math.floor(k), palette.length - 2);
+    return 'rgb(' + [1,3,5].map(offset => {
+      const channel = j => parseInt(palette[j].slice(offset, offset + 2), 16);
+      return Math.round(channel(i) + (channel(i + 1) - channel(i)) * (k - i));
+    }).join(',') + ')';
+  };
+  el('scale').innerHTML = values.length ? `${min}° <em style="background:linear-gradient(90deg,${palette})"></em> ${max}°C` : '缺测';
+  c.save();
+  c.beginPath();
+  c.rect(42, 14, w - 42, h - 38);
+  c.clip();
+  c.fillStyle = '#dfe5e6';
+  c.fillRect(42, 14, w, h);
+  for (let i = 0; i < 24; i++) {
+    for (let j = 1; j < grid.length; j++) {
+      const a = grid[j-1][i], b = grid[j][i];
+      if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+      const bottom = y(altitudes[j-1]), top = y(altitudes[j]);
+      const gradient = c.createLinearGradient(0, bottom, 0, top);
+      for (let n = 0; n <= 12; n++) gradient.addColorStop(n/12, color(a + (b-a)*n/12));
+      c.fillStyle = gradient;
+      c.fillRect(x(i), top, step + .5, bottom - top + .5);
+    }
+    line(c,x(i),14,x(i),h-24,'#ffffff33');
+    for (const layer of segments[i]) {
+      const top = y(layer.topM), bottom = y(layer.baseM);
+      c.fillStyle = '#10243db0';
+      c.fillRect(x(i), top, step + .4, bottom-top);
+      for (const z of [top,bottom]) line(c,x(i),z,x(i+1),z,'white',1.5);
+      line(c,x(i),y(layer.peakM),x(i+1),y(layer.peakM),'#efff4a',3);
+    }
+  }
+  // Keep the entire hour visible even on narrow screens.
+  for (const edge of [x(hour),x(hour+1)]) {
+    line(c,edge,14,edge,h-24,'#10263a',3);
+    line(c,edge,14,edge,h-24,'white',1);
+  }
+  const focus = strongestSegment(segments[hour]);
+  if (focus && focus.peakM <= ceiling) {
+    const mid = x(hour + .5), z = y(focus.peakM);
+    const left = mid < x(12) ? mid + 18 : mid - 85;
+    line(c,mid,z,left+33,z,'#10263a',5);
+    line(c,mid,z,left+33,z,'#efff4a',2);
+    c.fillStyle = '#10263a';
+    c.fillRect(left,z-11,67,22);
+    c.fillStyle = '#efff4a';
+    c.textAlign = 'center';
+    c.fillText(Math.round(focus.peakM)+' m',left+33,z);
+  }
+  c.restore();
+  c.textAlign = 'right';
+  for (let z = 0; z <= ceiling; z += zoom ? 500 : 1000) {
+    c.fillText(z || '0 m',36,y(z));
+    line(c,42,y(z),w,y(z),'#ffffff55');
+  }
+  c.textAlign = 'center';
+  for (let i = 0; i < 24; i += w < 450 ? 4 : 2) c.fillText(pad(i), x(i+.5), h-9);
+  c.fillText('时', w-7, h-9);
+  drawCurve(curve, min, max);
+}
+
+function drawCurve({c,w,h}, min, max) {
+  const y = z => h-16 - z/5600*(h-32);
+  const x = t => 49 + (t-min)/(max-min || 1)*(w-99);
+  for (const layer of segments[hour]) {
+    c.fillStyle = '#dbe9ec';
+    c.fillRect(0,y(layer.topM),w,y(layer.baseM)-y(layer.topM));
+    line(c,0,y(layer.peakM),w,y(layer.peakM),'#efff4a',7);
+  }
+  let prev;
+  profile.altitudes.forEach((z,j) => {
+    const t = profile.grid[j][hour];
+    line(c,40,y(z),w-43,y(z),'#173c5022');
+    c.fillStyle = '#48616c';
+    c.fillText(Math.round(z)+'m',0,y(z));
+    c.fillText(Number.isFinite(t) ? fmt(t)+'°' : '—', w-40,y(z));
+    if (!Number.isFinite(t)) { prev = null; return; }
+    if (prev) line(c,x(prev.t),y(prev.z),x(t),y(z),t > prev.t ? '#ed5327' : '#17476b',2.5);
+    c.beginPath();
+    c.arc(x(t),y(z),3.5,0,2*Math.PI);
+    c.fillStyle = '#122f45';
+    c.fill();
+    prev = { t,z };
   });
-
-  const top = [...rows].sort((a, b) => b.score - a.score)[0];
-  const coastalRows = rows.filter((r) => r.coastal);
-  const coastalTop = coastalRows.sort((a, b) => b.day.daytime.mirageScore - a.day.daytime.mirageScore)[0];
-  const dayInversionCount = allCityData.filter((x) => x.daily[0].daytime.window.best).length;
-
-  summaryEl.innerHTML = `
-    <div class="kpi">
-      <div class="kpi-title">当前关注项最高城市</div>
-      <div class="kpi-value">${top ? top.city : '-'}</div>
-      <div class="kpi-sub">${eventTypeSelect.value === 'sunrise' ? '日出绿闪' : eventTypeSelect.value === 'sunset' ? '日落绿闪' : '白天海市蜃楼'} · 评分 ${top ? top.score : '-'}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-title">沿海城市白天海市蜃楼最高</div>
-      <div class="kpi-value">${coastalTop ? coastalTop.city : '-'}</div>
-      <div class="kpi-sub">评分 ${coastalTop ? coastalTop.day.daytime.mirageScore : '-'}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-title">今日检测到低空逆温的城市数</div>
-      <div class="kpi-value">${dayInversionCount}/${allCityData.length}</div>
-      <div class="kpi-sub">白天窗口（从日出到日落）</div>
-    </div>
-  `;
 }
 
-function renderRanking() {
-  const rows = [...allCityData].sort((a, b) => getRankMetric(b) - getRankMetric(a));
-  rankingEl.innerHTML = rows.map((x, i) => {
-    const today = x.daily[0];
-    const metric = selectMetricRow(today);
-    const greenTop = Math.max(today.sunrise.greenScore, today.sunset.greenScore);
-    const lv = levelLabel(metric.score);
-    return `
-      <div class="rank-row">
-        <div class="rank-num">#${i + 1}</div>
-        <div>${x.city.name}</div>
-        <div>${metric.label} ${metric.score} · 双端绿闪 ${greenTop}</div>
-        <span class="badge ${lv.cls}">${lv.text}</span>
-      </div>
-    `;
-  }).join('');
+function setHour(value) {
+  hour = (value + 24) % 24;
+  const layer = strongestSegment(segments[hour] || []);
+  const complete = profile?.grid.every(row => Number.isFinite(row[hour]));
+  el('time').textContent = pad(hour) + ':00';
+  el('map').setAttribute('aria-valuenow', hour);
+  el('hit').textContent = layer ? '峰值 '+Math.round(layer.peakM)+' m' : complete ? '未检出逆温' : '数据不足';
+  el('stats').textContent = layer
+    ? `最强层 ${fmt(layer.baseM,0)}–${fmt(layer.topM,0)} m · 厚 ${fmt(layer.thicknessM,0)} m · ${fmt(layer.strengthCPerKm)} °C/km`
+    : '左低右高 · 橙线表示随高度升温';
+  draw();
 }
 
-function renderCity(cityData) {
-  const city = cityData.city;
-  const safeCityData = ensureHeatmapProfiles(cityData);
-  cityTitleEl.textContent = `${city.name} · 未来 7 天峰值型逆温与海市蜃楼/绿闪倾向`;
-  cityMetaEl.textContent = `${city.coastal ? '沿海城市' : '内陆对照'} · 单格点坐标 ${city.lat.toFixed(2)}, ${city.lon.toFixed(2)} · 逆温口径：单点剖面低温→高温→低温峰值型 · 海温${city.coastal ? '已尝试接入' : '不适用'}`;
-  renderTemperatureHeatmap(safeCityData);
-
-  dailyCardsEl.innerHTML = safeCityData.daily.map((d) => {
-    const dayMetric = d.daytime.mirageScore;
-    const sunriseInv = d.sunrise.lowInversion || d.sunrise.inversion;
-    const sunsetInv = d.sunset.lowInversion || d.sunset.inversion;
-    const mirageLv = levelLabel(d.daytime.mirageScore);
-    const sunriseLv = levelLabel(d.sunrise.greenScore);
-    const sunsetLv = levelLabel(d.sunset.greenScore);
-
-    const invText = d.daytime.window.best
-      ? `${fmt(d.daytime.window.best.baseM, 0)} m → 峰值 ${fmt(d.daytime.window.best.peakM, 0)} m → ${fmt(d.daytime.window.best.topM, 0)} m · 中心反向温差 ${fmt(d.daytime.window.best.centerDiffCPerKm, 2)} °C/km`
-      : '无明显峰值型逆温';
-
-    return `
-      <article class="card">
-        <h3>${formatDateLabel(d.day)}</h3>
-        <div>白天海市蜃楼：<span class="badge ${mirageLv.cls}">${d.daytime.mirageScore}</span></div>
-        <div>日出绿闪：<span class="badge ${sunriseLv.cls}">${d.sunrise.greenScore}</span> · ${sunriseInv ? '有逆温' : '无逆温'}</div>
-        <div>日落绿闪：<span class="badge ${sunsetLv.cls}">${d.sunset.greenScore}</span> · ${sunsetInv ? '有逆温' : '无逆温'}</div>
-        <div>日间低空逆温：${invText}</div>
-        <div>持续性：${fmt(d.daytime.window.persistence * 100, 0)}%</div>
-        <div>海温：${fmt(d.daytime.seaTemp, 1)}°C</div>
-        <div>海气温差：${d.daytime.seaContrast == null ? '-' : `${fmt(d.daytime.seaContrast, 1)}°C`}</div>
-        <div>日出：${formatEventTime(d.sunrise.time)} / 日落：${formatEventTime(d.sunset.time)}</div>
-      </article>
-    `;
-  }).join('');
+function renderDay() {
+  const day = selected.daily[dayIndex];
+  profile = day.profile?.grid?.length === LEVELS.length ? day.profile : null;
+  segments = Array.from({length:24}, (_,h) => profile ? detectInversionSegments(
+    Object.fromEntries(LEVELS.map((p,j) => [p,profile.grid[j][h]]))) : []);
+  const hits = segments.flatMap((list,h) => list.length ? [h] : []);
+  el('hours').textContent = profile ? `检出逆温 ${hits.length} 小时 · 点按或拖动查看逐时温度` : '';
+  el('date').textContent = day.day;
+  el('scale').textContent = '';
+  const {inv,label,score} = selectMetricRow(day);
+  const {seaTemp,seaContrast,window} = day.daytime;
+  el('window').innerHTML = `<strong>${label}　${score} 分</strong>
+    <span>${inv ? '层底 / 峰 / 顶　'+[inv.baseM,inv.peakM,inv.topM].map(v=>fmt(v,0)).join(' / ')+' m' : '窗口内无明显逆温'}</span>
+    <span>日间持续率 ${fmt(window.persistence*100,0)}%</span>
+    <span>日出 ${formatEventTime(day.sunrise.time)}　日落 ${formatEventTime(day.sunset.time)}</span>
+    ${seaTemp == null ? '' : `<span>海温 ${fmt(seaTemp)}°C　海气温差 ${fmt(seaContrast)}°C</span>`}`;
+  const nearest = event => {
+    const [h,m] = formatEventTime(event.time).split(':').map(Number);
+    return Math.round(h+m/60);
+  };
+  const mode = eventTypeSelect.value;
+  const daylight = hits.filter(h => h >= nearest(day.sunrise) && h <= nearest(day.sunset));
+  const best = daylight.sort((a,b) => strongestSegment(segments[b],true).strengthCPerKm - strongestSegment(segments[a],true).strengthCPerKm)[0];
+  setHour(mode === 'daytime' ? best ?? hits[0] ?? 12 : nearest(day[mode]));
 }
 
 function updateAllViews() {
-  if (!allCityData.length) return;
-  const cityId = citySelect.value || allCityData[0].city.id;
-  const cityData = allCityData.find((x) => x.city.id === cityId) || allCityData[0];
-  renderSummary();
-  renderRanking();
-  renderCity(cityData);
+  selected = allCityData.find(x => x.city.id === citySelect.value) || allCityData[0];
+  const {city,daily} = selected;
+  dayIndex = Math.min(dayIndex,daily.length-1);
+  cityMetaEl.textContent = `${city.coastal ? '沿海' : '内陆'}　${fmt(city.lat,2)}°N　${fmt(city.lon,2)}°E`;
+  dailyCardsEl.innerHTML = daily.map((day,i) => {
+    const {score} = selectMetricRow(day);
+    return `<button data-index="${i}" aria-pressed="${i===dayIndex}">${day.day.slice(5).replace('-','/')}<strong>${score}</strong></button>`;
+  }).join('');
+  el('week').innerHTML = '<div>日期<span>海市蜃楼</span><span>日出绿闪</span><span>日落绿闪</span><span>日间持续</span></div>' +
+    daily.map((d,i) => `<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5)}
+    <b>${d.daytime.mirageScore}</b><span>${d.sunrise.greenScore}</span><span>${d.sunset.greenScore}</span><span>${fmt(d.daytime.window.persistence*100,0)}%</span></button>`).join('');
+  const rows = allCityData.flatMap(x => {
+    const d = x.daily.find(day => day.day === daily[dayIndex].day);
+    return d ? [{city:x.city,score:selectMetricRow(d).score,inv:d.daytime.window.best}] : [];
+  }).sort((a,b)=>b.score-a.score);
+  summaryEl.textContent = daily[dayIndex].day.slice(5)+' · '+selectMetricRow(daily[dayIndex]).label+'　日间逆温 '+rows.filter(x=>x.inv).length+'/'+rows.length+' 城';
+  rankingEl.innerHTML = rows.map(({city:c,score},i) => `<button data-city="${c.id}" aria-pressed="${city.id===c.id}">
+    <small>${pad(i+1)}</small>${c.name}<meter min="0" max="100" value="${score}"></meter><b>${score}</b></button>`).join('');
+  renderDay();
 }
 
 async function load() {
-  statusEl.textContent = '正在加载城市池与缓存数据…';
   refreshBtn.disabled = true;
   try {
-    const catalog = await loadCityCatalog();
-    displayCatalog = buildDisplayCatalog(catalog);
-    renderCityOptions(displayCatalog);
-
+    displayCatalog = buildDisplayCatalog(await loadCityCatalog());
     const cached = await loadStaticForecast();
-    if (cached?.length) {
-      const cachedMap = new Map(cached.map((item) => [item.city?.id ?? item.city?.name, item]));
-      allCityData = displayCatalog.merged
-        .map((city) => cachedMap.get(city.id))
-        .filter(Boolean)
-        .map((cityData) => ensureHeatmapProfiles(cityData));
-      if (!allCityData.length) {
-        allCityData = displayCatalog.merged.map((city) => buildSyntheticForecast(city));
-      }
-      if (!citySelect.value) citySelect.value = allCityData[0].city.id;
-      updateAllViews();
-      statusEl.textContent = `已加载缓存数据：${new Date().toLocaleString('zh-CN', { hour12: false })}`;
-      return;
-    }
-
-    allCityData = displayCatalog.merged.map((city) => buildSyntheticForecast(city));
-    if (!citySelect.value) citySelect.value = allCityData[0].city.id;
+    const previous = citySelect.value;
+    const available = new Map(cached?.filter(x=>x.daily?.length).map(x=>[x.city.id,x]));
+    allCityData = displayCatalog.merged.map(c=>available.get(c.id)).filter(Boolean);
+    const demo = !allCityData.length;
+    if (demo) allCityData = displayCatalog.merged.map(city=>buildSyntheticForecast(city));
+    const enabled = c => demo || available.has(c.id);
+    renderCityOptions({topPopulation:displayCatalog.topPopulation.filter(enabled), coastalMajor:displayCatalog.coastalMajor.filter(enabled)});
+    citySelect.value = allCityData.find(x=>x.city.id===previous)?.city.id ?? allCityData[0].city.id;
+    statusEl.textContent = demo ? '离线模拟 · 非实时预报' : '本地缓存';
     updateAllViews();
-    statusEl.textContent = `已启用离线估计（人口前 50 + 沿海主要城市，${displayCatalog.merged.length} 城市可用）`;
-  } catch (err) {
-    console.error(err);
-    try {
-      const catalog = await loadCityCatalog();
-      displayCatalog = buildDisplayCatalog(catalog);
-      renderCityOptions(displayCatalog);
-      allCityData = displayCatalog.merged.map((city) => buildSyntheticForecast(city));
-      if (!citySelect.value) citySelect.value = allCityData[0].city.id;
-      updateAllViews();
-      statusEl.textContent = `加载失败，已切换为离线估计：${err.message}`;
-    } catch (fallbackErr) {
-      statusEl.textContent = `加载失败：${fallbackErr.message}`;
-    }
+  } catch (error) {
+    console.error(error);
+    statusEl.textContent = '加载失败，请刷新重试';
   } finally {
     refreshBtn.disabled = false;
   }
 }
 
-citySelect.addEventListener('change', updateAllViews);
-eventTypeSelect.addEventListener('change', updateAllViews);
-refreshBtn.addEventListener('click', load);
-
+for (const node of [dailyCardsEl,el('week')]) node.onclick = e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  dayIndex = Number(button.dataset.index);
+  updateAllViews();
+  node.children[dayIndex + Number(node.id==='week')].focus({preventScroll:true});
+};
+rankingEl.onclick = e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  citySelect.value = button.dataset.city;
+  updateAllViews();
+  citySelect.scrollIntoView({block:'start'});
+};
+el('prev').onclick = () => setHour(hour-1);
+el('next').onclick = () => setHour(hour+1);
+el('zoom').onclick = () => {
+  zoom = !zoom;
+  el('zoom').textContent = zoom ? '显示全高' : '低空放大';
+  draw();
+};
+const map = el('map');
+function pick(e) {
+  if (profile) setHour(clamp(Math.floor((e.clientX-map.getBoundingClientRect().left-42)*24/(map.clientWidth-42)),0,23));
+}
+map.onpointerdown = e => { map.setPointerCapture(e.pointerId); pick(e); };
+map.onpointermove = e => { if (map.hasPointerCapture(e.pointerId)) pick(e); };
+map.onkeydown = e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    setHour(hour + (e.key === 'ArrowLeft' ? -1 : 1));
+  }
+};
+new ResizeObserver(draw).observe(map);
+citySelect.onchange = eventTypeSelect.onchange = updateAllViews;
+refreshBtn.onclick = load;
 load();

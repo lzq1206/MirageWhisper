@@ -1,69 +1,50 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MirageWhisper · 逆温层与海市蜃楼/绿闪预报</title>
-  <meta name="description" content="基于 GFS 分层温度数据识别逆温层，评估未来多天海市蜃楼与绿闪可能性。" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MirageWhisper · 逆温层与大气光学观测</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div>
-        <h1>🪞 MirageWhisper</h1>
-        <p>GFS 分层温度逆温层监测 · 海市蜃楼 / 绿闪倾向判断</p>
-      </div>
-      <div class="topbar-actions">
-        <span id="status">初始化中…</span>
-        <button id="refreshBtn">刷新数据</button>
-      </div>
-    </header>
-
-    <section class="summary" id="summary"></section>
-
-    <section class="controls">
-      <label>
-        城市
-        <select id="citySelect"></select>
-      </label>
-      <label>
-        关注窗口
-        <select id="eventType">
-          <option value="daytime">白天（海市蜃楼）</option>
-          <option value="sunrise">日出（绿闪）</option>
-          <option value="sunset">日落（绿闪）</option>
-        </select>
-      </label>
-    </section>
-
-    <section class="city-panel">
-      <h2 id="cityTitle">城市详情</h2>
-      <div id="cityMeta" class="city-meta">-</div>
-      <div class="profile-block">
-        <div class="profile-head">
-          <h3>时间-海拔温度剖面</h3>
-          <div id="heatmapMeta" class="profile-meta">-</div>
-        </div>
-        <div id="temperatureHeatmap" class="heatmap-wrap"></div>
-      </div>
-      <div id="dailyCards" class="daily-cards"></div>
-    </section>
-
-    <section class="ranking-panel">
-      <h2>城市排行（按今天目标时段）</h2>
-      <div id="ranking" class="ranking"></div>
-    </section>
-
-    <footer class="footer">
-      <div>数据源：Open-Meteo GFS（多气压层温度 + 云量 + 日出日落） + Marine（海温，沿海城市尽量接入）</div>
-      <div>说明：白天海市蜃楼重点看低空逆温，绿闪则同时关注日出和日落方向的逆温条件。</div>
-    </footer>
-  </div>
-
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<header>
+<svg width="58" height="42" viewBox="0 0 58 42" aria-hidden="true">
+<path fill="#ff653b" d="M11 22a18 18 0 0 1 36 0Z"/>
+<path stroke="currentColor" stroke-width="3" d="M0 24h58M7 30h37M19 36h32"/></svg>
+<h1>MirageWhisper</h1><span>大气光学观测台</span>
+<small id="status" role="status">加载中…</small><button id="refreshBtn">↻ 刷新</button>
+</header>
+<main>
+<nav>
+<select id="citySelect" aria-label="城市"></select>
+<span id="cityMeta"></span>
+<select id="eventType" aria-label="观测窗口">
+<option value="daytime">白天 · 海市蜃楼</option>
+<option value="sunrise">日出 · 绿闪</option>
+<option value="sunset">日落 · 绿闪</option>
+</select>
+</nav>
+<div id="dailyCards"></div>
+<section>
+<div class="heading"><h2>逆温层剖面</h2><span id="date"></span><button id="zoom">低空放大</button></div>
+<div class="plots">
+<div>
+<div class="legend"><b>逆温范围</b><i></i>温度峰值 <span id="scale"></span></div>
+<canvas id="map" tabindex="0" role="slider" aria-label="逐小时温度剖面" aria-valuemin="0" aria-valuemax="23"></canvas>
+<div id="hours"></div>
+</div>
+<div class="detail">
+<div class="heading"><button id="prev" aria-label="前一小时">‹</button><strong id="time"></strong><button id="next" aria-label="后一小时">›</button><b id="hit"></b></div>
+<canvas id="curve" aria-label="所选小时垂直温度曲线"></canvas>
+<div id="stats"></div>
+</div>
+</div>
+<div id="window"></div>
+</section>
+<div class="lower">
+<section><h2>逐日观测窗口 · 评分</h2><div id="week"></div></section>
+<section><h2>城市排行</h2><div id="summary"></div><div id="ranking"></div></section>
+</div>
+<footer>MirageWhisper　/　Open-Meteo GFS · Marine　 六个气压层，标准大气估算海拔。逆温按低温 → 高温 → 低温识别，色带为层间插值。评分仅用于筛选观测窗口，不代表发生概率。离线模拟仅供演示。</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
