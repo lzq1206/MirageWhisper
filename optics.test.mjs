@@ -39,7 +39,7 @@ test('below-ground isobars are excluded and missing hours remain unscored',()=>{
 });
 test('night and elevated inversions do not inflate daylight signal',()=>{
   const hours = Array.from({length:24},(_,h)=>{
-    const p = points([10,h===0?12:9,8,7,6,5,4,9]);
+    const p = [{z:2,t:10},{z:102,t:h===0?12:9},{z:1900,t:4},{z:2200,t:9}];
     return {h,points:p,layers:detect(p)};
   });
   assert.equal(forecastDay(day,city,hours).daytime.score,0);
@@ -52,7 +52,7 @@ test('twilight accepts elevated profiles with no low samples',()=>{
 test('daylight uses adjacent intervals and discounts coarse sampling',()=>{
   const p = [{z:2,t:0},{z:102,t:2},{z:702,t:4},{z:1400,t:9}];
   const layers = lowLayers(p);
-  assert.deepEqual(layers.map(l=>l.thicknessM),[100,600]);
+  assert.deepEqual(layers.map(l=>l.thicknessM),[100,600,698]);
   assert.ok(weight(layers[0])>weight(layers[1]));
   assert.equal(twilight({points:p,layers:detect(p)}).jump,9);
 });
@@ -66,4 +66,12 @@ test('colder sea favors a low inversion only, never changes twilight',()=>{
   assert.ok(run(15).daytime.score<run(null).daytime.score);
   assert.equal(run(9).sunset.jump,run(15).sunset.jump);
   assert.equal(run(5,-2).daytime.score,0);
+});
+test('twilight includes layers up to 10 km and excludes higher layers',()=>{
+  const points = [{z:2,t:5},{z:8200,t:-30},{z:9500,t:-28},{z:10500,t:-20}];
+  assert.equal(twilight({points,layers:detect(points)}).jump,2);
+});
+test('daytime includes intervals up to 2 km and excludes higher layers',()=>{
+  const points = [{z:2,t:5},{z:1300,t:4},{z:1900,t:6},{z:2300,t:10}];
+  assert.deepEqual(lowLayers(points).map(l=>[l.baseM,l.topM]),[[1300,1900]]);
 });

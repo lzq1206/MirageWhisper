@@ -136,3 +136,16 @@ dd{grid-row:2;font-size:17px}
 #boundary b{font-size:14px}
 }
 #spacing{display:flex;flex-wrap:wrap;gap:4px 20px}
+.map-section{border-top:2px solid #142f42}
+#mapToggle,#mapLoad{border:1px solid var(--rule);padding:0 12px;border-radius:4px}
+#mapToggle{margin-left:auto}
+#mapDescription,.map-info,#mapProgress{font-size:12px;color:#526973}
+.map-frame{position:relative;height:500px;border:1px solid #cad4d5}
+#cityMap{height:100%;width:100%}
+#mapError{position:absolute;inset:0;display:grid;place-items:center;background:#f8f9f5;color:#97401c}
+.map-info{display:flex;gap:8px 22px;flex-wrap:wrap;margin:9px 0}
+#mapProgress{margin-left:10px}
+.city-map-dot{width:14px;height:14px;min-height:0;padding:0;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #172e4d88}
+.city-map-dot.selected{width:19px;height:19px;outline:2px solid #142f42}
+.city-map-dot:focus-visible{outline:3px solid #142f42}
+@media(max-width:590px){.map-frame{height:370px}.map-info{gap:3px 12px}}

@@ -1,5 +1,5 @@
 // Open-Meteo timestamps are local wall times in Asia/Shanghai.
-export const levels = [1000,925,850,700,600,500];
+export const levels = [1000,925,850,700,600,500,400,300];
 const unit = x => Math.max(0,Math.min(1,x));
 const rad = Math.PI/180;
 const pad = x => String(x).padStart(2,'0');
@@ -41,8 +41,9 @@ export function detect(points) {
 
 // Keep the actual temperature rise, without a probability conversion.
 export function twilight(sample) {
-  const layer = [...sample.layers].sort((a,b)=>b.jump-a.jump)[0];
-  const covered = sample.points.some((p,i)=>Number.isFinite(p.t) && Number.isFinite(sample.points[i+1]?.t));
+  const layer = detect(sample.points.filter(p=>p.z<=10000)).sort((a,b)=>b.jump-a.jump)[0];
+  const within = sample.points.filter(p=>p.z<=10000);
+  const covered = within.some((p,i)=>Number.isFinite(p.t) && Number.isFinite(within[i+1]?.t));
   return {layer,jump:layer?.jump ?? (covered ? 0 : null)};
 }
 
@@ -50,13 +51,13 @@ export function twilight(sample) {
 export function lowLayers(points) {
   const layers = [];
   for (let i=1;i<points.length;i++) {
-    if (points[i].z>1000 || points[i-1].z>500) break;
+    if (points[i].z>2000) break;
     layers.push(...detect([points[i-1],points[i]]));
   }
   return layers;
 }
 
-export const weight = layer => unit(layer.jump/4)*(1-layer.baseM/1000)*unit(300/layer.thicknessM);
+export const weight = layer => unit(layer.jump/4)*(1-layer.baseM/2000)*unit(300/layer.thicknessM);
 
 export function seaFactor({sea,points}) {
   const air = points[0]?.t;
@@ -75,7 +76,7 @@ export function forecastDay(day,city,hours,times={}) {
   }
   const sunrise = event('sunrise'), sunset = event('sunset');
   const daylight = hours.filter(x=>x.h*60>=sunrise.minute && x.h*60<=sunset.minute);
-  const valid = daylight.filter(x=>x.points.some((p,i)=>p.z<=500 && x.points[i+1]?.z<=1000 &&
+  const valid = daylight.filter(x=>x.points.some((p,i)=>p.z<2000 && x.points[i+1]?.z<=2000 &&
     Number.isFinite(p.t) && Number.isFinite(x.points[i+1].t)));
   const candidates = valid.flatMap(x=>lowLayers(x.points).map(layer=>({
     layer,h:x.h,weight:unit(weight(layer)*seaFactor(x))
