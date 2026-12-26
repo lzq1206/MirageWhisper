@@ -4,7 +4,7 @@ const CITY_LIST_URL = './data/cities.json';
 const EC_URL = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
 const citySelect = document.getElementById('citySelect');
-let mode = 'daytime', phase = 'sunset';
+let mode = 'sunset', phase = 'sunset';
 const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
 const summaryEl = document.getElementById('summary');
