@@ -29,3 +29,5 @@
 - NOAA Global Monitoring Division, [General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
 
 地图复用 WeatherWhisper 的中国视角世界边界、省界和十段线文件，以及相同的底图样式。边界数据由 Natural Earth 中国视角和阿里云 DataV 生成，地图组件为 MapLibre GL JS（许可证见 vendor/LICENSE.txt）。地图展示已加载城市的当前日期和模式，灰点表示数据未加载或缺测。
+
+城市目录包含 WeatherWhisper 的 339 个中国地级行政单元、台湾地区 22 个市县与直辖市，以及大陆县级市。县级市名录来自 modood/Administrative-divisions-of-China，坐标来自阿里云 DataV；新星市和白杨市的坐标来自 Wikidata 与维基百科。海市蜃楼地图只列沿海行政区。当前已有 44 个经过接口核验的近海参考点，其他沿海城市若无可用近海数据，则不计算海市蜃楼指数。地图默认展开，输入城市或省份可筛选圆点，点击圆点选城。数据按所选城市加载，完整排行需主动请求。

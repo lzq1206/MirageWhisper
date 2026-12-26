@@ -39,10 +39,10 @@ canvas{display:block;width:100%;height:285px}
 #window{background:#e4ecea;padding:14px 18px;flex-wrap:wrap;gap:8px 25px;font-size:13px}
 #window strong{font-size:16px}
 .lower{grid-template-columns:1.45fr 1fr;border-block:2px solid}
-#week>*,#ranking button{display:grid;grid-template-columns:repeat(5,1fr);width:100%;text-align:center;align-items:center;border-bottom:1px solid var(--rule);min-height:43px;padding:0}
+#week>*,#ranking button,#ranking .rank-row{display:grid;grid-template-columns:repeat(5,1fr);width:100%;text-align:center;align-items:center;border-bottom:1px solid var(--rule);min-height:43px;padding:0}
 #week div,#summary{font-size:13px;line-height:43px;color:#526973}
 #ranking{max-height:301px;overflow:auto}
-#ranking button{grid-template-columns:36px 85px 1fr 44px}
+#ranking button,#ranking .rank-row{grid-template-columns:36px 85px 1fr 44px}
 meter{width:100%;height:10px}
 meter::-webkit-meter-optimum-value{background:#367781}
 .lower [aria-pressed=true]{background:#dfebea;font-weight:bold}
@@ -149,3 +149,9 @@ dd{grid-row:2;font-size:17px}
 .city-map-dot.selected{width:19px;height:19px;outline:2px solid #142f42}
 .city-map-dot:focus-visible{outline:3px solid #142f42}
 @media(max-width:590px){.map-frame{height:370px}.map-info{gap:3px 12px}}
+
+#selectedCity{font-size:22px}
+#cityMapPanel{display:block}
+
+.city-search{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:12px}
+.city-search input{padding:9px 12px;border:1px solid #cad4d5;border-radius:4px;max-width:320px;width:100%;font:inherit}

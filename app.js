@@ -1,10 +1,10 @@
-import {openCityMap,updateCityMap} from './city-map.js';
+import {openCityMap,updateCityMap,focusCity} from './city-map.js';
 import {offshore} from './offshore.mjs';
 import {weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
 const CITY_LIST_URL = './data/cities.json';
 const EC_URL = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
-const citySelect = document.getElementById('citySelect');
+let selectedCityId = '上海';
 let mode = 'sunset', phase = 'sunset';
 const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
@@ -41,27 +41,11 @@ async function loadCityCatalog() {
 }
 
 function buildDisplayCatalog(catalog) {
-  const topPopulation = catalog.slice(0, 50);
-  const coastalMajor = catalog.filter((city) => city.coastal && !topPopulation.some((x) => x.id === city.id));
-  const byId = new Map();
-  for (const city of [...topPopulation, ...coastalMajor]) byId.set(city.id, city);
-  return {
-    topPopulation,
-    coastalMajor,
-    merged: [...byId.values()],
-  };
+  return {merged:catalog};
 }
-
-function renderCityOptions(groups) {
-  const renderOptions = (items) => items.map((c) => `<option value="${c.id}">${c.name}${c.coastal ? ' · 沿海' : ''}</option>`).join('');
-  citySelect.innerHTML = `
-    <optgroup label="人口前 50">
-      ${renderOptions(groups.topPopulation)}
-    </optgroup>
-    <optgroup label="沿海主要城市（补充）">
-      ${renderOptions(groups.coastalMajor)}
-    </optgroup>
-  `;
+function activeCities() {
+  const cities = displayCatalog.merged || [];
+  return mode==='daytime' ? cities.filter(city=>city.coastal) : cities;
 }
 
 function seededValue(seed) {
@@ -121,7 +105,10 @@ async function fetchForecast(cities) {
   return [cityData].flat().map((data,i)=>{
     const row = fromEC(cities[i],data);
     const ocean = marine.get(row.city.id);
-    if (!ocean) return row;
+    if (!ocean) {
+      if (row.city.coastal) row.daily = row.daily.map(day=>({...day,daytime:{...day.daytime,score:null,best:null,hits:[]}}));
+      return row;
+    }
     // Keep the city profiles at twilight and the offshore profiles in daylight.
     row.offshore = ocean.city;
     row.daily = row.daily.map(day=>{
@@ -366,23 +353,30 @@ function renderFlash(day) {
   el('advice').textContent = '比较距地 10000 米以内的采样层，显示升温最大的一层。'+(others.length?'其他逆温层　'+others.join('、'):'0 表示未检出，— 表示数据不足。');
 }
 
+function renderEmptyMap() {
+  if (!displayCatalog.merged) return;
+  const q = el('mapSearch').value.trim();
+  updateCityMap({cities:activeCities().filter(c=>!q || (c.name+c.province).includes(q)),
+    values:new Map(),selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
+}
+
 function renderRanking() {
   const day = selected.daily[dayIndex];
   const rows = allCityData.flatMap(x=>{
     const d = x.daily.find(d=>d.day===day.day);
-    return d && metric(d)!=null ? [{city:x.city,sea:!!x.offshore,value:metric(d)}] : [];
+    return (mode!=='daytime' || x.city.coastal) && d && metric(d)!=null ? [{city:x.city,sea:!!x.offshore,value:metric(d)}] : [];
   }).sort((a,b)=>b.value-a.value);
   if (!el('cityMapPanel').hidden) {
     const values = new Map(rows.map(row=>[row.city.id,row.value]));
-    updateCityMap({cities:displayCatalog.merged, values, selected:selected.city.id, mode,
-      select:id=>{citySelect.value=id;load();}});
+    updateCityMap({cities:activeCities().filter(city=>!el('mapSearch').value.trim() || (city.name+city.province).includes(el('mapSearch').value.trim())), values, selected:selected.city.id, mode,
+      select:id=>{selectedCityId=id;load();}});
     el('mapLegend').textContent = mode==='daytime' ? '上蜃景指数 0–100 · 红 → 黄 → 绿 → 蓝' : '逆温升温 0–5°C · 红 → 黄 → 绿 → 蓝（≥5°C 同色）';
     el('mapDescription').textContent = `${day.day} · ${mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温'} · 点击城市圆点查看详情`;
   }
   summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温 (°C)')+' · 有效 '+rows.length+' 城';
   const limit = mode==='daytime' ? 100 : Math.max(1,rows[0]?.value??0);
-  rankingEl.innerHTML = rows.map(({city,value,sea},i)=>`<button data-city="${city.id}" aria-pressed="${city.id===selected.city.id}">
-    <small>${pad(i+1)}</small><span>${city.name}${sea && mode==="daytime"?" · 海":""}</span><meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></button>`).join('');
+  rankingEl.innerHTML = rows.map(({city,value,sea},i)=>`<div class="rank-row">
+    <small>${pad(i+1)}</small><span>${city.name}${sea && mode==="daytime"?" · 海":""}</span><meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></div>`).join('');
 }
 
 function updateAllViews() {
@@ -390,14 +384,17 @@ function updateAllViews() {
   document.body.classList.toggle('green',flash);
   pressed('mirageTab',!flash);
   pressed('flashTab',flash);
-  if (!selected) return;
+  if (!selected) { renderEmptyMap(); return; }
   const location = flash ? selected.city : selected.offshore || selected.city;
-  const kind = flash ? '城市' : selected.offshore ? '近海' : demo ? '模拟' : '陆地对照';
+  const kind = flash ? '城市' : selected.offshore ? '近海' : demo ? '模拟' : '近海数据缺失';
   cityMetaEl.textContent = `${kind}　${fmt(location.lat,2)}°N　${fmt(location.lon,2)}°E`;
+  el('mapDescription').textContent = `正在查看 ${selected.city.name} · 点击城市圆点切换` ;
   const {daily} = selected;
   dayIndex = Math.min(dayIndex,daily.length-1);
   const day = daily[dayIndex];
-  el('mirage').hidden = false;
+  const noMarine = !flash && !selected.offshore && !demo;
+  el('mirage').hidden = noMarine;
+  el('marineMissing').hidden = !noMarine;
   el('phases').hidden = el('flash').hidden = !flash;
   for (const key of ['sunrise','sunset']) {
     pressed(key,key===mode);
@@ -415,7 +412,7 @@ function updateAllViews() {
       return `<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5)}${cells.map(v=>'<span>'+(v??'—')+'</span>').join('')}</button>`;
     }).join('');
   if (flash) renderFlash(day);
-  renderMirage(day);
+  if (!noMarine) renderMirage(day);
   renderRanking();
 }
 
@@ -439,10 +436,11 @@ async function load(refresh=false) {
       const catalog = await loadCityCatalog();
       if (id!==revision) return;
       displayCatalog = buildDisplayCatalog(catalog);
-      renderCityOptions(displayCatalog);
-      citySelect.value = "上海";
+      try { openCityMap(); renderEmptyMap(); } catch { el('mapError').hidden = false; }
     }
-    const city = displayCatalog.merged.find(c=>c.id===citySelect.value);
+    const city = activeCities().find(c=>c.id===selectedCityId);
+    if (!city) throw new Error('城市不在当前观测范围');
+    el('selectedCity').textContent = city.name;
     cityMetaEl.textContent = `${city.coastal?'沿海':'内陆'}　${fmt(city.lat,2)}°N　${fmt(city.lon,2)}°E`;
     if (refresh) allCityData = [];
     if (demo && !allCityData.length) allCityData = displayCatalog.merged.map(demoCity);
@@ -467,14 +465,15 @@ async function load(refresh=false) {
 
 el('compare').onclick = async () => {
   const id = revision;
-  const missing = displayCatalog.merged.filter(c=>!allCityData.some(x=>x.city.id===c.id));
+  const batchGroup = mode==='daytime';
+  const missing = activeCities().filter(c=>!allCityData.some(x=>x.city.id===c.id));
   el('compare').disabled = true;
   try {
     for (let i=0;i<missing.length;i+=10) {
-      el('compare').textContent = '已加载 '+allCityData.length+' 城';
+      el('compare').textContent = '已加载 '+allCityData.filter(x=>!batchGroup || x.city.coastal).length+' 城';
       el('mapProgress').textContent = el('compare').textContent;
       const rows = await fetchForecast(missing.slice(i,i+10));
-      if (id!==revision) return;
+      if (id!==revision || batchGroup !== (mode==='daytime')) return;
       allCityData.push(...rows);
       renderRanking();
     }
@@ -489,20 +488,16 @@ el('compare').onclick = async () => {
     el('mapLoad').disabled = false;
   }
 };
-el('mapToggle').onclick = () => {
-  const panel = el('cityMapPanel');
-  panel.hidden = !panel.hidden;
-  el('mapToggle').setAttribute('aria-expanded',String(!panel.hidden));
-  el('mapToggle').textContent = panel.hidden?'打开地图':'收起地图';
-  if (!panel.hidden) {
-    try { openCityMap(); renderRanking(); }
-    catch { el('mapError').hidden = false; }
-  }
+el('mapSearch').oninput = ()=>{
+  if (selected) renderRanking(); else renderEmptyMap();
+  const query=el('mapSearch').value.trim();
+  const matches=activeCities().filter(city=>query && (city.name+city.province).includes(query));
+  if(matches.length===1) focusCity(matches[0]);
 };
 el('mapLoad').onclick = () => { el('mapLoad').disabled = true; el('compare').click(); };
 el('source').onclick = ()=>{demo=!demo;dayIndex=0;load(true);};
-el('mirageTab').onclick = ()=>{mode='daytime';updateAllViews();};
-el('flashTab').onclick = ()=>{mode=phase;updateAllViews();};
+el('mirageTab').onclick = ()=>{el('mapSearch').value='';el('mapLoad').disabled=false;el('compare').disabled=false;el('mapProgress').textContent='';mode='daytime';if(!activeCities().some(c=>c.id===selectedCityId)) {selectedCityId='上海';load();} else updateAllViews();};
+el('flashTab').onclick = ()=>{el('mapSearch').value='';el('mapLoad').disabled=false;el('compare').disabled=false;el('mapProgress').textContent='';mode=phase;updateAllViews();};
 for (const key of ['sunrise','sunset']) el(key).onclick = ()=>{mode=phase=key;updateAllViews();};
 el('runs').onclick = e=>{if (e.target.dataset.hour) setHour(+e.target.dataset.hour);};
 for (const node of [dailyCardsEl,el('week')]) node.onclick = e => {
@@ -511,13 +506,6 @@ for (const node of [dailyCardsEl,el('week')]) node.onclick = e => {
   dayIndex = Number(button.dataset.index);
   updateAllViews();
   node.children[dayIndex + Number(node.id==='week')].focus({preventScroll:true});
-};
-rankingEl.onclick = e => {
-  const button = e.target.closest('button');
-  if (!button) return;
-  citySelect.value = button.dataset.city;
-  load();
-  citySelect.scrollIntoView({block:'start'});
 };
 el('prev').onclick = () => setHour(hour-1);
 el('next').onclick = () => setHour(hour+1);
@@ -539,6 +527,6 @@ map.onkeydown = e => {
   }
 };
 new ResizeObserver(draw).observe(map);
-citySelect.onchange = ()=>load();
+
 refreshBtn.onclick = ()=>load(true);
 load();

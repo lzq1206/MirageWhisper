@@ -1,802 +1,6026 @@
 [
   {
-    "id": "北京",
-    "name": "北京",
-    "query": "北京市",
-    "lat": 40.033845,
-    "lon": 116.431233,
+    "id": "石家庄",
+    "name": "石家庄",
+    "province": "河北省",
+    "lat": 38.044,
+    "lon": 114.5139,
     "coastal": false
   },
   {
-    "id": "上海",
-    "name": "上海",
-    "query": "上海市",
-    "lat": 31.191512,
-    "lon": 121.415226,
-    "coastal": true
-  },
-  {
-    "id": "广州",
-    "name": "广州",
-    "query": "广州市",
-    "lat": 23.163086,
-    "lon": 113.401127,
-    "coastal": true
-  },
-  {
-    "id": "深圳",
-    "name": "深圳",
-    "query": "深圳市",
-    "lat": 22.624769,
-    "lon": 114.092995,
-    "coastal": true
-  },
-  {
-    "id": "重庆",
-    "name": "重庆",
-    "query": "重庆市",
-    "lat": 29.715382,
-    "lon": 106.804398,
-    "coastal": false
-  },
-  {
-    "id": "天津",
-    "name": "天津",
-    "query": "天津市",
-    "lat": 39.224361,
-    "lon": 117.269829,
-    "coastal": true
-  },
-  {
-    "id": "成都",
-    "name": "成都",
-    "query": "成都市",
-    "lat": 30.661668,
-    "lon": 103.974103,
-    "coastal": false
-  },
-  {
-    "id": "武汉",
-    "name": "武汉",
-    "query": "武汉市",
-    "lat": 30.594033,
-    "lon": 114.300434,
-    "coastal": false
-  },
-  {
-    "id": "东莞",
-    "name": "东莞",
-    "query": "东莞市",
-    "lat": 23.027308,
-    "lon": 113.75842,
-    "coastal": true
-  },
-  {
-    "id": "西安",
-    "name": "西安",
-    "query": "西安市",
-    "lat": 34.293851,
-    "lon": 108.957938,
-    "coastal": false
-  },
-  {
-    "id": "杭州",
-    "name": "杭州",
-    "query": "杭州市",
-    "lat": 30.118421,
-    "lon": 119.97158,
-    "coastal": false
-  },
-  {
-    "id": "南京",
-    "name": "南京",
-    "query": "南京市",
-    "lat": 31.974131,
-    "lon": 118.822062,
-    "coastal": false
-  },
-  {
-    "id": "苏州",
-    "name": "苏州",
-    "query": "苏州市",
-    "lat": 31.405592,
-    "lon": 120.718815,
-    "coastal": false
-  },
-  {
-    "id": "郑州",
-    "name": "郑州",
-    "query": "郑州市",
-    "lat": 34.695201,
-    "lon": 113.590328,
-    "coastal": false
-  },
-  {
-    "id": "长沙",
-    "name": "长沙",
-    "query": "长沙市",
-    "lat": 28.226327,
-    "lon": 113.007376,
-    "coastal": false
-  },
-  {
-    "id": "青岛",
-    "name": "青岛",
-    "query": "青岛市",
-    "lat": 36.304402,
-    "lon": 120.355062,
-    "coastal": true
-  },
-  {
-    "id": "沈阳",
-    "name": "沈阳",
-    "query": "沈阳市",
-    "lat": 41.912028,
-    "lon": 123.336374,
-    "coastal": false
-  },
-  {
-    "id": "哈尔滨",
-    "name": "哈尔滨",
-    "query": "哈尔滨市",
-    "lat": 45.720788,
-    "lon": 127.359417,
-    "coastal": false
-  },
-  {
-    "id": "大连",
-    "name": "大连",
-    "query": "大连市",
-    "lat": 39.140437,
-    "lon": 121.870644,
-    "coastal": true
-  },
-  {
-    "id": "济南",
-    "name": "济南",
-    "query": "济南市",
-    "lat": 36.629444,
-    "lon": 117.14895,
-    "coastal": false
-  },
-  {
-    "id": "佛山",
-    "name": "佛山",
-    "query": "佛山市",
-    "lat": 22.992811,
-    "lon": 113.085143,
-    "coastal": true
-  },
-  {
-    "id": "昆明",
-    "name": "昆明",
-    "query": "昆明市",
-    "lat": 25.139352,
-    "lon": 102.839219,
-    "coastal": false
-  },
-  {
-    "id": "厦门",
-    "name": "厦门",
-    "query": "厦门市",
-    "lat": 24.554372,
-    "lon": 118.127795,
-    "coastal": true
-  },
-  {
-    "id": "无锡",
-    "name": "无锡",
-    "query": "无锡市",
-    "lat": 31.588806,
-    "lon": 120.260165,
-    "coastal": false
-  },
-  {
-    "id": "长春",
-    "name": "长春",
-    "query": "长春市",
-    "lat": 44.00659,
-    "lon": 125.486894,
-    "coastal": false
-  },
-  {
-    "id": "合肥",
-    "name": "合肥",
-    "query": "合肥市",
-    "lat": 31.821415,
-    "lon": 117.306822,
-    "coastal": false
-  },
-  {
-    "id": "福州",
-    "name": "福州",
-    "query": "福州市",
-    "lat": 26.037622,
-    "lon": 119.340062,
-    "coastal": true
-  },
-  {
-    "id": "太原",
-    "name": "太原",
-    "query": "太原市",
-    "lat": 37.860425,
-    "lon": 112.45077,
-    "coastal": false
-  },
-  {
-    "id": "南宁",
-    "name": "南宁",
-    "query": "南宁市",
-    "lat": 23.00208,
-    "lon": 108.425655,
-    "coastal": false
-  },
-  {
-    "id": "南昌",
-    "name": "南昌",
-    "query": "南昌市",
-    "lat": 28.656162,
-    "lon": 115.886705,
-    "coastal": false
-  },
-  {
-    "id": "贵阳",
-    "name": "贵阳",
-    "query": "贵阳市",
-    "lat": 26.705903,
-    "lon": 106.6869,
-    "coastal": false
-  },
-  {
-    "id": "兰州",
-    "name": "兰州",
-    "query": "兰州市",
-    "lat": 36.235313,
-    "lon": 103.668848,
-    "coastal": false
-  },
-  {
-    "id": "乌鲁木齐",
-    "name": "乌鲁木齐",
-    "query": "乌鲁木齐市",
-    "lat": 43.760763,
-    "lon": 87.658043,
-    "coastal": false
-  },
-  {
-    "id": "宁波",
-    "name": "宁波",
-    "query": "宁波市",
-    "lat": 29.814925,
-    "lon": 121.548511,
-    "coastal": true
-  },
-  {
-    "id": "南通",
-    "name": "南通",
-    "query": "南通市",
-    "lat": 32.098955,
-    "lon": 120.972837,
-    "coastal": true
-  },
-  {
-    "id": "烟台",
-    "name": "烟台",
-    "query": "烟台市",
-    "lat": 37.425824,
-    "lon": 121.008419,
-    "coastal": true
-  },
-  {
-    "id": "潍坊",
-    "name": "潍坊",
-    "query": "潍坊市",
-    "lat": 36.661555,
-    "lon": 119.100249,
-    "coastal": true
-  },
-  {
-    "id": "金华",
-    "name": "金华",
-    "query": "金华市",
-    "lat": 29.141348,
-    "lon": 119.896028,
-    "coastal": false
-  },
-  {
-    "id": "温州",
-    "name": "温州",
-    "query": "温州市",
-    "lat": 27.845599,
-    "lon": 120.607728,
-    "coastal": true
-  },
-  {
-    "id": "绍兴",
-    "name": "绍兴",
-    "query": "绍兴市",
-    "lat": 29.848104,
-    "lon": 120.64305,
-    "coastal": false
-  },
-  {
-    "id": "台州",
-    "name": "台州",
-    "query": "台州市",
-    "lat": 28.70804,
-    "lon": 121.245122,
-    "coastal": true
-  },
-  {
-    "id": "嘉兴",
-    "name": "嘉兴",
-    "query": "嘉兴市",
-    "lat": 30.684775,
-    "lon": 120.80428,
-    "coastal": true
-  },
-  {
-    "id": "泉州",
-    "name": "泉州",
-    "query": "泉州市",
-    "lat": 24.971571,
-    "lon": 118.536552,
-    "coastal": true
-  },
-  {
-    "id": "珠海",
-    "name": "珠海",
-    "query": "珠海市",
-    "lat": 22.229415,
-    "lon": 113.451503,
-    "coastal": true
-  },
-  {
-    "id": "中山",
-    "name": "中山",
-    "query": "中山市",
-    "lat": 22.522315,
-    "lon": 113.399422,
-    "coastal": true
-  },
-  {
-    "id": "江门",
-    "name": "江门",
-    "query": "江门市",
-    "lat": 22.477191,
-    "lon": 112.889498,
-    "coastal": true
-  },
-  {
-    "id": "惠州",
-    "name": "惠州",
-    "query": "惠州市",
-    "lat": 23.150815,
-    "lon": 114.426824,
-    "coastal": true
-  },
-  {
-    "id": "汕头",
-    "name": "汕头",
-    "query": "汕头市",
-    "lat": 23.353439,
-    "lon": 116.712006,
-    "coastal": true
-  },
-  {
-    "id": "湛江",
-    "name": "湛江",
-    "query": "湛江市",
-    "lat": 21.196444,
-    "lon": 110.356613,
-    "coastal": true
-  },
-  {
-    "id": "北海",
-    "name": "北海",
-    "query": "北海市",
-    "lat": 21.524994,
-    "lon": 109.207902,
-    "coastal": true
-  },
-  {
-    "id": "海口",
-    "name": "海口",
-    "query": "海口市",
-    "lat": 20.027562,
-    "lon": 110.339105,
-    "coastal": true
-  },
-  {
-    "id": "三亚",
-    "name": "三亚",
-    "query": "三亚市",
-    "lat": 18.350416,
-    "lon": 109.47751,
+    "id": "唐山",
+    "name": "唐山",
+    "province": "河北省",
+    "lat": 39.631,
+    "lon": 118.179,
     "coastal": true
   },
   {
     "id": "秦皇岛",
     "name": "秦皇岛",
-    "query": "秦皇岛市",
-    "lat": 39.936509,
-    "lon": 119.380595,
-    "coastal": true
-  },
-  {
-    "id": "唐山",
-    "name": "唐山",
-    "query": "唐山市",
-    "lat": 39.729917,
-    "lon": 118.3811,
-    "coastal": true
-  },
-  {
-    "id": "保定",
-    "name": "保定",
-    "query": "保定市",
-    "lat": 38.948105,
-    "lon": 115.481908,
-    "coastal": false
-  },
-  {
-    "id": "沧州",
-    "name": "沧州",
-    "query": "沧州市",
-    "lat": 38.286115,
-    "lon": 116.782086,
-    "coastal": true
-  },
-  {
-    "id": "廊坊",
-    "name": "廊坊",
-    "query": "廊坊市",
-    "lat": 39.440235,
-    "lon": 116.68634,
+    "province": "河北省",
+    "lat": 39.936,
+    "lon": 119.6,
     "coastal": true
   },
   {
     "id": "邯郸",
     "name": "邯郸",
-    "query": "邯郸市",
-    "lat": 36.572946,
-    "lon": 114.64916,
+    "province": "河北省",
+    "lat": 36.6258,
+    "lon": 114.5388,
     "coastal": false
   },
   {
-    "id": "石家庄",
-    "name": "石家庄",
-    "query": "石家庄市",
-    "lat": 38.043379,
-    "lon": 114.595432,
+    "id": "邢台",
+    "name": "邢台",
+    "province": "河北省",
+    "lat": 37.07,
+    "lon": 114.505,
     "coastal": false
   },
   {
-    "id": "徐州",
-    "name": "徐州",
-    "query": "徐州市",
-    "lat": 34.336603,
-    "lon": 117.399342,
+    "id": "保定",
+    "name": "保定",
+    "province": "河北省",
+    "lat": 38.8745,
+    "lon": 115.4645,
     "coastal": false
   },
   {
-    "id": "连云港",
-    "name": "连云港",
-    "query": "连云港市",
-    "lat": 34.480892,
-    "lon": 119.143411,
+    "id": "张家口",
+    "name": "张家口",
+    "province": "河北省",
+    "lat": 40.7675,
+    "lon": 114.8858,
+    "coastal": false
+  },
+  {
+    "id": "承德",
+    "name": "承德",
+    "province": "河北省",
+    "lat": 40.953,
+    "lon": 117.963,
+    "coastal": false
+  },
+  {
+    "id": "沧州",
+    "name": "沧州",
+    "province": "河北省",
+    "lat": 38.3045,
+    "lon": 116.8386,
     "coastal": true
   },
   {
-    "id": "盐城",
-    "name": "盐城",
-    "query": "盐城市",
-    "lat": 33.524967,
-    "lon": 120.080194,
-    "coastal": true
-  },
-  {
-    "id": "扬州",
-    "name": "扬州",
-    "query": "扬州市",
-    "lat": 32.529082,
-    "lon": 119.409076,
-    "coastal": true
-  },
-  {
-    "id": "镇江",
-    "name": "镇江",
-    "query": "镇江市",
-    "lat": 32.139609,
-    "lon": 119.484893,
-    "coastal": true
-  },
-  {
-    "id": "泰州",
-    "name": "泰州",
-    "query": "泰州市",
-    "lat": 32.416704,
-    "lon": 119.99884,
-    "coastal": true
-  },
-  {
-    "id": "淮安",
-    "name": "淮安",
-    "query": "淮安市",
-    "lat": 33.440806,
-    "lon": 119.012688,
+    "id": "廊坊",
+    "name": "廊坊",
+    "province": "河北省",
+    "lat": 39.538,
+    "lon": 116.684,
     "coastal": false
   },
   {
-    "id": "宿迁",
-    "name": "宿迁",
-    "query": "宿迁市",
-    "lat": 33.8815,
-    "lon": 118.41306,
+    "id": "衡水",
+    "name": "衡水",
+    "province": "河北省",
+    "lat": 37.739,
+    "lon": 115.67,
     "coastal": false
   },
   {
-    "id": "洛阳",
-    "name": "洛阳",
-    "query": "洛阳市",
-    "lat": 34.543032,
-    "lon": 112.328504,
+    "id": "太原",
+    "name": "太原",
+    "province": "山西省",
+    "lat": 37.86666667,
+    "lon": 112.55,
     "coastal": false
   },
   {
-    "id": "开封",
-    "name": "开封",
-    "query": "开封市",
-    "lat": 34.70556,
-    "lon": 114.448978,
+    "id": "大同",
+    "name": "大同",
+    "province": "山西省",
+    "lat": 40.0763,
+    "lon": 113.2999,
     "coastal": false
   },
   {
-    "id": "安阳",
-    "name": "安阳",
-    "query": "安阳市",
-    "lat": 36.031366,
-    "lon": 114.361716,
+    "id": "阳泉",
+    "name": "阳泉",
+    "province": "山西省",
+    "lat": 37.8573,
+    "lon": 113.5804,
     "coastal": false
   },
   {
-    "id": "新乡",
-    "name": "新乡",
-    "query": "新乡市",
-    "lat": 35.251378,
-    "lon": 113.972984,
+    "id": "长治",
+    "name": "长治",
+    "province": "山西省",
+    "lat": 36.1953,
+    "lon": 113.1163,
     "coastal": false
   },
   {
-    "id": "许昌",
-    "name": "许昌",
-    "query": "许昌市",
-    "lat": 34.068897,
-    "lon": 113.793978,
+    "id": "晋城",
+    "name": "晋城",
+    "province": "山西省",
+    "lat": 35.4895,
+    "lon": 112.8516,
     "coastal": false
   },
   {
-    "id": "南阳",
-    "name": "南阳",
-    "query": "南阳市",
-    "lat": 32.979869,
-    "lon": 112.433995,
+    "id": "朔州",
+    "name": "朔州",
+    "province": "山西省",
+    "lat": 39.3308,
+    "lon": 112.432,
     "coastal": false
   },
   {
-    "id": "商丘",
-    "name": "商丘",
-    "query": "商丘市",
-    "lat": 34.359484,
-    "lon": 115.646388,
+    "id": "晋中",
+    "name": "晋中",
+    "province": "山西省",
+    "lat": 37.6874,
+    "lon": 112.7516,
     "coastal": false
   },
   {
-    "id": "周口",
-    "name": "周口",
-    "query": "周口市",
-    "lat": 33.706611,
-    "lon": 114.833228,
+    "id": "运城",
+    "name": "运城",
+    "province": "山西省",
+    "lat": 35.0264,
+    "lon": 111.0076,
     "coastal": false
   },
   {
-    "id": "驻马店",
-    "name": "驻马店",
-    "query": "驻马店市",
-    "lat": 32.988816,
-    "lon": 114.181748,
+    "id": "忻州",
+    "name": "忻州",
+    "province": "山西省",
+    "lat": 38.4163,
+    "lon": 112.7341,
     "coastal": false
   },
   {
-    "id": "宜昌",
-    "name": "宜昌",
-    "query": "宜昌市",
-    "lat": 30.687251,
-    "lon": 111.333517,
+    "id": "临汾",
+    "name": "临汾",
+    "province": "山西省",
+    "lat": 36.088,
+    "lon": 111.519,
     "coastal": false
   },
   {
-    "id": "襄阳",
-    "name": "襄阳",
-    "query": "襄阳市",
-    "lat": 32.036154,
-    "lon": 112.012718,
-    "coastal": false
-  },
-  {
-    "id": "荆州",
-    "name": "荆州",
-    "query": "荆州市",
-    "lat": 30.106872,
-    "lon": 112.416685,
-    "coastal": false
-  },
-  {
-    "id": "黄石",
-    "name": "黄石",
-    "query": "黄石市",
-    "lat": 30.139352,
-    "lon": 115.045326,
-    "coastal": false
-  },
-  {
-    "id": "孝感",
-    "name": "孝感",
-    "query": "孝感市",
-    "lat": 31.071869,
-    "lon": 113.857242,
-    "coastal": false
-  },
-  {
-    "id": "九江",
-    "name": "九江",
-    "query": "九江市",
-    "lat": 29.477206,
-    "lon": 115.838635,
-    "coastal": false
-  },
-  {
-    "id": "赣州",
-    "name": "赣州",
-    "query": "赣州市",
-    "lat": 25.612211,
-    "lon": 115.170316,
-    "coastal": false
-  },
-  {
-    "id": "上饶",
-    "name": "上饶",
-    "query": "上饶市",
-    "lat": 28.632945,
-    "lon": 117.614716,
-    "coastal": false
-  },
-  {
-    "id": "常德",
-    "name": "常德",
-    "query": "常德市",
-    "lat": 29.260226,
-    "lon": 111.764555,
-    "coastal": false
-  },
-  {
-    "id": "岳阳",
-    "name": "岳阳",
-    "query": "岳阳市",
-    "lat": 29.174089,
-    "lon": 113.104933,
-    "coastal": false
-  },
-  {
-    "id": "衡阳",
-    "name": "衡阳",
-    "query": "衡阳市",
-    "lat": 26.88927,
-    "lon": 112.595683,
-    "coastal": false
-  },
-  {
-    "id": "株洲",
-    "name": "株洲",
-    "query": "株洲市",
-    "lat": 27.520853,
-    "lon": 113.288379,
-    "coastal": false
-  },
-  {
-    "id": "湘潭",
-    "name": "湘潭",
-    "query": "湘潭市",
-    "lat": 27.825308,
-    "lon": 112.859719,
-    "coastal": false
-  },
-  {
-    "id": "绵阳",
-    "name": "绵阳",
-    "query": "绵阳市",
-    "lat": 31.608174,
-    "lon": 104.811894,
-    "coastal": false
-  },
-  {
-    "id": "德阳",
-    "name": "德阳",
-    "query": "德阳市",
-    "lat": 31.157677,
-    "lon": 104.388752,
-    "coastal": false
-  },
-  {
-    "id": "南充",
-    "name": "南充",
-    "query": "南充市",
-    "lat": 31.051239,
-    "lon": 106.168296,
-    "coastal": false
-  },
-  {
-    "id": "宜宾",
-    "name": "宜宾",
-    "query": "宜宾市",
-    "lat": 28.599703,
-    "lon": 104.740493,
-    "coastal": false
-  },
-  {
-    "id": "泸州",
-    "name": "泸州",
-    "query": "泸州市",
-    "lat": 28.705329,
-    "lon": 105.526086,
-    "coastal": false
-  },
-  {
-    "id": "乐山",
-    "name": "乐山",
-    "query": "乐山市",
-    "lat": 29.372135,
-    "lon": 103.653154,
-    "coastal": false
-  },
-  {
-    "id": "西宁",
-    "name": "西宁",
-    "query": "西宁市",
-    "lat": 36.659571,
-    "lon": 101.682869,
-    "coastal": false
-  },
-  {
-    "id": "银川",
-    "name": "银川",
-    "query": "银川市",
-    "lat": 38.414231,
-    "lon": 106.271813,
+    "id": "吕梁",
+    "name": "吕梁",
+    "province": "山西省",
+    "lat": 37.5184,
+    "lon": 111.144,
     "coastal": false
   },
   {
     "id": "呼和浩特",
     "name": "呼和浩特",
-    "query": "呼和浩特市",
-    "lat": 40.676313,
-    "lon": 111.576492,
+    "province": "内蒙古自治区",
+    "lat": 40.8421,
+    "lon": 111.7503,
+    "coastal": false
+  },
+  {
+    "id": "包头",
+    "name": "包头",
+    "province": "内蒙古自治区",
+    "lat": 40.658,
+    "lon": 109.8402,
+    "coastal": false
+  },
+  {
+    "id": "乌海",
+    "name": "乌海",
+    "province": "内蒙古自治区",
+    "lat": 39.655,
+    "lon": 106.7942,
+    "coastal": false
+  },
+  {
+    "id": "赤峰",
+    "name": "赤峰",
+    "province": "内蒙古自治区",
+    "lat": 42.2579,
+    "lon": 118.887,
+    "coastal": false
+  },
+  {
+    "id": "通辽",
+    "name": "通辽",
+    "province": "内蒙古自治区",
+    "lat": 43.6527,
+    "lon": 122.2436,
+    "coastal": false
+  },
+  {
+    "id": "鄂尔多斯",
+    "name": "鄂尔多斯",
+    "province": "内蒙古自治区",
+    "lat": 39.6082,
+    "lon": 109.7814,
+    "coastal": false
+  },
+  {
+    "id": "呼伦贝尔",
+    "name": "呼伦贝尔",
+    "province": "内蒙古自治区",
+    "lat": 49.2118,
+    "lon": 119.7657,
+    "coastal": false
+  },
+  {
+    "id": "巴彦淖尔",
+    "name": "巴彦淖尔",
+    "province": "内蒙古自治区",
+    "lat": 40.7433,
+    "lon": 107.3876,
+    "coastal": false
+  },
+  {
+    "id": "乌兰察布",
+    "name": "乌兰察布",
+    "province": "内蒙古自治区",
+    "lat": 40.995,
+    "lon": 113.132,
+    "coastal": false
+  },
+  {
+    "id": "兴安",
+    "name": "兴安",
+    "province": "内蒙古自治区",
+    "lat": 46.0824,
+    "lon": 122.0375,
+    "coastal": false
+  },
+  {
+    "id": "锡林郭勒",
+    "name": "锡林郭勒",
+    "province": "内蒙古自治区",
+    "lat": 43.9335,
+    "lon": 116.0477,
+    "coastal": false
+  },
+  {
+    "id": "阿拉善",
+    "name": "阿拉善",
+    "province": "内蒙古自治区",
+    "lat": 38.852,
+    "lon": 105.728,
+    "coastal": false
+  },
+  {
+    "id": "沈阳",
+    "name": "沈阳",
+    "province": "辽宁省",
+    "lat": 41.79555556,
+    "lon": 123.44805556,
+    "coastal": false
+  },
+  {
+    "id": "大连",
+    "name": "大连",
+    "province": "辽宁省",
+    "lat": 38.92083333,
+    "lon": 121.63916667,
+    "coastal": true
+  },
+  {
+    "id": "鞍山",
+    "name": "鞍山",
+    "province": "辽宁省",
+    "lat": 41.1083,
+    "lon": 122.9933,
+    "coastal": false
+  },
+  {
+    "id": "抚顺",
+    "name": "抚顺",
+    "province": "辽宁省",
+    "lat": 41.8806,
+    "lon": 123.957,
+    "coastal": false
+  },
+  {
+    "id": "本溪",
+    "name": "本溪",
+    "province": "辽宁省",
+    "lat": 41.2942,
+    "lon": 123.7655,
+    "coastal": false
+  },
+  {
+    "id": "丹东",
+    "name": "丹东",
+    "province": "辽宁省",
+    "lat": 40.0005,
+    "lon": 124.3539,
+    "coastal": true
+  },
+  {
+    "id": "锦州",
+    "name": "锦州",
+    "province": "辽宁省",
+    "lat": 41.0957,
+    "lon": 121.1264,
+    "coastal": true
+  },
+  {
+    "id": "营口",
+    "name": "营口",
+    "province": "辽宁省",
+    "lat": 40.6679,
+    "lon": 122.2344,
+    "coastal": true
+  },
+  {
+    "id": "阜新",
+    "name": "阜新",
+    "province": "辽宁省",
+    "lat": 42.0216,
+    "lon": 121.6696,
+    "coastal": false
+  },
+  {
+    "id": "辽阳",
+    "name": "辽阳",
+    "province": "辽宁省",
+    "lat": 41.2673,
+    "lon": 123.237,
+    "coastal": false
+  },
+  {
+    "id": "盘锦",
+    "name": "盘锦",
+    "province": "辽宁省",
+    "lat": 41.12,
+    "lon": 122.0709,
+    "coastal": true
+  },
+  {
+    "id": "铁岭",
+    "name": "铁岭",
+    "province": "辽宁省",
+    "lat": 42.2238,
+    "lon": 123.7259,
+    "coastal": false
+  },
+  {
+    "id": "朝阳",
+    "name": "朝阳",
+    "province": "辽宁省",
+    "lat": 41.5736,
+    "lon": 120.4494,
+    "coastal": false
+  },
+  {
+    "id": "葫芦岛",
+    "name": "葫芦岛",
+    "province": "辽宁省",
+    "lat": 40.711,
+    "lon": 120.837,
+    "coastal": true
+  },
+  {
+    "id": "长春",
+    "name": "长春",
+    "province": "吉林省",
+    "lat": 43.88458056,
+    "lon": 125.31843056,
+    "coastal": false
+  },
+  {
+    "id": "吉林",
+    "name": "吉林",
+    "province": "吉林省",
+    "lat": 43.836,
+    "lon": 126.55,
+    "coastal": false
+  },
+  {
+    "id": "四平",
+    "name": "四平",
+    "province": "吉林省",
+    "lat": 43.166,
+    "lon": 124.35,
+    "coastal": false
+  },
+  {
+    "id": "辽源",
+    "name": "辽源",
+    "province": "吉林省",
+    "lat": 42.888,
+    "lon": 125.144,
+    "coastal": false
+  },
+  {
+    "id": "通化",
+    "name": "通化",
+    "province": "吉林省",
+    "lat": 41.728,
+    "lon": 125.94,
+    "coastal": false
+  },
+  {
+    "id": "白山",
+    "name": "白山",
+    "province": "吉林省",
+    "lat": 41.936895,
+    "lon": 126.4183792,
+    "coastal": false
+  },
+  {
+    "id": "松原",
+    "name": "松原",
+    "province": "吉林省",
+    "lat": 45.1386775,
+    "lon": 124.8170805,
+    "coastal": false
+  },
+  {
+    "id": "白城",
+    "name": "白城",
+    "province": "吉林省",
+    "lat": 45.62,
+    "lon": 122.839,
+    "coastal": false
+  },
+  {
+    "id": "延边朝鲜族",
+    "name": "延边朝鲜族",
+    "province": "吉林省",
+    "lat": 42.891,
+    "lon": 129.509,
+    "coastal": false
+  },
+  {
+    "id": "哈尔滨",
+    "name": "哈尔滨",
+    "province": "黑龙江省",
+    "lat": 45.80138889,
+    "lon": 126.52916667,
+    "coastal": false
+  },
+  {
+    "id": "齐齐哈尔",
+    "name": "齐齐哈尔",
+    "province": "黑龙江省",
+    "lat": 47.3536,
+    "lon": 123.9185,
+    "coastal": false
+  },
+  {
+    "id": "鸡西",
+    "name": "鸡西",
+    "province": "黑龙江省",
+    "lat": 45.2956,
+    "lon": 130.969,
+    "coastal": false
+  },
+  {
+    "id": "鹤岗",
+    "name": "鹤岗",
+    "province": "黑龙江省",
+    "lat": 47.35,
+    "lon": 130.298,
+    "coastal": false
+  },
+  {
+    "id": "双鸭山",
+    "name": "双鸭山",
+    "province": "黑龙江省",
+    "lat": 46.646,
+    "lon": 131.1586,
     "coastal": false
   },
   {
     "id": "大庆",
     "name": "大庆",
-    "query": "大庆市",
-    "lat": 46.433161,
-    "lon": 124.983074,
+    "province": "黑龙江省",
+    "lat": 46.589,
+    "lon": 125.104,
+    "coastal": false
+  },
+  {
+    "id": "伊春",
+    "name": "伊春",
+    "province": "黑龙江省",
+    "lat": 47.7276,
+    "lon": 128.8406,
+    "coastal": false
+  },
+  {
+    "id": "佳木斯",
+    "name": "佳木斯",
+    "province": "黑龙江省",
+    "lat": 46.8,
+    "lon": 130.318,
+    "coastal": false
+  },
+  {
+    "id": "七台河",
+    "name": "七台河",
+    "province": "黑龙江省",
+    "lat": 45.772,
+    "lon": 131.0017,
     "coastal": false
   },
   {
     "id": "牡丹江",
     "name": "牡丹江",
-    "query": "牡丹江市",
-    "lat": 44.574276,
-    "lon": 129.958953,
+    "province": "黑龙江省",
+    "lat": 44.552,
+    "lon": 129.633,
+    "coastal": false
+  },
+  {
+    "id": "黑河",
+    "name": "黑河",
+    "province": "黑龙江省",
+    "lat": 50.245,
+    "lon": 127.528,
+    "coastal": false
+  },
+  {
+    "id": "绥化",
+    "name": "绥化",
+    "province": "黑龙江省",
+    "lat": 46.654,
+    "lon": 126.969,
+    "coastal": false
+  },
+  {
+    "id": "大兴安岭",
+    "name": "大兴安岭",
+    "province": "黑龙江省",
+    "lat": 52.3413513,
+    "lon": 124.5619384,
+    "coastal": false
+  },
+  {
+    "id": "南京",
+    "name": "南京",
+    "province": "江苏省",
+    "lat": 32.04388889,
+    "lon": 118.77861111,
+    "coastal": false
+  },
+  {
+    "id": "无锡",
+    "name": "无锡",
+    "province": "江苏省",
+    "lat": 31.49,
+    "lon": 120.313,
+    "coastal": false
+  },
+  {
+    "id": "徐州",
+    "name": "徐州",
+    "province": "江苏省",
+    "lat": 34.205,
+    "lon": 117.283,
+    "coastal": false
+  },
+  {
+    "id": "常州",
+    "name": "常州",
+    "province": "江苏省",
+    "lat": 31.81,
+    "lon": 119.976,
+    "coastal": false
+  },
+  {
+    "id": "苏州",
+    "name": "苏州",
+    "province": "江苏省",
+    "lat": 31.3,
+    "lon": 120.61666667,
+    "coastal": false
+  },
+  {
+    "id": "南通",
+    "name": "南通",
+    "province": "江苏省",
+    "lat": 31.98,
+    "lon": 120.895,
+    "coastal": true
+  },
+  {
+    "id": "连云港",
+    "name": "连云港",
+    "province": "江苏省",
+    "lat": 34.597,
+    "lon": 119.222,
+    "coastal": true
+  },
+  {
+    "id": "淮安",
+    "name": "淮安",
+    "province": "江苏省",
+    "lat": 33.55,
+    "lon": 119.114,
+    "coastal": false
+  },
+  {
+    "id": "盐城",
+    "name": "盐城",
+    "province": "江苏省",
+    "lat": 33.347,
+    "lon": 120.164,
+    "coastal": true
+  },
+  {
+    "id": "扬州",
+    "name": "扬州",
+    "province": "江苏省",
+    "lat": 32.393,
+    "lon": 119.415,
+    "coastal": false
+  },
+  {
+    "id": "镇江",
+    "name": "镇江",
+    "province": "江苏省",
+    "lat": 32.188,
+    "lon": 119.428,
+    "coastal": false
+  },
+  {
+    "id": "泰州",
+    "name": "泰州",
+    "province": "江苏省",
+    "lat": 32.455,
+    "lon": 119.923,
+    "coastal": false
+  },
+  {
+    "id": "宿迁",
+    "name": "宿迁",
+    "province": "江苏省",
+    "lat": 33.9624,
+    "lon": 118.2757,
+    "coastal": false
+  },
+  {
+    "id": "杭州",
+    "name": "杭州",
+    "province": "浙江省",
+    "lat": 30.24916667,
+    "lon": 120.20527778,
+    "coastal": false
+  },
+  {
+    "id": "宁波",
+    "name": "宁波",
+    "province": "浙江省",
+    "lat": 29.86361111,
+    "lon": 121.62083333,
+    "coastal": true
+  },
+  {
+    "id": "温州",
+    "name": "温州",
+    "province": "浙江省",
+    "lat": 27.993,
+    "lon": 120.699,
+    "coastal": true
+  },
+  {
+    "id": "嘉兴",
+    "name": "嘉兴",
+    "province": "浙江省",
+    "lat": 30.754,
+    "lon": 120.759,
+    "coastal": true
+  },
+  {
+    "id": "湖州",
+    "name": "湖州",
+    "province": "浙江省",
+    "lat": 30.894,
+    "lon": 120.087,
+    "coastal": false
+  },
+  {
+    "id": "绍兴",
+    "name": "绍兴",
+    "province": "浙江省",
+    "lat": 29.995,
+    "lon": 120.586,
+    "coastal": true
+  },
+  {
+    "id": "金华",
+    "name": "金华",
+    "province": "浙江省",
+    "lat": 29.0788,
+    "lon": 119.6475,
+    "coastal": false
+  },
+  {
+    "id": "衢州",
+    "name": "衢州",
+    "province": "浙江省",
+    "lat": 28.97,
+    "lon": 118.86,
+    "coastal": false
+  },
+  {
+    "id": "舟山",
+    "name": "舟山",
+    "province": "浙江省",
+    "lat": 29.9852,
+    "lon": 122.2077,
+    "coastal": true
+  },
+  {
+    "id": "台州",
+    "name": "台州",
+    "province": "浙江省",
+    "lat": 28.6556,
+    "lon": 121.4216,
+    "coastal": true
+  },
+  {
+    "id": "丽水",
+    "name": "丽水",
+    "province": "浙江省",
+    "lat": 28.467,
+    "lon": 119.923,
+    "coastal": false
+  },
+  {
+    "id": "合肥",
+    "name": "合肥",
+    "province": "安徽省",
+    "lat": 31.8665676,
+    "lon": 117.281428,
+    "coastal": false
+  },
+  {
+    "id": "芜湖",
+    "name": "芜湖",
+    "province": "安徽省",
+    "lat": 31.353,
+    "lon": 118.433,
+    "coastal": false
+  },
+  {
+    "id": "蚌埠",
+    "name": "蚌埠",
+    "province": "安徽省",
+    "lat": 32.9176422,
+    "lon": 117.3825673,
+    "coastal": false
+  },
+  {
+    "id": "淮南",
+    "name": "淮南",
+    "province": "安徽省",
+    "lat": 32.625,
+    "lon": 117,
+    "coastal": false
+  },
+  {
+    "id": "马鞍山",
+    "name": "马鞍山",
+    "province": "安徽省",
+    "lat": 31.67,
+    "lon": 118.506,
+    "coastal": false
+  },
+  {
+    "id": "淮北",
+    "name": "淮北",
+    "province": "安徽省",
+    "lat": 33.9565,
+    "lon": 116.7977,
+    "coastal": false
+  },
+  {
+    "id": "铜陵",
+    "name": "铜陵",
+    "province": "安徽省",
+    "lat": 30.9455,
+    "lon": 117.8115,
+    "coastal": false
+  },
+  {
+    "id": "安庆",
+    "name": "安庆",
+    "province": "安徽省",
+    "lat": 30.532,
+    "lon": 117.115,
+    "coastal": false
+  },
+  {
+    "id": "黄山",
+    "name": "黄山",
+    "province": "安徽省",
+    "lat": 29.7148,
+    "lon": 118.3375,
+    "coastal": false
+  },
+  {
+    "id": "滁州",
+    "name": "滁州",
+    "province": "安徽省",
+    "lat": 32.2535,
+    "lon": 118.3283,
+    "coastal": false
+  },
+  {
+    "id": "阜阳",
+    "name": "阜阳",
+    "province": "安徽省",
+    "lat": 32.889,
+    "lon": 115.814,
+    "coastal": false
+  },
+  {
+    "id": "宿州",
+    "name": "宿州",
+    "province": "安徽省",
+    "lat": 33.6464,
+    "lon": 116.9639,
+    "coastal": false
+  },
+  {
+    "id": "六安",
+    "name": "六安",
+    "province": "安徽省",
+    "lat": 31.7344,
+    "lon": 116.5214,
+    "coastal": false
+  },
+  {
+    "id": "亳州",
+    "name": "亳州",
+    "province": "安徽省",
+    "lat": 33.845,
+    "lon": 115.778,
+    "coastal": false
+  },
+  {
+    "id": "池州",
+    "name": "池州",
+    "province": "安徽省",
+    "lat": 30.676533,
+    "lon": 117.494118,
+    "coastal": false
+  },
+  {
+    "id": "宣城",
+    "name": "宣城",
+    "province": "安徽省",
+    "lat": 30.94,
+    "lon": 118.758,
+    "coastal": false
+  },
+  {
+    "id": "福州",
+    "name": "福州",
+    "province": "福建省",
+    "lat": 26.15,
+    "lon": 119.28333333,
+    "coastal": true
+  },
+  {
+    "id": "厦门",
+    "name": "厦门",
+    "province": "福建省",
+    "lat": 24.4801069,
+    "lon": 118.0853479,
+    "coastal": true
+  },
+  {
+    "id": "莆田",
+    "name": "莆田",
+    "province": "福建省",
+    "lat": 25.453,
+    "lon": 119.008,
+    "coastal": true
+  },
+  {
+    "id": "三明",
+    "name": "三明",
+    "province": "福建省",
+    "lat": 26.263,
+    "lon": 117.639,
+    "coastal": false
+  },
+  {
+    "id": "泉州",
+    "name": "泉州",
+    "province": "福建省",
+    "lat": 24.8741,
+    "lon": 118.6757,
+    "coastal": true
+  },
+  {
+    "id": "漳州",
+    "name": "漳州",
+    "province": "福建省",
+    "lat": 24.513,
+    "lon": 117.6464,
+    "coastal": true
+  },
+  {
+    "id": "南平",
+    "name": "南平",
+    "province": "福建省",
+    "lat": 26.6415,
+    "lon": 118.1779,
+    "coastal": false
+  },
+  {
+    "id": "龙岩",
+    "name": "龙岩",
+    "province": "福建省",
+    "lat": 25.0757,
+    "lon": 117.0174,
+    "coastal": false
+  },
+  {
+    "id": "宁德",
+    "name": "宁德",
+    "province": "福建省",
+    "lat": 26.6657,
+    "lon": 119.5481,
+    "coastal": true
+  },
+  {
+    "id": "南昌",
+    "name": "南昌",
+    "province": "江西省",
+    "lat": 28.6472124,
+    "lon": 116.0348483,
+    "coastal": false
+  },
+  {
+    "id": "景德镇",
+    "name": "景德镇",
+    "province": "江西省",
+    "lat": 29.269,
+    "lon": 117.178,
+    "coastal": false
+  },
+  {
+    "id": "萍乡",
+    "name": "萍乡",
+    "province": "江西省",
+    "lat": 27.623,
+    "lon": 113.8545,
+    "coastal": false
+  },
+  {
+    "id": "九江",
+    "name": "九江",
+    "province": "江西省",
+    "lat": 29.7054,
+    "lon": 116.0026,
+    "coastal": false
+  },
+  {
+    "id": "新余",
+    "name": "新余",
+    "province": "江西省",
+    "lat": 27.8176,
+    "lon": 114.917,
+    "coastal": false
+  },
+  {
+    "id": "鹰潭",
+    "name": "鹰潭",
+    "province": "江西省",
+    "lat": 28.2597,
+    "lon": 117.0686,
+    "coastal": false
+  },
+  {
+    "id": "赣州",
+    "name": "赣州",
+    "province": "江西省",
+    "lat": 25.8306,
+    "lon": 114.9328,
+    "coastal": false
+  },
+  {
+    "id": "吉安",
+    "name": "吉安",
+    "province": "江西省",
+    "lat": 27.0875,
+    "lon": 114.9645,
+    "coastal": false
+  },
+  {
+    "id": "宜春",
+    "name": "宜春",
+    "province": "江西省",
+    "lat": 27.8158,
+    "lon": 114.4166,
+    "coastal": false
+  },
+  {
+    "id": "抚州",
+    "name": "抚州",
+    "province": "江西省",
+    "lat": 27.9494,
+    "lon": 116.3582,
+    "coastal": false
+  },
+  {
+    "id": "上饶",
+    "name": "上饶",
+    "province": "江西省",
+    "lat": 28.455,
+    "lon": 117.943,
+    "coastal": false
+  },
+  {
+    "id": "济南",
+    "name": "济南",
+    "province": "山东省",
+    "lat": 36.63333333,
+    "lon": 117.01666667,
+    "coastal": false
+  },
+  {
+    "id": "青岛",
+    "name": "青岛",
+    "province": "山东省",
+    "lat": 36.08333333,
+    "lon": 120.33333333,
+    "coastal": true
+  },
+  {
+    "id": "淄博",
+    "name": "淄博",
+    "province": "山东省",
+    "lat": 36.8133,
+    "lon": 118.0551,
+    "coastal": false
+  },
+  {
+    "id": "枣庄",
+    "name": "枣庄",
+    "province": "山东省",
+    "lat": 34.8103,
+    "lon": 117.3235,
+    "coastal": false
+  },
+  {
+    "id": "东营",
+    "name": "东营",
+    "province": "山东省",
+    "lat": 37.4334,
+    "lon": 118.6744,
+    "coastal": true
+  },
+  {
+    "id": "烟台",
+    "name": "烟台",
+    "province": "山东省",
+    "lat": 37.4644,
+    "lon": 121.4478,
+    "coastal": true
+  },
+  {
+    "id": "潍坊",
+    "name": "潍坊",
+    "province": "山东省",
+    "lat": 36.7065,
+    "lon": 119.1622,
+    "coastal": true
+  },
+  {
+    "id": "济宁",
+    "name": "济宁",
+    "province": "山东省",
+    "lat": 35.415,
+    "lon": 116.587,
+    "coastal": false
+  },
+  {
+    "id": "泰安",
+    "name": "泰安",
+    "province": "山东省",
+    "lat": 36.2,
+    "lon": 117.088,
+    "coastal": false
+  },
+  {
+    "id": "威海",
+    "name": "威海",
+    "province": "山东省",
+    "lat": 37.5125,
+    "lon": 122.1152,
+    "coastal": true
+  },
+  {
+    "id": "日照",
+    "name": "日照",
+    "province": "山东省",
+    "lat": 35.4154,
+    "lon": 119.5267,
+    "coastal": true
+  },
+  {
+    "id": "临沂",
+    "name": "临沂",
+    "province": "山东省",
+    "lat": 35.104,
+    "lon": 118.3556,
+    "coastal": false
+  },
+  {
+    "id": "德州",
+    "name": "德州",
+    "province": "山东省",
+    "lat": 37.4338,
+    "lon": 116.3572,
+    "coastal": false
+  },
+  {
+    "id": "聊城",
+    "name": "聊城",
+    "province": "山东省",
+    "lat": 36.4571,
+    "lon": 115.9863,
+    "coastal": false
+  },
+  {
+    "id": "滨州",
+    "name": "滨州",
+    "province": "山东省",
+    "lat": 37.381,
+    "lon": 117.971,
+    "coastal": true
+  },
+  {
+    "id": "菏泽",
+    "name": "菏泽",
+    "province": "山东省",
+    "lat": 35.2328,
+    "lon": 115.4822,
+    "coastal": false
+  },
+  {
+    "id": "郑州",
+    "name": "郑州",
+    "province": "河南省",
+    "lat": 34.75,
+    "lon": 113.63333333,
+    "coastal": false
+  },
+  {
+    "id": "开封",
+    "name": "开封",
+    "province": "河南省",
+    "lat": 34.7975,
+    "lon": 114.3079,
+    "coastal": false
+  },
+  {
+    "id": "洛阳",
+    "name": "洛阳",
+    "province": "河南省",
+    "lat": 34.6195,
+    "lon": 112.4543,
+    "coastal": false
+  },
+  {
+    "id": "平顶山",
+    "name": "平顶山",
+    "province": "河南省",
+    "lat": 33.7664,
+    "lon": 113.1916,
+    "coastal": false
+  },
+  {
+    "id": "安阳",
+    "name": "安阳",
+    "province": "河南省",
+    "lat": 36.0973,
+    "lon": 114.3922,
+    "coastal": false
+  },
+  {
+    "id": "鹤壁",
+    "name": "鹤壁",
+    "province": "河南省",
+    "lat": 35.7481,
+    "lon": 114.2964,
+    "coastal": false
+  },
+  {
+    "id": "新乡",
+    "name": "新乡",
+    "province": "河南省",
+    "lat": 35.303,
+    "lon": 113.926,
+    "coastal": false
+  },
+  {
+    "id": "焦作",
+    "name": "焦作",
+    "province": "河南省",
+    "lat": 35.2158,
+    "lon": 113.2421,
+    "coastal": false
+  },
+  {
+    "id": "濮阳",
+    "name": "濮阳",
+    "province": "河南省",
+    "lat": 35.762,
+    "lon": 115.028,
+    "coastal": false
+  },
+  {
+    "id": "许昌",
+    "name": "许昌",
+    "province": "河南省",
+    "lat": 34.036,
+    "lon": 113.852,
+    "coastal": false
+  },
+  {
+    "id": "漯河",
+    "name": "漯河",
+    "province": "河南省",
+    "lat": 33.58,
+    "lon": 114.016,
+    "coastal": false
+  },
+  {
+    "id": "三门峡",
+    "name": "三门峡",
+    "province": "河南省",
+    "lat": 34.773,
+    "lon": 111.2,
+    "coastal": false
+  },
+  {
+    "id": "南阳",
+    "name": "南阳",
+    "province": "河南省",
+    "lat": 32.9897,
+    "lon": 112.5282,
+    "coastal": false
+  },
+  {
+    "id": "商丘",
+    "name": "商丘",
+    "province": "河南省",
+    "lat": 34.4146,
+    "lon": 115.6558,
+    "coastal": false
+  },
+  {
+    "id": "信阳",
+    "name": "信阳",
+    "province": "河南省",
+    "lat": 32.1472,
+    "lon": 114.0903,
+    "coastal": false
+  },
+  {
+    "id": "周口",
+    "name": "周口",
+    "province": "河南省",
+    "lat": 33.6263,
+    "lon": 114.6968,
+    "coastal": false
+  },
+  {
+    "id": "驻马店",
+    "name": "驻马店",
+    "province": "河南省",
+    "lat": 33.0108,
+    "lon": 114.0216,
+    "coastal": false
+  },
+  {
+    "id": "武汉",
+    "name": "武汉",
+    "province": "湖北省",
+    "lat": 30.58333333,
+    "lon": 114.31666667,
+    "coastal": false
+  },
+  {
+    "id": "黄石",
+    "name": "黄石",
+    "province": "湖北省",
+    "lat": 30.2,
+    "lon": 115.039,
+    "coastal": false
+  },
+  {
+    "id": "十堰",
+    "name": "十堰",
+    "province": "湖北省",
+    "lat": 32.6295,
+    "lon": 110.7983,
+    "coastal": false
+  },
+  {
+    "id": "宜昌",
+    "name": "宜昌",
+    "province": "湖北省",
+    "lat": 30.70444444,
+    "lon": 111.28861111,
+    "coastal": false
+  },
+  {
+    "id": "襄阳",
+    "name": "襄阳",
+    "province": "湖北省",
+    "lat": 32.009,
+    "lon": 112.123,
+    "coastal": false
+  },
+  {
+    "id": "鄂州",
+    "name": "鄂州",
+    "province": "湖北省",
+    "lat": 30.3925379,
+    "lon": 114.8898988,
+    "coastal": false
+  },
+  {
+    "id": "荆门",
+    "name": "荆门",
+    "province": "湖北省",
+    "lat": 31.0354,
+    "lon": 112.1995,
+    "coastal": false
+  },
+  {
+    "id": "孝感",
+    "name": "孝感",
+    "province": "湖北省",
+    "lat": 30.9176,
+    "lon": 113.9571,
+    "coastal": false
+  },
+  {
+    "id": "荆州",
+    "name": "荆州",
+    "province": "湖北省",
+    "lat": 30.335,
+    "lon": 112.24,
+    "coastal": false
+  },
+  {
+    "id": "黄冈",
+    "name": "黄冈",
+    "province": "湖北省",
+    "lat": 30.4537,
+    "lon": 114.8722,
+    "coastal": false
+  },
+  {
+    "id": "咸宁",
+    "name": "咸宁",
+    "province": "湖北省",
+    "lat": 29.8437545,
+    "lon": 114.3169418,
+    "coastal": false
+  },
+  {
+    "id": "随州",
+    "name": "随州",
+    "province": "湖北省",
+    "lat": 31.6901,
+    "lon": 113.3825,
+    "coastal": false
+  },
+  {
+    "id": "恩施土家族苗族",
+    "name": "恩施土家族苗族",
+    "province": "湖北省",
+    "lat": 30.272,
+    "lon": 109.488,
+    "coastal": false
+  },
+  {
+    "id": "长沙",
+    "name": "长沙",
+    "province": "湖南省",
+    "lat": 28.1450774,
+    "lon": 113.2384362,
+    "coastal": false
+  },
+  {
+    "id": "株洲",
+    "name": "株洲",
+    "province": "湖南省",
+    "lat": 27.828,
+    "lon": 113.134,
+    "coastal": false
+  },
+  {
+    "id": "湘潭",
+    "name": "湘潭",
+    "province": "湖南省",
+    "lat": 27.83,
+    "lon": 112.944,
+    "coastal": false
+  },
+  {
+    "id": "衡阳",
+    "name": "衡阳",
+    "province": "湖南省",
+    "lat": 26.893,
+    "lon": 112.572,
+    "coastal": false
+  },
+  {
+    "id": "邵阳",
+    "name": "邵阳",
+    "province": "湖南省",
+    "lat": 27.239,
+    "lon": 111.4675,
+    "coastal": false
+  },
+  {
+    "id": "岳阳",
+    "name": "岳阳",
+    "province": "湖南省",
+    "lat": 29.3567,
+    "lon": 113.1289,
+    "coastal": false
+  },
+  {
+    "id": "常德",
+    "name": "常德",
+    "province": "湖南省",
+    "lat": 29.0317,
+    "lon": 111.6987,
+    "coastal": false
+  },
+  {
+    "id": "张家界",
+    "name": "张家界",
+    "province": "湖南省",
+    "lat": 29.117,
+    "lon": 110.479,
+    "coastal": false
+  },
+  {
+    "id": "益阳",
+    "name": "益阳",
+    "province": "湖南省",
+    "lat": 28.554,
+    "lon": 112.355,
+    "coastal": false
+  },
+  {
+    "id": "郴州",
+    "name": "郴州",
+    "province": "湖南省",
+    "lat": 25.77,
+    "lon": 113.0161,
+    "coastal": false
+  },
+  {
+    "id": "永州",
+    "name": "永州",
+    "province": "湖南省",
+    "lat": 26.42,
+    "lon": 111.613,
+    "coastal": false
+  },
+  {
+    "id": "怀化",
+    "name": "怀化",
+    "province": "湖南省",
+    "lat": 27.5695,
+    "lon": 110.0017,
+    "coastal": false
+  },
+  {
+    "id": "娄底",
+    "name": "娄底",
+    "province": "湖南省",
+    "lat": 27.7,
+    "lon": 111.993,
+    "coastal": false
+  },
+  {
+    "id": "湘西土家族苗族",
+    "name": "湘西土家族苗族",
+    "province": "湖南省",
+    "lat": 28.312,
+    "lon": 109.739,
+    "coastal": false
+  },
+  {
+    "id": "广州",
+    "name": "广州",
+    "province": "广东省",
+    "lat": 23.11666667,
+    "lon": 113.25,
+    "coastal": true
+  },
+  {
+    "id": "韶关",
+    "name": "韶关",
+    "province": "广东省",
+    "lat": 24.8108,
+    "lon": 113.5966,
+    "coastal": false
+  },
+  {
+    "id": "深圳",
+    "name": "深圳",
+    "province": "广东省",
+    "lat": 22.62,
+    "lon": 114.07,
+    "coastal": true
+  },
+  {
+    "id": "珠海",
+    "name": "珠海",
+    "province": "广东省",
+    "lat": 22.2711,
+    "lon": 113.577,
+    "coastal": true
+  },
+  {
+    "id": "汕头",
+    "name": "汕头",
+    "province": "广东省",
+    "lat": 23.354,
+    "lon": 116.6821,
+    "coastal": true
+  },
+  {
+    "id": "佛山",
+    "name": "佛山",
+    "province": "广东省",
+    "lat": 23.022,
+    "lon": 113.1207,
+    "coastal": false
+  },
+  {
+    "id": "江门",
+    "name": "江门",
+    "province": "广东省",
+    "lat": 22.59777778,
+    "lon": 113.09083333,
+    "coastal": true
+  },
+  {
+    "id": "湛江",
+    "name": "湛江",
+    "province": "广东省",
+    "lat": 21.2719,
+    "lon": 110.3604,
+    "coastal": true
+  },
+  {
+    "id": "茂名",
+    "name": "茂名",
+    "province": "广东省",
+    "lat": 21.6627,
+    "lon": 110.9259,
+    "coastal": true
+  },
+  {
+    "id": "肇庆",
+    "name": "肇庆",
+    "province": "广东省",
+    "lat": 23.047,
+    "lon": 112.465,
+    "coastal": false
+  },
+  {
+    "id": "惠州",
+    "name": "惠州",
+    "province": "广东省",
+    "lat": 23.112,
+    "lon": 114.415,
+    "coastal": true
+  },
+  {
+    "id": "梅州",
+    "name": "梅州",
+    "province": "广东省",
+    "lat": 24.289,
+    "lon": 116.122,
+    "coastal": false
+  },
+  {
+    "id": "汕尾",
+    "name": "汕尾",
+    "province": "广东省",
+    "lat": 22.786,
+    "lon": 115.375,
+    "coastal": true
+  },
+  {
+    "id": "河源",
+    "name": "河源",
+    "province": "广东省",
+    "lat": 23.7437,
+    "lon": 114.7007,
+    "coastal": false
+  },
+  {
+    "id": "阳江",
+    "name": "阳江",
+    "province": "广东省",
+    "lat": 21.8584,
+    "lon": 111.9816,
+    "coastal": true
+  },
+  {
+    "id": "清远",
+    "name": "清远",
+    "province": "广东省",
+    "lat": 23.682,
+    "lon": 113.056,
+    "coastal": false
+  },
+  {
+    "id": "东莞",
+    "name": "东莞",
+    "province": "广东省",
+    "lat": 23.021,
+    "lon": 113.7517,
+    "coastal": true
+  },
+  {
+    "id": "中山",
+    "name": "中山",
+    "province": "广东省",
+    "lat": 22.51666667,
+    "lon": 113.38333333,
+    "coastal": true
+  },
+  {
+    "id": "潮州",
+    "name": "潮州",
+    "province": "广东省",
+    "lat": 23.66666667,
+    "lon": 116.63333333,
+    "coastal": true
+  },
+  {
+    "id": "揭阳",
+    "name": "揭阳",
+    "province": "广东省",
+    "lat": 23.5487,
+    "lon": 116.3723,
+    "coastal": true
+  },
+  {
+    "id": "云浮",
+    "name": "云浮",
+    "province": "广东省",
+    "lat": 22.9155,
+    "lon": 112.0447,
+    "coastal": false
+  },
+  {
+    "id": "南宁",
+    "name": "南宁",
+    "province": "广西壮族自治区",
+    "lat": 22.8161,
+    "lon": 108.3664,
+    "coastal": false
+  },
+  {
+    "id": "柳州",
+    "name": "柳州",
+    "province": "广西壮族自治区",
+    "lat": 24.3262,
+    "lon": 109.4284,
+    "coastal": false
+  },
+  {
+    "id": "桂林",
+    "name": "桂林",
+    "province": "广西壮族自治区",
+    "lat": 25.2344,
+    "lon": 110.1799,
+    "coastal": false
+  },
+  {
+    "id": "梧州",
+    "name": "梧州",
+    "province": "广西壮族自治区",
+    "lat": 23.4771,
+    "lon": 111.2788,
+    "coastal": false
+  },
+  {
+    "id": "北海",
+    "name": "北海",
+    "province": "广西壮族自治区",
+    "lat": 21.4811,
+    "lon": 109.1205,
+    "coastal": true
+  },
+  {
+    "id": "防城港",
+    "name": "防城港",
+    "province": "广西壮族自治区",
+    "lat": 21.6868,
+    "lon": 108.3538,
+    "coastal": true
+  },
+  {
+    "id": "钦州",
+    "name": "钦州",
+    "province": "广西壮族自治区",
+    "lat": 21.98,
+    "lon": 108.654,
+    "coastal": true
+  },
+  {
+    "id": "贵港",
+    "name": "贵港",
+    "province": "广西壮族自治区",
+    "lat": 23.1115,
+    "lon": 109.5987,
+    "coastal": false
+  },
+  {
+    "id": "玉林",
+    "name": "玉林",
+    "province": "广西壮族自治区",
+    "lat": 22.654,
+    "lon": 110.1811,
+    "coastal": false
+  },
+  {
+    "id": "百色",
+    "name": "百色",
+    "province": "广西壮族自治区",
+    "lat": 23.9025,
+    "lon": 106.6182,
+    "coastal": false
+  },
+  {
+    "id": "贺州",
+    "name": "贺州",
+    "province": "广西壮族自治区",
+    "lat": 24.3705146,
+    "lon": 111.3590955,
+    "coastal": false
+  },
+  {
+    "id": "河池",
+    "name": "河池",
+    "province": "广西壮族自治区",
+    "lat": 24.6929,
+    "lon": 108.0852,
+    "coastal": false
+  },
+  {
+    "id": "来宾",
+    "name": "来宾",
+    "province": "广西壮族自治区",
+    "lat": 23.7503,
+    "lon": 109.2213,
+    "coastal": false
+  },
+  {
+    "id": "崇左",
+    "name": "崇左",
+    "province": "广西壮族自治区",
+    "lat": 22.3772,
+    "lon": 107.3651,
+    "coastal": false
+  },
+  {
+    "id": "海口",
+    "name": "海口",
+    "province": "海南省",
+    "lat": 20.05,
+    "lon": 110.16666667,
+    "coastal": true
+  },
+  {
+    "id": "三亚",
+    "name": "三亚",
+    "province": "海南省",
+    "lat": 18.2527,
+    "lon": 109.5111,
+    "coastal": true
+  },
+  {
+    "id": "三沙",
+    "name": "三沙",
+    "province": "海南省",
+    "lat": 16.83416667,
+    "lon": 112.3375,
+    "coastal": true
+  },
+  {
+    "id": "儋州",
+    "name": "儋州",
+    "province": "海南省",
+    "lat": 19.521,
+    "lon": 109.581,
+    "coastal": true
+  },
+  {
+    "id": "成都",
+    "name": "成都",
+    "province": "四川省",
+    "lat": 30.65833333,
+    "lon": 104.06444444,
+    "coastal": false
+  },
+  {
+    "id": "自贡",
+    "name": "自贡",
+    "province": "四川省",
+    "lat": 29.3386,
+    "lon": 104.7778,
+    "coastal": false
+  },
+  {
+    "id": "攀枝花",
+    "name": "攀枝花",
+    "province": "四川省",
+    "lat": 26.5817,
+    "lon": 101.7183,
+    "coastal": false
+  },
+  {
+    "id": "泸州",
+    "name": "泸州",
+    "province": "四川省",
+    "lat": 28.8712,
+    "lon": 105.4409,
+    "coastal": false
+  },
+  {
+    "id": "德阳",
+    "name": "德阳",
+    "province": "四川省",
+    "lat": 31.1271,
+    "lon": 104.3976,
+    "coastal": false
+  },
+  {
+    "id": "绵阳",
+    "name": "绵阳",
+    "province": "四川省",
+    "lat": 31.467,
+    "lon": 104.6779,
+    "coastal": false
+  },
+  {
+    "id": "广元",
+    "name": "广元",
+    "province": "四川省",
+    "lat": 32.4354,
+    "lon": 105.843,
+    "coastal": false
+  },
+  {
+    "id": "遂宁",
+    "name": "遂宁",
+    "province": "四川省",
+    "lat": 30.5333,
+    "lon": 105.5923,
+    "coastal": false
+  },
+  {
+    "id": "内江",
+    "name": "内江",
+    "province": "四川省",
+    "lat": 29.5801,
+    "lon": 105.0581,
+    "coastal": false
+  },
+  {
+    "id": "乐山",
+    "name": "乐山",
+    "province": "四川省",
+    "lat": 29.55194444,
+    "lon": 103.76555556,
+    "coastal": false
+  },
+  {
+    "id": "南充",
+    "name": "南充",
+    "province": "四川省",
+    "lat": 30.8377,
+    "lon": 106.1087,
+    "coastal": false
+  },
+  {
+    "id": "眉山",
+    "name": "眉山",
+    "province": "四川省",
+    "lat": 30.0768,
+    "lon": 103.8479,
+    "coastal": false
+  },
+  {
+    "id": "宜宾",
+    "name": "宜宾",
+    "province": "四川省",
+    "lat": 28.7522,
+    "lon": 104.6423,
+    "coastal": false
+  },
+  {
+    "id": "广安",
+    "name": "广安",
+    "province": "四川省",
+    "lat": 30.4553,
+    "lon": 106.633,
+    "coastal": false
+  },
+  {
+    "id": "达州",
+    "name": "达州",
+    "province": "四川省",
+    "lat": 31.2088,
+    "lon": 107.4676,
+    "coastal": false
+  },
+  {
+    "id": "雅安",
+    "name": "雅安",
+    "province": "四川省",
+    "lat": 29.9805,
+    "lon": 103.0128,
+    "coastal": false
+  },
+  {
+    "id": "巴中",
+    "name": "巴中",
+    "province": "四川省",
+    "lat": 31.868,
+    "lon": 106.7473,
+    "coastal": false
+  },
+  {
+    "id": "资阳",
+    "name": "资阳",
+    "province": "四川省",
+    "lat": 30.1289,
+    "lon": 104.6278,
+    "coastal": false
+  },
+  {
+    "id": "阿坝藏族羌族",
+    "name": "阿坝藏族羌族",
+    "province": "四川省",
+    "lat": 31.8994,
+    "lon": 102.2247,
+    "coastal": false
+  },
+  {
+    "id": "甘孜藏族",
+    "name": "甘孜藏族",
+    "province": "四川省",
+    "lat": 30.0495,
+    "lon": 101.9624,
+    "coastal": false
+  },
+  {
+    "id": "凉山彝族",
+    "name": "凉山彝族",
+    "province": "四川省",
+    "lat": 27.8817,
+    "lon": 102.2676,
+    "coastal": false
+  },
+  {
+    "id": "贵阳",
+    "name": "贵阳",
+    "province": "贵州省",
+    "lat": 26.57305556,
+    "lon": 106.70611111,
+    "coastal": false
+  },
+  {
+    "id": "六盘水",
+    "name": "六盘水",
+    "province": "贵州省",
+    "lat": 26.5925,
+    "lon": 104.8303,
+    "coastal": false
+  },
+  {
+    "id": "遵义",
+    "name": "遵义",
+    "province": "贵州省",
+    "lat": 27.7255,
+    "lon": 106.9274,
+    "coastal": false
+  },
+  {
+    "id": "安顺",
+    "name": "安顺",
+    "province": "贵州省",
+    "lat": 26.2531,
+    "lon": 105.9476,
+    "coastal": false
+  },
+  {
+    "id": "毕节",
+    "name": "毕节",
+    "province": "贵州省",
+    "lat": 27.2828,
+    "lon": 105.2917,
+    "coastal": false
+  },
+  {
+    "id": "铜仁",
+    "name": "铜仁",
+    "province": "贵州省",
+    "lat": 27.7316,
+    "lon": 109.1895,
+    "coastal": false
+  },
+  {
+    "id": "黔西南布依族苗族",
+    "name": "黔西南布依族苗族",
+    "province": "贵州省",
+    "lat": 25.0884,
+    "lon": 104.9064,
+    "coastal": false
+  },
+  {
+    "id": "黔东南苗族侗族",
+    "name": "黔东南苗族侗族",
+    "province": "贵州省",
+    "lat": 26.5838,
+    "lon": 107.9828,
+    "coastal": false
+  },
+  {
+    "id": "黔南布依族苗族",
+    "name": "黔南布依族苗族",
+    "province": "贵州省",
+    "lat": 26.254,
+    "lon": 107.522,
+    "coastal": false
+  },
+  {
+    "id": "昆明",
+    "name": "昆明",
+    "province": "云南省",
+    "lat": 25.0399353,
+    "lon": 102.7169061,
+    "coastal": false
+  },
+  {
+    "id": "曲靖",
+    "name": "曲靖",
+    "province": "云南省",
+    "lat": 25.719931,
+    "lon": 103.986131,
+    "coastal": false
+  },
+  {
+    "id": "玉溪",
+    "name": "玉溪",
+    "province": "云南省",
+    "lat": 24.3473,
+    "lon": 102.5272,
+    "coastal": false
+  },
+  {
+    "id": "保山",
+    "name": "保山",
+    "province": "云南省",
+    "lat": 25.112,
+    "lon": 99.1617,
+    "coastal": false
+  },
+  {
+    "id": "昭通",
+    "name": "昭通",
+    "province": "云南省",
+    "lat": 27.3384,
+    "lon": 103.7175,
+    "coastal": false
+  },
+  {
+    "id": "丽江",
+    "name": "丽江",
+    "province": "云南省",
+    "lat": 26.8548,
+    "lon": 100.2274,
+    "coastal": false
+  },
+  {
+    "id": "普洱",
+    "name": "普洱",
+    "province": "云南省",
+    "lat": 22.8251,
+    "lon": 100.9665,
+    "coastal": false
+  },
+  {
+    "id": "临沧",
+    "name": "临沧",
+    "province": "云南省",
+    "lat": 23.8841,
+    "lon": 100.0889,
+    "coastal": false
+  },
+  {
+    "id": "楚雄彝族",
+    "name": "楚雄彝族",
+    "province": "云南省",
+    "lat": 25.0455,
+    "lon": 101.5281,
+    "coastal": false
+  },
+  {
+    "id": "红河哈尼族彝族",
+    "name": "红河哈尼族彝族",
+    "province": "云南省",
+    "lat": 23.3627,
+    "lon": 103.375,
+    "coastal": false
+  },
+  {
+    "id": "文山壮族苗族",
+    "name": "文山壮族苗族",
+    "province": "云南省",
+    "lat": 23.4007,
+    "lon": 104.2162,
+    "coastal": false
+  },
+  {
+    "id": "西双版纳傣族",
+    "name": "西双版纳傣族",
+    "province": "云南省",
+    "lat": 22.0087,
+    "lon": 100.7969,
+    "coastal": false
+  },
+  {
+    "id": "大理白族",
+    "name": "大理白族",
+    "province": "云南省",
+    "lat": 25.6096,
+    "lon": 100.2664,
+    "coastal": false
+  },
+  {
+    "id": "德宏傣族景颇族",
+    "name": "德宏傣族景颇族",
+    "province": "云南省",
+    "lat": 24.4334,
+    "lon": 98.5848,
+    "coastal": false
+  },
+  {
+    "id": "怒江傈僳族",
+    "name": "怒江傈僳族",
+    "province": "云南省",
+    "lat": 25.8176,
+    "lon": 98.8565,
+    "coastal": false
+  },
+  {
+    "id": "迪庆藏族",
+    "name": "迪庆藏族",
+    "province": "云南省",
+    "lat": 27.8187,
+    "lon": 99.7022,
+    "coastal": false
+  },
+  {
+    "id": "拉萨",
+    "name": "拉萨",
+    "province": "西藏自治区",
+    "lat": 29.64944444,
+    "lon": 91.09833333,
+    "coastal": false
+  },
+  {
+    "id": "日喀则",
+    "name": "日喀则",
+    "province": "西藏自治区",
+    "lat": 29.1058406,
+    "lon": 86.8753983,
+    "coastal": false
+  },
+  {
+    "id": "昌都",
+    "name": "昌都",
+    "province": "西藏自治区",
+    "lat": 31.1434873,
+    "lon": 97.1712342,
+    "coastal": false
+  },
+  {
+    "id": "林芝",
+    "name": "林芝",
+    "province": "西藏自治区",
+    "lat": 29.5487912,
+    "lon": 94.6384738,
+    "coastal": false
+  },
+  {
+    "id": "山南",
+    "name": "山南",
+    "province": "西藏自治区",
+    "lat": 28.7628486,
+    "lon": 91.7523138,
+    "coastal": false
+  },
+  {
+    "id": "那曲",
+    "name": "那曲",
+    "province": "西藏自治区",
+    "lat": 31.47815278,
+    "lon": 92.04845556,
+    "coastal": false
+  },
+  {
+    "id": "阿里",
+    "name": "阿里",
+    "province": "西藏自治区",
+    "lat": 33.1046322,
+    "lon": 82.5656969,
+    "coastal": false
+  },
+  {
+    "id": "西安",
+    "name": "西安",
+    "province": "陕西省",
+    "lat": 34.25916667,
+    "lon": 108.94527778,
+    "coastal": false
+  },
+  {
+    "id": "铜川",
+    "name": "铜川",
+    "province": "陕西省",
+    "lat": 34.8979,
+    "lon": 108.9448,
+    "coastal": false
+  },
+  {
+    "id": "宝鸡",
+    "name": "宝鸡",
+    "province": "陕西省",
+    "lat": 34.3632,
+    "lon": 107.2378,
+    "coastal": false
+  },
+  {
+    "id": "咸阳",
+    "name": "咸阳",
+    "province": "陕西省",
+    "lat": 34.3296,
+    "lon": 108.7091,
+    "coastal": false
+  },
+  {
+    "id": "渭南",
+    "name": "渭南",
+    "province": "陕西省",
+    "lat": 34.4993,
+    "lon": 109.5031,
+    "coastal": false
+  },
+  {
+    "id": "延安",
+    "name": "延安",
+    "province": "陕西省",
+    "lat": 36.5855,
+    "lon": 109.4897,
+    "coastal": false
+  },
+  {
+    "id": "汉中",
+    "name": "汉中",
+    "province": "陕西省",
+    "lat": 33.0675,
+    "lon": 107.0233,
+    "coastal": false
+  },
+  {
+    "id": "榆林",
+    "name": "榆林",
+    "province": "陕西省",
+    "lat": 38.2854,
+    "lon": 109.7347,
+    "coastal": false
+  },
+  {
+    "id": "安康",
+    "name": "安康",
+    "province": "陕西省",
+    "lat": 32.6847,
+    "lon": 109.029,
+    "coastal": false
+  },
+  {
+    "id": "商洛",
+    "name": "商洛",
+    "province": "陕西省",
+    "lat": 33.8704,
+    "lon": 109.9405,
+    "coastal": false
+  },
+  {
+    "id": "兰州",
+    "name": "兰州",
+    "province": "甘肃省",
+    "lat": 36.061,
+    "lon": 103.832,
+    "coastal": false
+  },
+  {
+    "id": "嘉峪关",
+    "name": "嘉峪关",
+    "province": "甘肃省",
+    "lat": 39.7721,
+    "lon": 98.2888,
+    "coastal": false
+  },
+  {
+    "id": "金昌",
+    "name": "金昌",
+    "province": "甘肃省",
+    "lat": 38.52,
+    "lon": 102.187,
+    "coastal": false
+  },
+  {
+    "id": "白银",
+    "name": "白银",
+    "province": "甘肃省",
+    "lat": 36.545,
+    "lon": 104.138,
+    "coastal": false
+  },
+  {
+    "id": "天水",
+    "name": "天水",
+    "province": "甘肃省",
+    "lat": 34.576,
+    "lon": 105.709,
+    "coastal": false
+  },
+  {
+    "id": "武威",
+    "name": "武威",
+    "province": "甘肃省",
+    "lat": 37.928,
+    "lon": 102.641,
+    "coastal": false
+  },
+  {
+    "id": "张掖",
+    "name": "张掖",
+    "province": "甘肃省",
+    "lat": 38.931,
+    "lon": 100.453,
+    "coastal": false
+  },
+  {
+    "id": "平凉",
+    "name": "平凉",
+    "province": "甘肃省",
+    "lat": 35.544,
+    "lon": 106.665,
+    "coastal": false
+  },
+  {
+    "id": "酒泉",
+    "name": "酒泉",
+    "province": "甘肃省",
+    "lat": 39.734,
+    "lon": 98.494,
+    "coastal": false
+  },
+  {
+    "id": "庆阳",
+    "name": "庆阳",
+    "province": "甘肃省",
+    "lat": 35.739,
+    "lon": 107.632,
+    "coastal": false
+  },
+  {
+    "id": "定西",
+    "name": "定西",
+    "province": "甘肃省",
+    "lat": 35.583,
+    "lon": 104.626,
+    "coastal": false
+  },
+  {
+    "id": "陇南",
+    "name": "陇南",
+    "province": "甘肃省",
+    "lat": 33.401,
+    "lon": 104.922,
+    "coastal": false
+  },
+  {
+    "id": "临夏回族",
+    "name": "临夏回族",
+    "province": "甘肃省",
+    "lat": 35.601,
+    "lon": 103.211,
+    "coastal": false
+  },
+  {
+    "id": "甘南藏族",
+    "name": "甘南藏族",
+    "province": "甘肃省",
+    "lat": 34.983,
+    "lon": 102.911,
+    "coastal": false
+  },
+  {
+    "id": "西宁",
+    "name": "西宁",
+    "province": "青海省",
+    "lat": 36.6169,
+    "lon": 101.7781,
+    "coastal": false
+  },
+  {
+    "id": "海东",
+    "name": "海东",
+    "province": "青海省",
+    "lat": 36.502,
+    "lon": 102.1045,
+    "coastal": false
+  },
+  {
+    "id": "海北藏族",
+    "name": "海北藏族",
+    "province": "青海省",
+    "lat": 36.9545,
+    "lon": 100.9006,
+    "coastal": false
+  },
+  {
+    "id": "黄南藏族",
+    "name": "黄南藏族",
+    "province": "青海省",
+    "lat": 35.5196,
+    "lon": 102.015,
+    "coastal": false
+  },
+  {
+    "id": "海南藏族",
+    "name": "海南藏族",
+    "province": "青海省",
+    "lat": 36.2967,
+    "lon": 100.6227,
+    "coastal": false
+  },
+  {
+    "id": "果洛藏族",
+    "name": "果洛藏族",
+    "province": "青海省",
+    "lat": 34.4715,
+    "lon": 100.2447,
+    "coastal": false
+  },
+  {
+    "id": "玉树藏族",
+    "name": "玉树藏族",
+    "province": "青海省",
+    "lat": 33.012,
+    "lon": 97.092,
+    "coastal": false
+  },
+  {
+    "id": "海西蒙古族藏族",
+    "name": "海西蒙古族藏族",
+    "province": "青海省",
+    "lat": 37.377,
+    "lon": 97.369,
+    "coastal": false
+  },
+  {
+    "id": "银川",
+    "name": "银川",
+    "province": "宁夏回族自治区",
+    "lat": 38.4874,
+    "lon": 106.2308,
+    "coastal": false
+  },
+  {
+    "id": "石嘴山",
+    "name": "石嘴山",
+    "province": "宁夏回族自治区",
+    "lat": 38.9833,
+    "lon": 106.3828,
+    "coastal": false
+  },
+  {
+    "id": "吴忠",
+    "name": "吴忠",
+    "province": "宁夏回族自治区",
+    "lat": 37.9975,
+    "lon": 106.1984,
+    "coastal": false
+  },
+  {
+    "id": "固原",
+    "name": "固原",
+    "province": "宁夏回族自治区",
+    "lat": 36.0159,
+    "lon": 106.2426,
+    "coastal": false
+  },
+  {
+    "id": "中卫",
+    "name": "中卫",
+    "province": "宁夏回族自治区",
+    "lat": 37.5,
+    "lon": 105.1967,
+    "coastal": false
+  },
+  {
+    "id": "乌鲁木齐",
+    "name": "乌鲁木齐",
+    "province": "新疆维吾尔自治区",
+    "lat": 43.71666667,
+    "lon": 87.63333333,
+    "coastal": false
+  },
+  {
+    "id": "克拉玛依",
+    "name": "克拉玛依",
+    "province": "新疆维吾尔自治区",
+    "lat": 45.57913,
+    "lon": 84.88666,
+    "coastal": false
+  },
+  {
+    "id": "吐鲁番",
+    "name": "吐鲁番",
+    "province": "新疆维吾尔自治区",
+    "lat": 42.96361111,
+    "lon": 89.18527778,
+    "coastal": false
+  },
+  {
+    "id": "哈密",
+    "name": "哈密",
+    "province": "新疆维吾尔自治区",
+    "lat": 42.8254995,
+    "lon": 93.5130464,
+    "coastal": false
+  },
+  {
+    "id": "昌吉回族",
+    "name": "昌吉回族",
+    "province": "新疆维吾尔自治区",
+    "lat": 44.3478012,
+    "lon": 86.6870066,
+    "coastal": false
+  },
+  {
+    "id": "博尔塔拉蒙古",
+    "name": "博尔塔拉蒙古",
+    "province": "新疆维吾尔自治区",
+    "lat": 44.904806,
+    "lon": 82.0629703,
+    "coastal": false
+  },
+  {
+    "id": "巴音郭楞蒙古",
+    "name": "巴音郭楞蒙古",
+    "province": "新疆维吾尔自治区",
+    "lat": 39.495586,
+    "lon": 87.9790569,
+    "coastal": false
+  },
+  {
+    "id": "阿克苏",
+    "name": "阿克苏",
+    "province": "新疆维吾尔自治区",
+    "lat": 41.16666667,
+    "lon": 80.25,
+    "coastal": false
+  },
+  {
+    "id": "克孜勒苏柯尔克孜",
+    "name": "克孜勒苏柯尔克孜",
+    "province": "新疆维吾尔自治区",
+    "lat": 39.7146,
+    "lon": 76.1678,
+    "coastal": false
+  },
+  {
+    "id": "喀什",
+    "name": "喀什",
+    "province": "新疆维吾尔自治区",
+    "lat": 37.8714865,
+    "lon": 77.1915562,
+    "coastal": false
+  },
+  {
+    "id": "和田",
+    "name": "和田",
+    "province": "新疆维吾尔自治区",
+    "lat": 37.1110359,
+    "lon": 79.920893,
+    "coastal": false
+  },
+  {
+    "id": "伊犁哈萨克",
+    "name": "伊犁哈萨克",
+    "province": "新疆维吾尔自治区",
+    "lat": 43.913814,
+    "lon": 81.3271885,
+    "coastal": false
+  },
+  {
+    "id": "塔城",
+    "name": "塔城",
+    "province": "新疆维吾尔自治区",
+    "lat": 45.749199,
+    "lon": 84.2850459,
+    "coastal": false
+  },
+  {
+    "id": "阿勒泰",
+    "name": "阿勒泰",
+    "province": "新疆维吾尔自治区",
+    "lat": 47.1001782,
+    "lon": 88.4341751,
+    "coastal": false
+  },
+  {
+    "id": "北京",
+    "name": "北京",
+    "province": "北京市",
+    "lat": 39.9042,
+    "lon": 116.4074,
+    "coastal": false
+  },
+  {
+    "id": "天津",
+    "name": "天津",
+    "province": "天津市",
+    "lat": 39.0842,
+    "lon": 117.2009,
+    "coastal": true
+  },
+  {
+    "id": "上海",
+    "name": "上海",
+    "province": "上海市",
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "coastal": true
+  },
+  {
+    "id": "重庆",
+    "name": "重庆",
+    "province": "重庆市",
+    "lat": 29.4316,
+    "lon": 106.9123,
+    "coastal": false
+  },
+  {
+    "id": "香港",
+    "name": "香港",
+    "province": "香港特别行政区",
+    "lat": 22.3193,
+    "lon": 114.1694,
+    "coastal": true
+  },
+  {
+    "id": "澳门",
+    "name": "澳门",
+    "province": "澳门特别行政区",
+    "lat": 22.1987,
+    "lon": 113.5439,
+    "coastal": true
+  },
+  {
+    "id": "台北",
+    "name": "台北",
+    "lat": 25.033,
+    "lon": 121.565,
+    "province": "台湾省",
+    "coastal": false
+  },
+  {
+    "id": "新北",
+    "name": "新北",
+    "lat": 25.011,
+    "lon": 121.463,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "桃园",
+    "name": "桃园",
+    "lat": 24.994,
+    "lon": 121.301,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "台中",
+    "name": "台中",
+    "lat": 24.147,
+    "lon": 120.673,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "台南",
+    "name": "台南",
+    "lat": 22.999,
+    "lon": 120.227,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "高雄",
+    "name": "高雄",
+    "lat": 22.628,
+    "lon": 120.301,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "基隆",
+    "name": "基隆",
+    "lat": 25.128,
+    "lon": 121.742,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "新竹市",
+    "name": "新竹市",
+    "lat": 24.804,
+    "lon": 120.971,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "嘉义市",
+    "name": "嘉义市",
+    "lat": 23.481,
+    "lon": 120.449,
+    "province": "台湾省",
+    "coastal": false
+  },
+  {
+    "id": "新竹县",
+    "name": "新竹县",
+    "lat": 24.839,
+    "lon": 121.004,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "苗栗",
+    "name": "苗栗",
+    "lat": 24.56,
+    "lon": 120.821,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "彰化",
+    "name": "彰化",
+    "lat": 24.075,
+    "lon": 120.542,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "南投",
+    "name": "南投",
+    "lat": 23.91,
+    "lon": 120.685,
+    "province": "台湾省",
+    "coastal": false
+  },
+  {
+    "id": "云林",
+    "name": "云林",
+    "lat": 23.709,
+    "lon": 120.431,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "嘉义县",
+    "name": "嘉义县",
+    "lat": 23.459,
+    "lon": 120.292,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "屏东",
+    "name": "屏东",
+    "lat": 22.676,
+    "lon": 120.494,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "宜兰",
+    "name": "宜兰",
+    "lat": 24.757,
+    "lon": 121.754,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "花莲",
+    "name": "花莲",
+    "lat": 23.991,
+    "lon": 121.601,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "台东",
+    "name": "台东",
+    "lat": 22.758,
+    "lon": 121.144,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "澎湖",
+    "name": "澎湖",
+    "lat": 23.565,
+    "lon": 119.586,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "金门",
+    "name": "金门",
+    "lat": 24.434,
+    "lon": 118.318,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "连江",
+    "name": "连江",
+    "lat": 26.16,
+    "lon": 119.95,
+    "province": "台湾省",
+    "coastal": true
+  },
+  {
+    "id": "130181",
+    "name": "辛集市",
+    "province": "河北",
+    "lat": 37.92904,
+    "lon": 115.217451,
+    "coastal": false
+  },
+  {
+    "id": "130183",
+    "name": "晋州市",
+    "province": "河北",
+    "lat": 38.027478,
+    "lon": 115.044886,
+    "coastal": false
+  },
+  {
+    "id": "130184",
+    "name": "新乐市",
+    "province": "河北",
+    "lat": 38.344768,
+    "lon": 114.68578,
+    "coastal": false
+  },
+  {
+    "id": "130281",
+    "name": "遵化市",
+    "province": "河北",
+    "lat": 40.188616,
+    "lon": 117.965875,
+    "coastal": false
+  },
+  {
+    "id": "130283",
+    "name": "迁安市",
+    "province": "河北",
+    "lat": 40.012108,
+    "lon": 118.701933,
+    "coastal": false
+  },
+  {
+    "id": "130284",
+    "name": "滦州市",
+    "province": "河北",
+    "lat": 39.74485,
+    "lon": 118.699546,
+    "coastal": false
+  },
+  {
+    "id": "130481",
+    "name": "武安市",
+    "province": "河北",
+    "lat": 36.696115,
+    "lon": 114.194581,
+    "coastal": false
+  },
+  {
+    "id": "130581",
+    "name": "南宫市",
+    "province": "河北",
+    "lat": 37.359668,
+    "lon": 115.398102,
+    "coastal": false
+  },
+  {
+    "id": "130582",
+    "name": "沙河市",
+    "province": "河北",
+    "lat": 36.861903,
+    "lon": 114.504902,
+    "coastal": false
+  },
+  {
+    "id": "130681",
+    "name": "涿州市",
+    "province": "河北",
+    "lat": 39.485765,
+    "lon": 115.973409,
+    "coastal": false
+  },
+  {
+    "id": "130682",
+    "name": "定州市",
+    "province": "河北",
+    "lat": 38.517602,
+    "lon": 114.991389,
+    "coastal": false
+  },
+  {
+    "id": "130683",
+    "name": "安国市",
+    "province": "河北",
+    "lat": 38.421367,
+    "lon": 115.33141,
+    "coastal": false
+  },
+  {
+    "id": "130684",
+    "name": "高碑店市",
+    "province": "河北",
+    "lat": 39.327689,
+    "lon": 115.882704,
+    "coastal": false
+  },
+  {
+    "id": "130881",
+    "name": "平泉市",
+    "province": "河北",
+    "lat": 41.00561,
+    "lon": 118.690238,
+    "coastal": false
+  },
+  {
+    "id": "130981",
+    "name": "泊头市",
+    "province": "河北",
+    "lat": 38.073479,
+    "lon": 116.570163,
+    "coastal": false
+  },
+  {
+    "id": "130982",
+    "name": "任丘市",
+    "province": "河北",
+    "lat": 38.706513,
+    "lon": 116.106764,
+    "coastal": false
+  },
+  {
+    "id": "130983",
+    "name": "黄骅市",
+    "province": "河北",
+    "lat": 38.369238,
+    "lon": 117.343803,
+    "coastal": true
+  },
+  {
+    "id": "130984",
+    "name": "河间市",
+    "province": "河北",
+    "lat": 38.44149,
+    "lon": 116.089452,
+    "coastal": false
+  },
+  {
+    "id": "131081",
+    "name": "霸州市",
+    "province": "河北",
+    "lat": 39.117331,
+    "lon": 116.392021,
+    "coastal": false
+  },
+  {
+    "id": "131082",
+    "name": "三河市",
+    "province": "河北",
+    "lat": 39.982778,
+    "lon": 117.077018,
+    "coastal": false
+  },
+  {
+    "id": "131182",
+    "name": "深州市",
+    "province": "河北",
+    "lat": 38.00347,
+    "lon": 115.554596,
+    "coastal": false
+  },
+  {
+    "id": "140181",
+    "name": "古交市",
+    "province": "山西",
+    "lat": 37.908534,
+    "lon": 112.174353,
+    "coastal": false
+  },
+  {
+    "id": "140581",
+    "name": "高平市",
+    "province": "山西",
+    "lat": 35.791355,
+    "lon": 112.930691,
+    "coastal": false
+  },
+  {
+    "id": "140681",
+    "name": "怀仁市",
+    "province": "山西",
+    "lat": 39.820789,
+    "lon": 113.100511,
+    "coastal": false
+  },
+  {
+    "id": "140781",
+    "name": "介休市",
+    "province": "山西",
+    "lat": 37.027616,
+    "lon": 111.913857,
+    "coastal": false
+  },
+  {
+    "id": "140881",
+    "name": "永济市",
+    "province": "山西",
+    "lat": 34.865125,
+    "lon": 110.447984,
+    "coastal": false
+  },
+  {
+    "id": "140882",
+    "name": "河津市",
+    "province": "山西",
+    "lat": 35.59715,
+    "lon": 110.710268,
+    "coastal": false
+  },
+  {
+    "id": "140981",
+    "name": "原平市",
+    "province": "山西",
+    "lat": 38.729186,
+    "lon": 112.713132,
+    "coastal": false
+  },
+  {
+    "id": "141081",
+    "name": "侯马市",
+    "province": "山西",
+    "lat": 35.620302,
+    "lon": 111.371272,
+    "coastal": false
+  },
+  {
+    "id": "141082",
+    "name": "霍州市",
+    "province": "山西",
+    "lat": 36.57202,
+    "lon": 111.723103,
+    "coastal": false
+  },
+  {
+    "id": "141181",
+    "name": "孝义市",
+    "province": "山西",
+    "lat": 37.144474,
+    "lon": 111.781568,
+    "coastal": false
+  },
+  {
+    "id": "141182",
+    "name": "汾阳市",
+    "province": "山西",
+    "lat": 37.267742,
+    "lon": 111.785273,
+    "coastal": false
+  },
+  {
+    "id": "150581",
+    "name": "霍林郭勒市",
+    "province": "内蒙古",
+    "lat": 45.532361,
+    "lon": 119.657862,
+    "coastal": false
+  },
+  {
+    "id": "150781",
+    "name": "满洲里市",
+    "province": "内蒙古",
+    "lat": 49.590788,
+    "lon": 117.455561,
+    "coastal": false
+  },
+  {
+    "id": "150782",
+    "name": "牙克石市",
+    "province": "内蒙古",
+    "lat": 49.287024,
+    "lon": 120.729005,
+    "coastal": false
+  },
+  {
+    "id": "150783",
+    "name": "扎兰屯市",
+    "province": "内蒙古",
+    "lat": 48.007412,
+    "lon": 122.744401,
+    "coastal": false
+  },
+  {
+    "id": "150784",
+    "name": "额尔古纳市",
+    "province": "内蒙古",
+    "lat": 50.2439,
+    "lon": 120.178636,
+    "coastal": false
+  },
+  {
+    "id": "150785",
+    "name": "根河市",
+    "province": "内蒙古",
+    "lat": 50.780454,
+    "lon": 121.532724,
+    "coastal": false
+  },
+  {
+    "id": "150981",
+    "name": "丰镇市",
+    "province": "内蒙古",
+    "lat": 40.437534,
+    "lon": 113.163462,
+    "coastal": false
+  },
+  {
+    "id": "152201",
+    "name": "乌兰浩特市",
+    "province": "内蒙古",
+    "lat": 46.077238,
+    "lon": 122.068975,
+    "coastal": false
+  },
+  {
+    "id": "152202",
+    "name": "阿尔山市",
+    "province": "内蒙古",
+    "lat": 47.177,
+    "lon": 119.943656,
+    "coastal": false
+  },
+  {
+    "id": "152501",
+    "name": "二连浩特市",
+    "province": "内蒙古",
+    "lat": 43.652895,
+    "lon": 111.97981,
+    "coastal": false
+  },
+  {
+    "id": "152502",
+    "name": "锡林浩特市",
+    "province": "内蒙古",
+    "lat": 43.944301,
+    "lon": 116.091903,
+    "coastal": false
+  },
+  {
+    "id": "210181",
+    "name": "新民市",
+    "province": "辽宁",
+    "lat": 41.996508,
+    "lon": 122.828868,
+    "coastal": false
+  },
+  {
+    "id": "210281",
+    "name": "瓦房店市",
+    "province": "辽宁",
+    "lat": 39.63065,
+    "lon": 122.002656,
+    "coastal": true
+  },
+  {
+    "id": "210283",
+    "name": "庄河市",
+    "province": "辽宁",
+    "lat": 39.69829,
+    "lon": 122.970612,
+    "coastal": true
+  },
+  {
+    "id": "210381",
+    "name": "海城市",
+    "province": "辽宁",
+    "lat": 40.852533,
+    "lon": 122.752199,
+    "coastal": false
+  },
+  {
+    "id": "210681",
+    "name": "东港市",
+    "province": "辽宁",
+    "lat": 39.883467,
+    "lon": 124.149437,
+    "coastal": true
+  },
+  {
+    "id": "210682",
+    "name": "凤城市",
+    "province": "辽宁",
+    "lat": 40.457567,
+    "lon": 124.071067,
+    "coastal": false
+  },
+  {
+    "id": "210781",
+    "name": "凌海市",
+    "province": "辽宁",
+    "lat": 41.171738,
+    "lon": 121.364236,
+    "coastal": true
+  },
+  {
+    "id": "210782",
+    "name": "北镇市",
+    "province": "辽宁",
+    "lat": 41.598764,
+    "lon": 121.795962,
+    "coastal": false
+  },
+  {
+    "id": "210881",
+    "name": "盖州市",
+    "province": "辽宁",
+    "lat": 40.405234,
+    "lon": 122.355534,
+    "coastal": true
+  },
+  {
+    "id": "210882",
+    "name": "大石桥市",
+    "province": "辽宁",
+    "lat": 40.633973,
+    "lon": 122.505894,
+    "coastal": false
+  },
+  {
+    "id": "211081",
+    "name": "灯塔市",
+    "province": "辽宁",
+    "lat": 41.427836,
+    "lon": 123.325864,
+    "coastal": false
+  },
+  {
+    "id": "211281",
+    "name": "调兵山市",
+    "province": "辽宁",
+    "lat": 42.450734,
+    "lon": 123.545366,
+    "coastal": false
+  },
+  {
+    "id": "211282",
+    "name": "开原市",
+    "province": "辽宁",
+    "lat": 42.542141,
+    "lon": 124.045551,
+    "coastal": false
+  },
+  {
+    "id": "211381",
+    "name": "北票市",
+    "province": "辽宁",
+    "lat": 41.803286,
+    "lon": 120.766951,
+    "coastal": false
+  },
+  {
+    "id": "211382",
+    "name": "凌源市",
+    "province": "辽宁",
+    "lat": 41.243086,
+    "lon": 119.404789,
+    "coastal": false
+  },
+  {
+    "id": "211481",
+    "name": "兴城市",
+    "province": "辽宁",
+    "lat": 40.619413,
+    "lon": 120.729365,
+    "coastal": true
+  },
+  {
+    "id": "220182",
+    "name": "榆树市",
+    "province": "吉林",
+    "lat": 44.827642,
+    "lon": 126.550107,
+    "coastal": false
+  },
+  {
+    "id": "220183",
+    "name": "德惠市",
+    "province": "吉林",
+    "lat": 44.533909,
+    "lon": 125.703327,
+    "coastal": false
+  },
+  {
+    "id": "220184",
+    "name": "公主岭市",
+    "province": "吉林",
+    "lat": 43.509474,
+    "lon": 124.817588,
+    "coastal": false
+  },
+  {
+    "id": "220281",
+    "name": "蛟河市",
+    "province": "吉林",
+    "lat": 43.720579,
+    "lon": 127.342739,
+    "coastal": false
+  },
+  {
+    "id": "220282",
+    "name": "桦甸市",
+    "province": "吉林",
+    "lat": 42.972093,
+    "lon": 126.745445,
+    "coastal": false
+  },
+  {
+    "id": "220283",
+    "name": "舒兰市",
+    "province": "吉林",
+    "lat": 44.410906,
+    "lon": 126.947813,
+    "coastal": false
+  },
+  {
+    "id": "220284",
+    "name": "磐石市",
+    "province": "吉林",
+    "lat": 42.942476,
+    "lon": 126.059929,
+    "coastal": false
+  },
+  {
+    "id": "220382",
+    "name": "双辽市",
+    "province": "吉林",
+    "lat": 43.518275,
+    "lon": 123.505283,
+    "coastal": false
+  },
+  {
+    "id": "220581",
+    "name": "梅河口市",
+    "province": "吉林",
+    "lat": 42.530002,
+    "lon": 125.687336,
+    "coastal": false
+  },
+  {
+    "id": "220582",
+    "name": "集安市",
+    "province": "吉林",
+    "lat": 41.126276,
+    "lon": 126.186204,
+    "coastal": false
+  },
+  {
+    "id": "220681",
+    "name": "临江市",
+    "province": "吉林",
+    "lat": 41.810689,
+    "lon": 126.919296,
+    "coastal": false
+  },
+  {
+    "id": "220781",
+    "name": "扶余市",
+    "province": "吉林",
+    "lat": 44.986199,
+    "lon": 126.042758,
+    "coastal": false
+  },
+  {
+    "id": "220881",
+    "name": "洮南市",
+    "province": "吉林",
+    "lat": 45.339113,
+    "lon": 122.783779,
+    "coastal": false
+  },
+  {
+    "id": "220882",
+    "name": "大安市",
+    "province": "吉林",
+    "lat": 45.507648,
+    "lon": 124.291512,
+    "coastal": false
+  },
+  {
+    "id": "222401",
+    "name": "延吉市",
+    "province": "吉林",
+    "lat": 42.906964,
+    "lon": 129.51579,
+    "coastal": false
+  },
+  {
+    "id": "222402",
+    "name": "图们市",
+    "province": "吉林",
+    "lat": 42.966621,
+    "lon": 129.846701,
+    "coastal": false
+  },
+  {
+    "id": "222403",
+    "name": "敦化市",
+    "province": "吉林",
+    "lat": 43.366921,
+    "lon": 128.22986,
+    "coastal": false
+  },
+  {
+    "id": "222404",
+    "name": "珲春市",
+    "province": "吉林",
+    "lat": 42.871057,
+    "lon": 130.365787,
+    "coastal": false
+  },
+  {
+    "id": "222405",
+    "name": "龙井市",
+    "province": "吉林",
+    "lat": 42.771029,
+    "lon": 129.425747,
+    "coastal": false
+  },
+  {
+    "id": "222406",
+    "name": "和龙市",
+    "province": "吉林",
+    "lat": 42.547004,
+    "lon": 129.008748,
+    "coastal": false
+  },
+  {
+    "id": "230183",
+    "name": "尚志市",
+    "province": "黑龙江",
+    "lat": 45.214953,
+    "lon": 127.968539,
+    "coastal": false
+  },
+  {
+    "id": "230184",
+    "name": "五常市",
+    "province": "黑龙江",
+    "lat": 44.919418,
+    "lon": 127.15759,
+    "coastal": false
+  },
+  {
+    "id": "230281",
+    "name": "讷河市",
+    "province": "黑龙江",
+    "lat": 48.481133,
+    "lon": 124.882172,
+    "coastal": false
+  },
+  {
+    "id": "230381",
+    "name": "虎林市",
+    "province": "黑龙江",
+    "lat": 45.767985,
+    "lon": 132.973881,
+    "coastal": false
+  },
+  {
+    "id": "230382",
+    "name": "密山市",
+    "province": "黑龙江",
+    "lat": 45.54725,
+    "lon": 131.874137,
+    "coastal": false
+  },
+  {
+    "id": "230781",
+    "name": "铁力市",
+    "province": "黑龙江",
+    "lat": 46.985772,
+    "lon": 128.030561,
+    "coastal": false
+  },
+  {
+    "id": "230881",
+    "name": "同江市",
+    "province": "黑龙江",
+    "lat": 47.651131,
+    "lon": 132.510119,
+    "coastal": false
+  },
+  {
+    "id": "230882",
+    "name": "富锦市",
+    "province": "黑龙江",
+    "lat": 47.250747,
+    "lon": 132.037951,
+    "coastal": false
+  },
+  {
+    "id": "230883",
+    "name": "抚远市",
+    "province": "黑龙江",
+    "lat": 48.364707,
+    "lon": 134.294501,
+    "coastal": false
+  },
+  {
+    "id": "231081",
+    "name": "绥芬河市",
+    "province": "黑龙江",
+    "lat": 44.396864,
+    "lon": 131.164856,
+    "coastal": false
+  },
+  {
+    "id": "231083",
+    "name": "海林市",
+    "province": "黑龙江",
+    "lat": 44.574149,
+    "lon": 129.387902,
+    "coastal": false
+  },
+  {
+    "id": "231084",
+    "name": "宁安市",
+    "province": "黑龙江",
+    "lat": 44.346836,
+    "lon": 129.470019,
+    "coastal": false
+  },
+  {
+    "id": "231085",
+    "name": "穆棱市",
+    "province": "黑龙江",
+    "lat": 44.91967,
+    "lon": 130.527085,
+    "coastal": false
+  },
+  {
+    "id": "231086",
+    "name": "东宁市",
+    "province": "黑龙江",
+    "lat": 44.063578,
+    "lon": 131.125296,
+    "coastal": false
+  },
+  {
+    "id": "231181",
+    "name": "北安市",
+    "province": "黑龙江",
+    "lat": 48.245437,
+    "lon": 126.508737,
+    "coastal": false
+  },
+  {
+    "id": "231182",
+    "name": "五大连池市",
+    "province": "黑龙江",
+    "lat": 48.512688,
+    "lon": 126.197694,
+    "coastal": false
+  },
+  {
+    "id": "231183",
+    "name": "嫩江市",
+    "province": "黑龙江",
+    "lat": 49.177461,
+    "lon": 125.229904,
+    "coastal": false
+  },
+  {
+    "id": "231281",
+    "name": "安达市",
+    "province": "黑龙江",
+    "lat": 46.410614,
+    "lon": 125.329926,
+    "coastal": false
+  },
+  {
+    "id": "231282",
+    "name": "肇东市",
+    "province": "黑龙江",
+    "lat": 46.069471,
+    "lon": 125.991402,
+    "coastal": false
+  },
+  {
+    "id": "231283",
+    "name": "海伦市",
+    "province": "黑龙江",
+    "lat": 47.460428,
+    "lon": 126.969383,
+    "coastal": false
+  },
+  {
+    "id": "232701",
+    "name": "漠河市",
+    "province": "黑龙江",
+    "lat": 52.972074,
+    "lon": 122.536256,
+    "coastal": false
+  },
+  {
+    "id": "320281",
+    "name": "江阴市",
+    "province": "江苏",
+    "lat": 31.910984,
+    "lon": 120.275891,
+    "coastal": false
+  },
+  {
+    "id": "320282",
+    "name": "宜兴市",
+    "province": "江苏",
+    "lat": 31.364384,
+    "lon": 119.820538,
+    "coastal": false
+  },
+  {
+    "id": "320381",
+    "name": "新沂市",
+    "province": "江苏",
+    "lat": 34.368779,
+    "lon": 118.345828,
+    "coastal": false
+  },
+  {
+    "id": "320382",
+    "name": "邳州市",
+    "province": "江苏",
+    "lat": 34.314708,
+    "lon": 117.963923,
+    "coastal": false
+  },
+  {
+    "id": "320481",
+    "name": "溧阳市",
+    "province": "江苏",
+    "lat": 31.427081,
+    "lon": 119.487816,
+    "coastal": false
+  },
+  {
+    "id": "320581",
+    "name": "常熟市",
+    "province": "江苏",
+    "lat": 31.658156,
+    "lon": 120.74852,
+    "coastal": false
+  },
+  {
+    "id": "320582",
+    "name": "张家港市",
+    "province": "江苏",
+    "lat": 31.865553,
+    "lon": 120.543441,
+    "coastal": false
+  },
+  {
+    "id": "320583",
+    "name": "昆山市",
+    "province": "江苏",
+    "lat": 31.381925,
+    "lon": 120.958137,
+    "coastal": false
+  },
+  {
+    "id": "320585",
+    "name": "太仓市",
+    "province": "江苏",
+    "lat": 31.452568,
+    "lon": 121.112275,
+    "coastal": false
+  },
+  {
+    "id": "320681",
+    "name": "启东市",
+    "province": "江苏",
+    "lat": 31.810158,
+    "lon": 121.659724,
+    "coastal": true
+  },
+  {
+    "id": "320682",
+    "name": "如皋市",
+    "province": "江苏",
+    "lat": 32.391591,
+    "lon": 120.566324,
+    "coastal": false
+  },
+  {
+    "id": "320685",
+    "name": "海安市",
+    "province": "江苏",
+    "lat": 32.540288,
+    "lon": 120.465995,
+    "coastal": true
+  },
+  {
+    "id": "320981",
+    "name": "东台市",
+    "province": "江苏",
+    "lat": 32.853174,
+    "lon": 120.314101,
+    "coastal": true
+  },
+  {
+    "id": "321081",
+    "name": "仪征市",
+    "province": "江苏",
+    "lat": 32.271965,
+    "lon": 119.182443,
+    "coastal": false
+  },
+  {
+    "id": "321084",
+    "name": "高邮市",
+    "province": "江苏",
+    "lat": 32.785164,
+    "lon": 119.443842,
+    "coastal": false
+  },
+  {
+    "id": "321181",
+    "name": "丹阳市",
+    "province": "江苏",
+    "lat": 31.991459,
+    "lon": 119.581911,
+    "coastal": false
+  },
+  {
+    "id": "321182",
+    "name": "扬中市",
+    "province": "江苏",
+    "lat": 32.237266,
+    "lon": 119.828054,
+    "coastal": false
+  },
+  {
+    "id": "321183",
+    "name": "句容市",
+    "province": "江苏",
+    "lat": 31.947355,
+    "lon": 119.167135,
+    "coastal": false
+  },
+  {
+    "id": "321281",
+    "name": "兴化市",
+    "province": "江苏",
+    "lat": 32.938065,
+    "lon": 119.840162,
+    "coastal": false
+  },
+  {
+    "id": "321282",
+    "name": "靖江市",
+    "province": "江苏",
+    "lat": 32.018168,
+    "lon": 120.26825,
+    "coastal": false
+  },
+  {
+    "id": "321283",
+    "name": "泰兴市",
+    "province": "江苏",
+    "lat": 32.168784,
+    "lon": 120.020228,
+    "coastal": false
+  },
+  {
+    "id": "330182",
+    "name": "建德市",
+    "province": "浙江",
+    "lat": 29.472284,
+    "lon": 119.279089,
+    "coastal": false
+  },
+  {
+    "id": "330281",
+    "name": "余姚市",
+    "province": "浙江",
+    "lat": 30.045404,
+    "lon": 121.156294,
+    "coastal": true
+  },
+  {
+    "id": "330282",
+    "name": "慈溪市",
+    "province": "浙江",
+    "lat": 30.177142,
+    "lon": 121.248052,
+    "coastal": true
+  },
+  {
+    "id": "330381",
+    "name": "瑞安市",
+    "province": "浙江",
+    "lat": 27.779321,
+    "lon": 120.646171,
+    "coastal": true
+  },
+  {
+    "id": "330382",
+    "name": "乐清市",
+    "province": "浙江",
+    "lat": 28.116083,
+    "lon": 120.967147,
+    "coastal": true
+  },
+  {
+    "id": "330383",
+    "name": "龙港市",
+    "province": "浙江",
+    "lat": 27.578156,
+    "lon": 120.553039,
+    "coastal": true
+  },
+  {
+    "id": "330481",
+    "name": "海宁市",
+    "province": "浙江",
+    "lat": 30.525544,
+    "lon": 120.688821,
+    "coastal": true
+  },
+  {
+    "id": "330482",
+    "name": "平湖市",
+    "province": "浙江",
+    "lat": 30.698921,
+    "lon": 121.014666,
+    "coastal": true
+  },
+  {
+    "id": "330483",
+    "name": "桐乡市",
+    "province": "浙江",
+    "lat": 30.629065,
+    "lon": 120.551085,
+    "coastal": false
+  },
+  {
+    "id": "330681",
+    "name": "诸暨市",
+    "province": "浙江",
+    "lat": 29.713662,
+    "lon": 120.244326,
+    "coastal": false
+  },
+  {
+    "id": "330683",
+    "name": "嵊州市",
+    "province": "浙江",
+    "lat": 29.586606,
+    "lon": 120.82888,
+    "coastal": false
+  },
+  {
+    "id": "330781",
+    "name": "兰溪市",
+    "province": "浙江",
+    "lat": 29.210065,
+    "lon": 119.460521,
+    "coastal": false
+  },
+  {
+    "id": "330782",
+    "name": "义乌市",
+    "province": "浙江",
+    "lat": 29.306863,
+    "lon": 120.074911,
+    "coastal": false
+  },
+  {
+    "id": "330783",
+    "name": "东阳市",
+    "province": "浙江",
+    "lat": 29.262546,
+    "lon": 120.23334,
+    "coastal": false
+  },
+  {
+    "id": "330784",
+    "name": "永康市",
+    "province": "浙江",
+    "lat": 28.895293,
+    "lon": 120.036328,
+    "coastal": false
+  },
+  {
+    "id": "330881",
+    "name": "江山市",
+    "province": "浙江",
+    "lat": 28.734674,
+    "lon": 118.627879,
+    "coastal": false
+  },
+  {
+    "id": "331081",
+    "name": "温岭市",
+    "province": "浙江",
+    "lat": 28.368781,
+    "lon": 121.373611,
+    "coastal": true
+  },
+  {
+    "id": "331082",
+    "name": "临海市",
+    "province": "浙江",
+    "lat": 28.845441,
+    "lon": 121.131229,
+    "coastal": true
+  },
+  {
+    "id": "331083",
+    "name": "玉环市",
+    "province": "浙江",
+    "lat": 28.12842,
+    "lon": 121.232337,
+    "coastal": true
+  },
+  {
+    "id": "331181",
+    "name": "龙泉市",
+    "province": "浙江",
+    "lat": 28.069177,
+    "lon": 119.132319,
+    "coastal": false
+  },
+  {
+    "id": "340181",
+    "name": "巢湖市",
+    "province": "安徽",
+    "lat": 31.600518,
+    "lon": 117.874155,
+    "coastal": false
+  },
+  {
+    "id": "340281",
+    "name": "无为市",
+    "province": "安徽",
+    "lat": 31.303075,
+    "lon": 117.911432,
+    "coastal": false
+  },
+  {
+    "id": "340881",
+    "name": "桐城市",
+    "province": "安徽",
+    "lat": 31.050576,
+    "lon": 116.959656,
+    "coastal": false
+  },
+  {
+    "id": "340882",
+    "name": "潜山市",
+    "province": "安徽",
+    "lat": 30.638222,
+    "lon": 116.573665,
+    "coastal": false
+  },
+  {
+    "id": "341181",
+    "name": "天长市",
+    "province": "安徽",
+    "lat": 32.6815,
+    "lon": 119.011212,
+    "coastal": false
+  },
+  {
+    "id": "341182",
+    "name": "明光市",
+    "province": "安徽",
+    "lat": 32.781206,
+    "lon": 117.998048,
+    "coastal": false
+  },
+  {
+    "id": "341282",
+    "name": "界首市",
+    "province": "安徽",
+    "lat": 33.26153,
+    "lon": 115.362117,
+    "coastal": false
+  },
+  {
+    "id": "341881",
+    "name": "宁国市",
+    "province": "安徽",
+    "lat": 30.626529,
+    "lon": 118.983407,
+    "coastal": false
+  },
+  {
+    "id": "341882",
+    "name": "广德市",
+    "province": "安徽",
+    "lat": 30.893116,
+    "lon": 119.417521,
+    "coastal": false
+  },
+  {
+    "id": "350181",
+    "name": "福清市",
+    "province": "福建",
+    "lat": 25.720402,
+    "lon": 119.376992,
+    "coastal": true
+  },
+  {
+    "id": "350481",
+    "name": "永安市",
+    "province": "福建",
+    "lat": 25.974075,
+    "lon": 117.364447,
+    "coastal": false
+  },
+  {
+    "id": "350581",
+    "name": "石狮市",
+    "province": "福建",
+    "lat": 24.731978,
+    "lon": 118.628402,
+    "coastal": true
+  },
+  {
+    "id": "350582",
+    "name": "晋江市",
+    "province": "福建",
+    "lat": 24.807322,
+    "lon": 118.577338,
+    "coastal": true
+  },
+  {
+    "id": "350583",
+    "name": "南安市",
+    "province": "福建",
+    "lat": 24.959494,
+    "lon": 118.387031,
+    "coastal": true
+  },
+  {
+    "id": "350781",
+    "name": "邵武市",
+    "province": "福建",
+    "lat": 27.337952,
+    "lon": 117.491544,
+    "coastal": false
+  },
+  {
+    "id": "350782",
+    "name": "武夷山市",
+    "province": "福建",
+    "lat": 27.751733,
+    "lon": 118.032796,
+    "coastal": false
+  },
+  {
+    "id": "350783",
+    "name": "建瓯市",
+    "province": "福建",
+    "lat": 27.03502,
+    "lon": 118.321765,
+    "coastal": false
+  },
+  {
+    "id": "350881",
+    "name": "漳平市",
+    "province": "福建",
+    "lat": 25.291597,
+    "lon": 117.42073,
+    "coastal": false
+  },
+  {
+    "id": "350981",
+    "name": "福安市",
+    "province": "福建",
+    "lat": 27.084246,
+    "lon": 119.650798,
+    "coastal": true
+  },
+  {
+    "id": "350982",
+    "name": "福鼎市",
+    "province": "福建",
+    "lat": 27.318884,
+    "lon": 120.219761,
+    "coastal": true
+  },
+  {
+    "id": "360281",
+    "name": "乐平市",
+    "province": "江西",
+    "lat": 28.967361,
+    "lon": 117.129376,
+    "coastal": false
+  },
+  {
+    "id": "360481",
+    "name": "瑞昌市",
+    "province": "江西",
+    "lat": 29.676599,
+    "lon": 115.669081,
+    "coastal": false
+  },
+  {
+    "id": "360482",
+    "name": "共青城市",
+    "province": "江西",
+    "lat": 29.247884,
+    "lon": 115.805712,
+    "coastal": false
+  },
+  {
+    "id": "360483",
+    "name": "庐山市",
+    "province": "江西",
+    "lat": 29.456169,
+    "lon": 116.043743,
+    "coastal": false
+  },
+  {
+    "id": "360681",
+    "name": "贵溪市",
+    "province": "江西",
+    "lat": 28.283693,
+    "lon": 117.212103,
+    "coastal": false
+  },
+  {
+    "id": "360781",
+    "name": "瑞金市",
+    "province": "江西",
+    "lat": 25.875278,
+    "lon": 116.034854,
+    "coastal": false
+  },
+  {
+    "id": "360783",
+    "name": "龙南市",
+    "province": "江西",
+    "lat": 24.90476,
+    "lon": 114.792657,
+    "coastal": false
+  },
+  {
+    "id": "360881",
+    "name": "井冈山市",
+    "province": "江西",
+    "lat": 26.745919,
+    "lon": 114.284421,
+    "coastal": false
+  },
+  {
+    "id": "360981",
+    "name": "丰城市",
+    "province": "江西",
+    "lat": 28.191584,
+    "lon": 115.786005,
+    "coastal": false
+  },
+  {
+    "id": "360982",
+    "name": "樟树市",
+    "province": "江西",
+    "lat": 28.055898,
+    "lon": 115.543388,
+    "coastal": false
+  },
+  {
+    "id": "360983",
+    "name": "高安市",
+    "province": "江西",
+    "lat": 28.420951,
+    "lon": 115.381527,
+    "coastal": false
+  },
+  {
+    "id": "361181",
+    "name": "德兴市",
+    "province": "江西",
+    "lat": 28.945034,
+    "lon": 117.578732,
+    "coastal": false
+  },
+  {
+    "id": "370281",
+    "name": "胶州市",
+    "province": "山东",
+    "lat": 36.285878,
+    "lon": 120.006202,
+    "coastal": true
+  },
+  {
+    "id": "370283",
+    "name": "平度市",
+    "province": "山东",
+    "lat": 36.788828,
+    "lon": 119.959012,
+    "coastal": false
+  },
+  {
+    "id": "370285",
+    "name": "莱西市",
+    "province": "山东",
+    "lat": 36.86509,
+    "lon": 120.526226,
+    "coastal": false
+  },
+  {
+    "id": "370481",
+    "name": "滕州市",
+    "province": "山东",
+    "lat": 35.088498,
+    "lon": 117.162098,
+    "coastal": false
+  },
+  {
+    "id": "370681",
+    "name": "龙口市",
+    "province": "山东",
+    "lat": 37.648446,
+    "lon": 120.528328,
+    "coastal": true
+  },
+  {
+    "id": "370682",
+    "name": "莱阳市",
+    "province": "山东",
+    "lat": 36.977037,
+    "lon": 120.711151,
+    "coastal": false
+  },
+  {
+    "id": "370683",
+    "name": "莱州市",
+    "province": "山东",
+    "lat": 37.182725,
+    "lon": 119.942135,
+    "coastal": true
+  },
+  {
+    "id": "370685",
+    "name": "招远市",
+    "province": "山东",
+    "lat": 37.364919,
+    "lon": 120.403142,
+    "coastal": false
+  },
+  {
+    "id": "370686",
+    "name": "栖霞市",
+    "province": "山东",
+    "lat": 37.305854,
+    "lon": 120.834097,
+    "coastal": false
+  },
+  {
+    "id": "370687",
+    "name": "海阳市",
+    "province": "山东",
+    "lat": 36.780657,
+    "lon": 121.168392,
+    "coastal": true
+  },
+  {
+    "id": "370781",
+    "name": "青州市",
+    "province": "山东",
+    "lat": 36.697855,
+    "lon": 118.484693,
+    "coastal": false
+  },
+  {
+    "id": "370782",
+    "name": "诸城市",
+    "province": "山东",
+    "lat": 35.997093,
+    "lon": 119.403182,
+    "coastal": false
+  },
+  {
+    "id": "370783",
+    "name": "寿光市",
+    "province": "山东",
+    "lat": 36.874411,
+    "lon": 118.736451,
+    "coastal": false
+  },
+  {
+    "id": "370784",
+    "name": "安丘市",
+    "province": "山东",
+    "lat": 36.427417,
+    "lon": 119.206886,
+    "coastal": false
+  },
+  {
+    "id": "370785",
+    "name": "高密市",
+    "province": "山东",
+    "lat": 36.37754,
+    "lon": 119.757033,
+    "coastal": false
+  },
+  {
+    "id": "370786",
+    "name": "昌邑市",
+    "province": "山东",
+    "lat": 36.854937,
+    "lon": 119.394502,
+    "coastal": false
+  },
+  {
+    "id": "370881",
+    "name": "曲阜市",
+    "province": "山东",
+    "lat": 35.592788,
+    "lon": 116.991885,
+    "coastal": false
+  },
+  {
+    "id": "370883",
+    "name": "邹城市",
+    "province": "山东",
+    "lat": 35.405259,
+    "lon": 116.96673,
+    "coastal": false
+  },
+  {
+    "id": "370982",
+    "name": "新泰市",
+    "province": "山东",
+    "lat": 35.910387,
+    "lon": 117.766092,
+    "coastal": false
+  },
+  {
+    "id": "370983",
+    "name": "肥城市",
+    "province": "山东",
+    "lat": 36.1856,
+    "lon": 116.763703,
+    "coastal": false
+  },
+  {
+    "id": "371082",
+    "name": "荣成市",
+    "province": "山东",
+    "lat": 37.160134,
+    "lon": 122.422896,
+    "coastal": true
+  },
+  {
+    "id": "371083",
+    "name": "乳山市",
+    "province": "山东",
+    "lat": 36.919622,
+    "lon": 121.536346,
+    "coastal": true
+  },
+  {
+    "id": "371481",
+    "name": "乐陵市",
+    "province": "山东",
+    "lat": 37.729115,
+    "lon": 117.216657,
+    "coastal": false
+  },
+  {
+    "id": "371482",
+    "name": "禹城市",
+    "province": "山东",
+    "lat": 36.934485,
+    "lon": 116.642554,
+    "coastal": false
+  },
+  {
+    "id": "371581",
+    "name": "临清市",
+    "province": "山东",
+    "lat": 36.842598,
+    "lon": 115.713462,
+    "coastal": false
+  },
+  {
+    "id": "371681",
+    "name": "邹平市",
+    "province": "山东",
+    "lat": 36.87803,
+    "lon": 117.736807,
+    "coastal": false
+  },
+  {
+    "id": "410181",
+    "name": "巩义市",
+    "province": "河南",
+    "lat": 34.75218,
+    "lon": 112.98283,
+    "coastal": false
+  },
+  {
+    "id": "410182",
+    "name": "荥阳市",
+    "province": "河南",
+    "lat": 34.789077,
+    "lon": 113.391523,
+    "coastal": false
+  },
+  {
+    "id": "410183",
+    "name": "新密市",
+    "province": "河南",
+    "lat": 34.537846,
+    "lon": 113.380616,
+    "coastal": false
+  },
+  {
+    "id": "410184",
+    "name": "新郑市",
+    "province": "河南",
+    "lat": 34.394219,
+    "lon": 113.73967,
+    "coastal": false
+  },
+  {
+    "id": "410185",
+    "name": "登封市",
+    "province": "河南",
+    "lat": 34.459939,
+    "lon": 113.037768,
+    "coastal": false
+  },
+  {
+    "id": "410481",
+    "name": "舞钢市",
+    "province": "河南",
+    "lat": 33.302082,
+    "lon": 113.52625,
+    "coastal": false
+  },
+  {
+    "id": "410482",
+    "name": "汝州市",
+    "province": "河南",
+    "lat": 34.167408,
+    "lon": 112.845336,
+    "coastal": false
+  },
+  {
+    "id": "410581",
+    "name": "林州市",
+    "province": "河南",
+    "lat": 36.063403,
+    "lon": 113.823767,
+    "coastal": false
+  },
+  {
+    "id": "410781",
+    "name": "卫辉市",
+    "province": "河南",
+    "lat": 35.404295,
+    "lon": 114.065855,
+    "coastal": false
+  },
+  {
+    "id": "410782",
+    "name": "辉县市",
+    "province": "河南",
+    "lat": 35.461318,
+    "lon": 113.802518,
+    "coastal": false
+  },
+  {
+    "id": "410783",
+    "name": "长垣市",
+    "province": "河南",
+    "lat": 35.19615,
+    "lon": 114.673807,
+    "coastal": false
+  },
+  {
+    "id": "410882",
+    "name": "沁阳市",
+    "province": "河南",
+    "lat": 35.08901,
+    "lon": 112.934538,
+    "coastal": false
+  },
+  {
+    "id": "410883",
+    "name": "孟州市",
+    "province": "河南",
+    "lat": 34.90963,
+    "lon": 112.78708,
+    "coastal": false
+  },
+  {
+    "id": "411081",
+    "name": "禹州市",
+    "province": "河南",
+    "lat": 34.154403,
+    "lon": 113.471316,
+    "coastal": false
+  },
+  {
+    "id": "411082",
+    "name": "长葛市",
+    "province": "河南",
+    "lat": 34.219257,
+    "lon": 113.768912,
+    "coastal": false
+  },
+  {
+    "id": "411281",
+    "name": "义马市",
+    "province": "河南",
+    "lat": 34.746868,
+    "lon": 111.869417,
+    "coastal": false
+  },
+  {
+    "id": "411282",
+    "name": "灵宝市",
+    "province": "河南",
+    "lat": 34.521264,
+    "lon": 110.88577,
+    "coastal": false
+  },
+  {
+    "id": "411381",
+    "name": "邓州市",
+    "province": "河南",
+    "lat": 32.681642,
+    "lon": 112.092716,
+    "coastal": false
+  },
+  {
+    "id": "411481",
+    "name": "永城市",
+    "province": "河南",
+    "lat": 33.931318,
+    "lon": 116.449672,
+    "coastal": false
+  },
+  {
+    "id": "411681",
+    "name": "项城市",
+    "province": "河南",
+    "lat": 33.443085,
+    "lon": 114.899521,
+    "coastal": false
+  },
+  {
+    "id": "419001",
+    "name": "济源市",
+    "province": "河南",
+    "lat": 35.090378,
+    "lon": 112.590047,
+    "coastal": false
+  },
+  {
+    "id": "420281",
+    "name": "大冶市",
+    "province": "湖北",
+    "lat": 30.098804,
+    "lon": 114.974842,
+    "coastal": false
+  },
+  {
+    "id": "420381",
+    "name": "丹江口市",
+    "province": "湖北",
+    "lat": 32.538839,
+    "lon": 111.513793,
+    "coastal": false
+  },
+  {
+    "id": "420581",
+    "name": "宜都市",
+    "province": "湖北",
+    "lat": 30.387234,
+    "lon": 111.454367,
+    "coastal": false
+  },
+  {
+    "id": "420582",
+    "name": "当阳市",
+    "province": "湖北",
+    "lat": 30.824492,
+    "lon": 111.793419,
+    "coastal": false
+  },
+  {
+    "id": "420583",
+    "name": "枝江市",
+    "province": "湖北",
+    "lat": 30.425364,
+    "lon": 111.751799,
+    "coastal": false
+  },
+  {
+    "id": "420682",
+    "name": "老河口市",
+    "province": "湖北",
+    "lat": 32.385438,
+    "lon": 111.675732,
+    "coastal": false
+  },
+  {
+    "id": "420683",
+    "name": "枣阳市",
+    "province": "湖北",
+    "lat": 32.123083,
+    "lon": 112.765268,
+    "coastal": false
+  },
+  {
+    "id": "420684",
+    "name": "宜城市",
+    "province": "湖北",
+    "lat": 31.709203,
+    "lon": 112.261441,
+    "coastal": false
+  },
+  {
+    "id": "420881",
+    "name": "钟祥市",
+    "province": "湖北",
+    "lat": 31.165573,
+    "lon": 112.587267,
+    "coastal": false
+  },
+  {
+    "id": "420882",
+    "name": "京山市",
+    "province": "湖北",
+    "lat": 31.022457,
+    "lon": 113.114595,
+    "coastal": false
+  },
+  {
+    "id": "420981",
+    "name": "应城市",
+    "province": "湖北",
+    "lat": 30.939038,
+    "lon": 113.573842,
+    "coastal": false
+  },
+  {
+    "id": "420982",
+    "name": "安陆市",
+    "province": "湖北",
+    "lat": 31.26174,
+    "lon": 113.690401,
+    "coastal": false
+  },
+  {
+    "id": "420984",
+    "name": "汉川市",
+    "province": "湖北",
+    "lat": 30.652165,
+    "lon": 113.835301,
+    "coastal": false
+  },
+  {
+    "id": "421081",
+    "name": "石首市",
+    "province": "湖北",
+    "lat": 29.716437,
+    "lon": 112.40887,
+    "coastal": false
+  },
+  {
+    "id": "421083",
+    "name": "洪湖市",
+    "province": "湖北",
+    "lat": 29.81297,
+    "lon": 113.470304,
+    "coastal": false
+  },
+  {
+    "id": "421087",
+    "name": "松滋市",
+    "province": "湖北",
+    "lat": 30.176037,
+    "lon": 111.77818,
+    "coastal": false
+  },
+  {
+    "id": "421181",
+    "name": "麻城市",
+    "province": "湖北",
+    "lat": 31.177906,
+    "lon": 115.02541,
+    "coastal": false
+  },
+  {
+    "id": "421182",
+    "name": "武穴市",
+    "province": "湖北",
+    "lat": 29.849342,
+    "lon": 115.56242,
+    "coastal": false
+  },
+  {
+    "id": "421281",
+    "name": "赤壁市",
+    "province": "湖北",
+    "lat": 29.716879,
+    "lon": 113.88366,
+    "coastal": false
+  },
+  {
+    "id": "421381",
+    "name": "广水市",
+    "province": "湖北",
+    "lat": 31.617731,
+    "lon": 113.826601,
+    "coastal": false
+  },
+  {
+    "id": "422801",
+    "name": "恩施市",
+    "province": "湖北",
+    "lat": 30.282406,
+    "lon": 109.486761,
+    "coastal": false
+  },
+  {
+    "id": "422802",
+    "name": "利川市",
+    "province": "湖北",
+    "lat": 30.294247,
+    "lon": 108.943491,
+    "coastal": false
+  },
+  {
+    "id": "429004",
+    "name": "仙桃市",
+    "province": "湖北",
+    "lat": 30.364953,
+    "lon": 113.453974,
+    "coastal": false
+  },
+  {
+    "id": "429005",
+    "name": "潜江市",
+    "province": "湖北",
+    "lat": 30.421215,
+    "lon": 112.896866,
+    "coastal": false
+  },
+  {
+    "id": "429006",
+    "name": "天门市",
+    "province": "湖北",
+    "lat": 30.653061,
+    "lon": 113.165862,
+    "coastal": false
+  },
+  {
+    "id": "430181",
+    "name": "浏阳市",
+    "province": "湖南",
+    "lat": 28.141112,
+    "lon": 113.633301,
+    "coastal": false
+  },
+  {
+    "id": "430182",
+    "name": "宁乡市",
+    "province": "湖南",
+    "lat": 28.253928,
+    "lon": 112.553182,
+    "coastal": false
+  },
+  {
+    "id": "430281",
+    "name": "醴陵市",
+    "province": "湖南",
+    "lat": 27.657873,
+    "lon": 113.507157,
+    "coastal": false
+  },
+  {
+    "id": "430381",
+    "name": "湘乡市",
+    "province": "湖南",
+    "lat": 27.734918,
+    "lon": 112.525217,
+    "coastal": false
+  },
+  {
+    "id": "430382",
+    "name": "韶山市",
+    "province": "湖南",
+    "lat": 27.922682,
+    "lon": 112.52848,
+    "coastal": false
+  },
+  {
+    "id": "430481",
+    "name": "耒阳市",
+    "province": "湖南",
+    "lat": 26.414162,
+    "lon": 112.847215,
+    "coastal": false
+  },
+  {
+    "id": "430482",
+    "name": "常宁市",
+    "province": "湖南",
+    "lat": 26.406773,
+    "lon": 112.396821,
+    "coastal": false
+  },
+  {
+    "id": "430581",
+    "name": "武冈市",
+    "province": "湖南",
+    "lat": 26.732086,
+    "lon": 110.636804,
+    "coastal": false
+  },
+  {
+    "id": "430582",
+    "name": "邵东市",
+    "province": "湖南",
+    "lat": 27.257273,
+    "lon": 111.743168,
+    "coastal": false
+  },
+  {
+    "id": "430681",
+    "name": "汨罗市",
+    "province": "湖南",
+    "lat": 28.803149,
+    "lon": 113.079419,
+    "coastal": false
+  },
+  {
+    "id": "430682",
+    "name": "临湘市",
+    "province": "湖南",
+    "lat": 29.471594,
+    "lon": 113.450809,
+    "coastal": false
+  },
+  {
+    "id": "430781",
+    "name": "津市市",
+    "province": "湖南",
+    "lat": 29.630867,
+    "lon": 111.879609,
+    "coastal": false
+  },
+  {
+    "id": "430981",
+    "name": "沅江市",
+    "province": "湖南",
+    "lat": 28.839713,
+    "lon": 112.361088,
+    "coastal": false
+  },
+  {
+    "id": "431081",
+    "name": "资兴市",
+    "province": "湖南",
+    "lat": 25.974152,
+    "lon": 113.23682,
+    "coastal": false
+  },
+  {
+    "id": "431281",
+    "name": "洪江市",
+    "province": "湖南",
+    "lat": 27.201876,
+    "lon": 109.831765,
+    "coastal": false
+  },
+  {
+    "id": "431381",
+    "name": "冷水江市",
+    "province": "湖南",
+    "lat": 27.685759,
+    "lon": 111.434674,
+    "coastal": false
+  },
+  {
+    "id": "431382",
+    "name": "涟源市",
+    "province": "湖南",
+    "lat": 27.692301,
+    "lon": 111.670847,
+    "coastal": false
+  },
+  {
+    "id": "433101",
+    "name": "吉首市",
+    "province": "湖南",
+    "lat": 28.314827,
+    "lon": 109.738273,
+    "coastal": false
+  },
+  {
+    "id": "440281",
+    "name": "乐昌市",
+    "province": "广东",
+    "lat": 25.128445,
+    "lon": 113.352413,
+    "coastal": false
+  },
+  {
+    "id": "440282",
+    "name": "南雄市",
+    "province": "广东",
+    "lat": 25.115328,
+    "lon": 114.311231,
+    "coastal": false
+  },
+  {
+    "id": "440781",
+    "name": "台山市",
+    "province": "广东",
+    "lat": 22.250713,
+    "lon": 112.793414,
+    "coastal": true
+  },
+  {
+    "id": "440783",
+    "name": "开平市",
+    "province": "广东",
+    "lat": 22.366286,
+    "lon": 112.692262,
+    "coastal": false
+  },
+  {
+    "id": "440784",
+    "name": "鹤山市",
+    "province": "广东",
+    "lat": 22.768104,
+    "lon": 112.961795,
+    "coastal": false
+  },
+  {
+    "id": "440785",
+    "name": "恩平市",
+    "province": "广东",
+    "lat": 22.182956,
+    "lon": 112.314051,
+    "coastal": true
+  },
+  {
+    "id": "440881",
+    "name": "廉江市",
+    "province": "广东",
+    "lat": 21.611281,
+    "lon": 110.284961,
+    "coastal": true
+  },
+  {
+    "id": "440882",
+    "name": "雷州市",
+    "province": "广东",
+    "lat": 20.908523,
+    "lon": 110.088275,
+    "coastal": true
+  },
+  {
+    "id": "440883",
+    "name": "吴川市",
+    "province": "广东",
+    "lat": 21.428453,
+    "lon": 110.780508,
+    "coastal": true
+  },
+  {
+    "id": "440981",
+    "name": "高州市",
+    "province": "广东",
+    "lat": 21.915153,
+    "lon": 110.853251,
+    "coastal": false
+  },
+  {
+    "id": "440982",
+    "name": "化州市",
+    "province": "广东",
+    "lat": 21.654953,
+    "lon": 110.63839,
+    "coastal": false
+  },
+  {
+    "id": "440983",
+    "name": "信宜市",
+    "province": "广东",
+    "lat": 22.352681,
+    "lon": 110.941656,
+    "coastal": false
+  },
+  {
+    "id": "441284",
+    "name": "四会市",
+    "province": "广东",
+    "lat": 23.340324,
+    "lon": 112.695028,
+    "coastal": false
+  },
+  {
+    "id": "441481",
+    "name": "兴宁市",
+    "province": "广东",
+    "lat": 24.138077,
+    "lon": 115.731648,
+    "coastal": false
+  },
+  {
+    "id": "441581",
+    "name": "陆丰市",
+    "province": "广东",
+    "lat": 22.946104,
+    "lon": 115.644203,
+    "coastal": true
+  },
+  {
+    "id": "441781",
+    "name": "阳春市",
+    "province": "广东",
+    "lat": 22.169598,
+    "lon": 111.7905,
+    "coastal": false
+  },
+  {
+    "id": "441881",
+    "name": "英德市",
+    "province": "广东",
+    "lat": 24.18612,
+    "lon": 113.405404,
+    "coastal": false
+  },
+  {
+    "id": "441882",
+    "name": "连州市",
+    "province": "广东",
+    "lat": 24.783966,
+    "lon": 112.379271,
+    "coastal": false
+  },
+  {
+    "id": "445281",
+    "name": "普宁市",
+    "province": "广东",
+    "lat": 23.29788,
+    "lon": 116.165082,
+    "coastal": false
+  },
+  {
+    "id": "445381",
+    "name": "罗定市",
+    "province": "广东",
+    "lat": 22.765415,
+    "lon": 111.578201,
+    "coastal": false
+  },
+  {
+    "id": "450381",
+    "name": "荔浦市",
+    "province": "广西",
+    "lat": 24.497786,
+    "lon": 110.400149,
+    "coastal": false
+  },
+  {
+    "id": "450481",
+    "name": "岑溪市",
+    "province": "广西",
+    "lat": 22.918406,
+    "lon": 110.998114,
+    "coastal": false
+  },
+  {
+    "id": "450681",
+    "name": "东兴市",
+    "province": "广西",
+    "lat": 21.541172,
+    "lon": 107.97017,
+    "coastal": true
+  },
+  {
+    "id": "450881",
+    "name": "桂平市",
+    "province": "广西",
+    "lat": 23.382473,
+    "lon": 110.074668,
+    "coastal": false
+  },
+  {
+    "id": "450981",
+    "name": "北流市",
+    "province": "广西",
+    "lat": 22.701648,
+    "lon": 110.348052,
+    "coastal": false
+  },
+  {
+    "id": "451081",
+    "name": "靖西市",
+    "province": "广西",
+    "lat": 23.134766,
+    "lon": 106.417549,
+    "coastal": false
+  },
+  {
+    "id": "451082",
+    "name": "平果市",
+    "province": "广西",
+    "lat": 23.320479,
+    "lon": 107.580403,
+    "coastal": false
+  },
+  {
+    "id": "451381",
+    "name": "合山市",
+    "province": "广西",
+    "lat": 23.81311,
+    "lon": 108.88858,
+    "coastal": false
+  },
+  {
+    "id": "451481",
+    "name": "凭祥市",
+    "province": "广西",
+    "lat": 22.108882,
+    "lon": 106.759038,
+    "coastal": false
+  },
+  {
+    "id": "469001",
+    "name": "五指山市",
+    "province": "海南",
+    "lat": 18.776921,
+    "lon": 109.516662,
+    "coastal": false
+  },
+  {
+    "id": "469002",
+    "name": "琼海市",
+    "province": "海南",
+    "lat": 19.246011,
+    "lon": 110.466785,
+    "coastal": true
+  },
+  {
+    "id": "469005",
+    "name": "文昌市",
+    "province": "海南",
+    "lat": 19.612986,
+    "lon": 110.753975,
+    "coastal": true
+  },
+  {
+    "id": "469006",
+    "name": "万宁市",
+    "province": "海南",
+    "lat": 18.796216,
+    "lon": 110.388793,
+    "coastal": true
+  },
+  {
+    "id": "469007",
+    "name": "东方市",
+    "province": "海南",
+    "lat": 19.10198,
+    "lon": 108.653789,
+    "coastal": true
+  },
+  {
+    "id": "510181",
+    "name": "都江堰市",
+    "province": "四川",
+    "lat": 30.99114,
+    "lon": 103.627898,
+    "coastal": false
+  },
+  {
+    "id": "510182",
+    "name": "彭州市",
+    "province": "四川",
+    "lat": 30.985161,
+    "lon": 103.941173,
+    "coastal": false
+  },
+  {
+    "id": "510183",
+    "name": "邛崃市",
+    "province": "四川",
+    "lat": 30.413271,
+    "lon": 103.46143,
+    "coastal": false
+  },
+  {
+    "id": "510184",
+    "name": "崇州市",
+    "province": "四川",
+    "lat": 30.631478,
+    "lon": 103.671049,
+    "coastal": false
+  },
+  {
+    "id": "510185",
+    "name": "简阳市",
+    "province": "四川",
+    "lat": 30.390666,
+    "lon": 104.550339,
+    "coastal": false
+  },
+  {
+    "id": "510681",
+    "name": "广汉市",
+    "province": "四川",
+    "lat": 30.97715,
+    "lon": 104.281903,
+    "coastal": false
+  },
+  {
+    "id": "510682",
+    "name": "什邡市",
+    "province": "四川",
+    "lat": 31.126881,
+    "lon": 104.173653,
+    "coastal": false
+  },
+  {
+    "id": "510683",
+    "name": "绵竹市",
+    "province": "四川",
+    "lat": 31.343084,
+    "lon": 104.200162,
+    "coastal": false
+  },
+  {
+    "id": "510781",
+    "name": "江油市",
+    "province": "四川",
+    "lat": 31.776386,
+    "lon": 104.744431,
+    "coastal": false
+  },
+  {
+    "id": "510981",
+    "name": "射洪市",
+    "province": "四川",
+    "lat": 30.868752,
+    "lon": 105.381849,
+    "coastal": false
+  },
+  {
+    "id": "511083",
+    "name": "隆昌市",
+    "province": "四川",
+    "lat": 29.338162,
+    "lon": 105.288074,
+    "coastal": false
+  },
+  {
+    "id": "511181",
+    "name": "峨眉山市",
+    "province": "四川",
+    "lat": 29.597478,
+    "lon": 103.492488,
+    "coastal": false
+  },
+  {
+    "id": "511381",
+    "name": "阆中市",
+    "province": "四川",
+    "lat": 31.580466,
+    "lon": 105.975266,
+    "coastal": false
+  },
+  {
+    "id": "511681",
+    "name": "华蓥市",
+    "province": "四川",
+    "lat": 30.380574,
+    "lon": 106.777882,
+    "coastal": false
+  },
+  {
+    "id": "511781",
+    "name": "万源市",
+    "province": "四川",
+    "lat": 32.06777,
+    "lon": 108.037548,
+    "coastal": false
+  },
+  {
+    "id": "513201",
+    "name": "马尔康市",
+    "province": "四川",
+    "lat": 31.899761,
+    "lon": 102.221187,
+    "coastal": false
+  },
+  {
+    "id": "513301",
+    "name": "康定市",
+    "province": "四川",
+    "lat": 30.050738,
+    "lon": 101.964057,
+    "coastal": false
+  },
+  {
+    "id": "513401",
+    "name": "西昌市",
+    "province": "四川",
+    "lat": 27.885786,
+    "lon": 102.258758,
+    "coastal": false
+  },
+  {
+    "id": "520181",
+    "name": "清镇市",
+    "province": "贵州",
+    "lat": 26.551289,
+    "lon": 106.470278,
+    "coastal": false
+  },
+  {
+    "id": "520281",
+    "name": "盘州市",
+    "province": "贵州",
+    "lat": 25.706966,
+    "lon": 104.468367,
+    "coastal": false
+  },
+  {
+    "id": "520381",
+    "name": "赤水市",
+    "province": "贵州",
+    "lat": 28.587057,
+    "lon": 105.698116,
+    "coastal": false
+  },
+  {
+    "id": "520382",
+    "name": "仁怀市",
+    "province": "贵州",
+    "lat": 27.803377,
+    "lon": 106.412476,
+    "coastal": false
+  },
+  {
+    "id": "522301",
+    "name": "兴义市",
+    "province": "贵州",
+    "lat": 25.088599,
+    "lon": 104.897982,
+    "coastal": false
+  },
+  {
+    "id": "522302",
+    "name": "兴仁市",
+    "province": "贵州",
+    "lat": 25.431378,
+    "lon": 105.192778,
+    "coastal": false
+  },
+  {
+    "id": "522601",
+    "name": "凯里市",
+    "province": "贵州",
+    "lat": 26.582964,
+    "lon": 107.977541,
+    "coastal": false
+  },
+  {
+    "id": "522701",
+    "name": "都匀市",
+    "province": "贵州",
+    "lat": 26.258205,
+    "lon": 107.517021,
+    "coastal": false
+  },
+  {
+    "id": "522702",
+    "name": "福泉市",
+    "province": "贵州",
+    "lat": 26.702508,
+    "lon": 107.513508,
+    "coastal": false
+  },
+  {
+    "id": "530181",
+    "name": "安宁市",
+    "province": "云南",
+    "lat": 24.921785,
+    "lon": 102.485544,
+    "coastal": false
+  },
+  {
+    "id": "530381",
+    "name": "宣威市",
+    "province": "云南",
+    "lat": 26.227777,
+    "lon": 104.09554,
+    "coastal": false
+  },
+  {
+    "id": "530481",
+    "name": "澄江市",
+    "province": "云南",
+    "lat": 24.669679,
+    "lon": 102.916652,
+    "coastal": false
+  },
+  {
+    "id": "530581",
+    "name": "腾冲市",
+    "province": "云南",
+    "lat": 25.01757,
+    "lon": 98.497292,
+    "coastal": false
+  },
+  {
+    "id": "530681",
+    "name": "水富市",
+    "province": "云南",
+    "lat": 28.629688,
+    "lon": 104.415376,
+    "coastal": false
+  },
+  {
+    "id": "532301",
+    "name": "楚雄市",
+    "province": "云南",
+    "lat": 25.040912,
+    "lon": 101.546145,
+    "coastal": false
+  },
+  {
+    "id": "532501",
+    "name": "个旧市",
+    "province": "云南",
+    "lat": 23.360383,
+    "lon": 103.154752,
+    "coastal": false
+  },
+  {
+    "id": "532502",
+    "name": "开远市",
+    "province": "云南",
+    "lat": 23.713832,
+    "lon": 103.258679,
+    "coastal": false
+  },
+  {
+    "id": "532503",
+    "name": "蒙自市",
+    "province": "云南",
+    "lat": 23.366843,
+    "lon": 103.385005,
+    "coastal": false
+  },
+  {
+    "id": "532504",
+    "name": "弥勒市",
+    "province": "云南",
+    "lat": 24.40837,
+    "lon": 103.436988,
+    "coastal": false
+  },
+  {
+    "id": "532601",
+    "name": "文山市",
+    "province": "云南",
+    "lat": 23.369216,
+    "lon": 104.244277,
+    "coastal": false
+  },
+  {
+    "id": "532801",
+    "name": "景洪市",
+    "province": "云南",
+    "lat": 22.002087,
+    "lon": 100.797947,
+    "coastal": false
+  },
+  {
+    "id": "532901",
+    "name": "大理市",
+    "province": "云南",
+    "lat": 25.593067,
+    "lon": 100.241369,
+    "coastal": false
+  },
+  {
+    "id": "533102",
+    "name": "瑞丽市",
+    "province": "云南",
+    "lat": 24.010734,
+    "lon": 97.855883,
+    "coastal": false
+  },
+  {
+    "id": "533103",
+    "name": "芒市",
+    "province": "云南",
+    "lat": 24.436699,
+    "lon": 98.577608,
+    "coastal": false
+  },
+  {
+    "id": "533301",
+    "name": "泸水市",
+    "province": "云南",
+    "lat": 25.851142,
+    "lon": 98.854063,
+    "coastal": false
+  },
+  {
+    "id": "533401",
+    "name": "香格里拉市",
+    "province": "云南",
+    "lat": 27.825804,
+    "lon": 99.708667,
+    "coastal": false
+  },
+  {
+    "id": "610481",
+    "name": "兴平市",
+    "province": "陕西",
+    "lat": 34.297134,
+    "lon": 108.488493,
+    "coastal": false
+  },
+  {
+    "id": "610482",
+    "name": "彬州市",
+    "province": "陕西",
+    "lat": 35.034233,
+    "lon": 108.083674,
+    "coastal": false
+  },
+  {
+    "id": "610581",
+    "name": "韩城市",
+    "province": "陕西",
+    "lat": 35.475238,
+    "lon": 110.452391,
+    "coastal": false
+  },
+  {
+    "id": "610582",
+    "name": "华阴市",
+    "province": "陕西",
+    "lat": 34.565359,
+    "lon": 110.08952,
+    "coastal": false
+  },
+  {
+    "id": "610681",
+    "name": "子长市",
+    "province": "陕西",
+    "lat": 37.14207,
+    "lon": 109.675968,
+    "coastal": false
+  },
+  {
+    "id": "610881",
+    "name": "神木市",
+    "province": "陕西",
+    "lat": 38.835641,
+    "lon": 110.497005,
+    "coastal": false
+  },
+  {
+    "id": "620881",
+    "name": "华亭市",
+    "province": "甘肃",
+    "lat": 35.215341,
+    "lon": 106.649308,
+    "coastal": false
+  },
+  {
+    "id": "620981",
+    "name": "玉门市",
+    "province": "甘肃",
+    "lat": 40.28682,
+    "lon": 97.037206,
+    "coastal": false
+  },
+  {
+    "id": "620982",
+    "name": "敦煌市",
+    "province": "甘肃",
+    "lat": 40.141119,
+    "lon": 94.664279,
+    "coastal": false
+  },
+  {
+    "id": "622901",
+    "name": "临夏市",
+    "province": "甘肃",
+    "lat": 35.59941,
+    "lon": 103.211634,
+    "coastal": false
+  },
+  {
+    "id": "623001",
+    "name": "合作市",
+    "province": "甘肃",
+    "lat": 34.985973,
+    "lon": 102.91149,
+    "coastal": false
+  },
+  {
+    "id": "632301",
+    "name": "同仁市",
+    "province": "青海",
+    "lat": 35.516337,
+    "lon": 102.017604,
+    "coastal": false
+  },
+  {
+    "id": "632701",
+    "name": "玉树市",
+    "province": "青海",
+    "lat": 33.00393,
+    "lon": 97.008762,
+    "coastal": false
+  },
+  {
+    "id": "632801",
+    "name": "格尔木市",
+    "province": "青海",
+    "lat": 36.401541,
+    "lon": 94.905777,
+    "coastal": false
+  },
+  {
+    "id": "632802",
+    "name": "德令哈市",
+    "province": "青海",
+    "lat": 37.374555,
+    "lon": 97.370143,
+    "coastal": false
+  },
+  {
+    "id": "632803",
+    "name": "茫崖市",
+    "province": "青海",
+    "lat": 38.247117,
+    "lon": 90.855955,
+    "coastal": false
+  },
+  {
+    "id": "640181",
+    "name": "灵武市",
+    "province": "宁夏",
+    "lat": 38.094058,
+    "lon": 106.334701,
+    "coastal": false
+  },
+  {
+    "id": "640381",
+    "name": "青铜峡市",
+    "province": "宁夏",
+    "lat": 38.021509,
+    "lon": 106.075395,
+    "coastal": false
+  },
+  {
+    "id": "652301",
+    "name": "昌吉市",
+    "province": "新疆",
+    "lat": 44.013183,
+    "lon": 87.304112,
+    "coastal": false
+  },
+  {
+    "id": "652302",
+    "name": "阜康市",
+    "province": "新疆",
+    "lat": 44.152153,
+    "lon": 87.98384,
+    "coastal": false
+  },
+  {
+    "id": "652701",
+    "name": "博乐市",
+    "province": "新疆",
+    "lat": 44.903087,
+    "lon": 82.072237,
+    "coastal": false
+  },
+  {
+    "id": "652702",
+    "name": "阿拉山口市",
+    "province": "新疆",
+    "lat": 45.16777,
+    "lon": 82.569389,
+    "coastal": false
+  },
+  {
+    "id": "652801",
+    "name": "库尔勒市",
+    "province": "新疆",
+    "lat": 41.763122,
+    "lon": 86.145948,
+    "coastal": false
+  },
+  {
+    "id": "652902",
+    "name": "库车市",
+    "province": "新疆",
+    "lat": 41.717141,
+    "lon": 82.96304,
+    "coastal": false
+  },
+  {
+    "id": "653001",
+    "name": "阿图什市",
+    "province": "新疆",
+    "lat": 39.712898,
+    "lon": 76.173939,
+    "coastal": false
+  },
+  {
+    "id": "654002",
+    "name": "伊宁市",
+    "province": "新疆",
+    "lat": 43.922209,
+    "lon": 81.316343,
+    "coastal": false
+  },
+  {
+    "id": "654003",
+    "name": "奎屯市",
+    "province": "新疆",
+    "lat": 44.423445,
+    "lon": 84.901602,
+    "coastal": false
+  },
+  {
+    "id": "654004",
+    "name": "霍尔果斯市",
+    "province": "新疆",
+    "lat": 44.201669,
+    "lon": 80.420759,
+    "coastal": false
+  },
+  {
+    "id": "654202",
+    "name": "乌苏市",
+    "province": "新疆",
+    "lat": 44.430115,
+    "lon": 84.677624,
+    "coastal": false
+  },
+  {
+    "id": "659001",
+    "name": "石河子市",
+    "province": "新疆",
+    "lat": 44.305886,
+    "lon": 86.041075,
+    "coastal": false
+  },
+  {
+    "id": "659002",
+    "name": "阿拉尔市",
+    "province": "新疆",
+    "lat": 40.541914,
+    "lon": 81.285884,
+    "coastal": false
+  },
+  {
+    "id": "659003",
+    "name": "图木舒克市",
+    "province": "新疆",
+    "lat": 39.867316,
+    "lon": 79.077978,
+    "coastal": false
+  },
+  {
+    "id": "659004",
+    "name": "五家渠市",
+    "province": "新疆",
+    "lat": 44.167401,
+    "lon": 87.526884,
+    "coastal": false
+  },
+  {
+    "id": "659005",
+    "name": "北屯市",
+    "province": "新疆",
+    "lat": 47.353177,
+    "lon": 87.824932,
+    "coastal": false
+  },
+  {
+    "id": "659006",
+    "name": "铁门关市",
+    "province": "新疆",
+    "lat": 41.827251,
+    "lon": 85.501218,
+    "coastal": false
+  },
+  {
+    "id": "659007",
+    "name": "双河市",
+    "province": "新疆",
+    "lat": 44.840524,
+    "lon": 82.353656,
+    "coastal": false
+  },
+  {
+    "id": "659008",
+    "name": "可克达拉市",
+    "province": "新疆",
+    "lat": 43.6832,
+    "lon": 80.63579,
+    "coastal": false
+  },
+  {
+    "id": "659009",
+    "name": "昆玉市",
+    "province": "新疆",
+    "lat": 37.207994,
+    "lon": 79.287372,
+    "coastal": false
+  },
+  {
+    "id": "659010",
+    "name": "胡杨河市",
+    "province": "新疆",
+    "lat": 44.69288853,
+    "lon": 84.8275959,
+    "coastal": false
+  },
+  {
+    "id": "421088",
+    "name": "监利市",
+    "province": "湖北",
+    "lat": 29.820079,
+    "lon": 112.904344,
+    "coastal": false
+  },
+  {
+    "id": "431181",
+    "name": "祁阳市",
+    "province": "湖南",
+    "lat": 26.585929,
+    "lon": 111.85734,
+    "coastal": false
+  },
+  {
+    "id": "450181",
+    "name": "横州市",
+    "province": "广西",
+    "lat": 22.68743,
+    "lon": 109.270987,
+    "coastal": false
+  },
+  {
+    "id": "513402",
+    "name": "会理市",
+    "province": "四川",
+    "lat": 26.658702,
+    "lon": 102.249548,
+    "coastal": false
+  },
+  {
+    "id": "520581",
+    "name": "黔西市",
+    "province": "贵州",
+    "lat": 27.024923,
+    "lon": 106.038299,
+    "coastal": false
+  },
+  {
+    "id": "532302",
+    "name": "禄丰市",
+    "province": "云南",
+    "lat": 25.14327,
+    "lon": 102.075694,
+    "coastal": false
+  },
+  {
+    "id": "540481",
+    "name": "米林市",
+    "province": "西藏",
+    "lat": 29.213811,
+    "lon": 94.213679,
+    "coastal": false
+  },
+  {
+    "id": "540581",
+    "name": "错那市",
+    "province": "西藏",
+    "lat": 27.991707,
+    "lon": 91.960132,
+    "coastal": false
+  },
+  {
+    "id": "610981",
+    "name": "旬阳市",
+    "province": "陕西",
+    "lat": 32.833567,
+    "lon": 109.368149,
+    "coastal": false
+  },
+  {
+    "id": "654203",
+    "name": "沙湾市",
+    "province": "新疆",
+    "lat": 44.329544,
+    "lon": 85.622508,
+    "coastal": false
+  },
+  {
+    "id": "659011",
+    "name": "新星市",
+    "province": "新疆",
+    "lat": 42.795278,
+    "lon": 93.746389,
+    "coastal": false
+  },
+  {
+    "id": "659012",
+    "name": "白杨市",
+    "province": "新疆",
+    "lat": 46.72456,
+    "lon": 82.89596,
     "coastal": false
   }
 ]

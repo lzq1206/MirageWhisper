@@ -27,11 +27,11 @@ export function updateCityMap(data) {
     button.classList.toggle('selected',city.id===data.selected);
     button.style.backgroundColor = value == null ? '#94a3b8' : color(value,data.mode);
     const label = value == null ? '未加载或无数据' : data.mode==='daytime' ? `${value} 分` : `${value.toFixed(1)}°C`;
-    button.setAttribute('aria-label',`${city.name}，${label}，选择城市`);
-    button.title = `${city.name} · ${label}`;
+    button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
+    button.title = `${city.province || ''}${city.name} · ${label}`;
     button.addEventListener('click',()=>data.select(city.id));
     const marker = new maplibregl.Marker({element:button}).setLngLat([city.lon,city.lat]).addTo(map);
-    button.setAttribute('aria-label',`${city.name}，${label}，选择城市`);
+    button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     return marker;
   });
 }
@@ -49,4 +49,9 @@ export function openCityMap() {
     map.on('load',()=>{ if(snapshot) updateCityMap(snapshot); });
     map.on('error',()=>{ document.getElementById('mapError').hidden = false; });
   } else map.resize();
+}
+
+// Center filtered results so the matching marker remains reachable on small screens.
+export function focusCity(city) {
+  if (map) map.easeTo({center:[city.lon,city.lat],zoom:Math.max(map.getZoom(),4.5),duration:300});
 }
