@@ -20,8 +20,8 @@
 <button id="source">切换演示</button>
 </nav>
 <div class="modes">
-<button id="mirageTab" aria-pressed="true"><svg viewBox="0 0 50 40"><path d="M2 27Q16 17 26 22T48 21M2 33Q16 23 26 28T48 27M5 17L18 5L26 13L32 8L44 17Z"/></svg><span>海市蜃楼<small>白天 · 低空逆温</small></span></button>
-<button id="flashTab" aria-pressed="false"><svg viewBox="0 0 50 40"><path d="M10 27A15 15 0 0 1 40 27M1 27H49M12 33H38M22 6H28"/></svg><span>绿闪<small>晨昏 · 逆温</small></span></button>
+<button id="mirageTab" aria-pressed="true"><svg viewBox="0 0 50 40"><path d="M2 27Q16 17 26 22T48 21M2 33Q16 23 26 28T48 27M5 17L18 5L26 13L32 8L44 17Z"/></svg><span>海市蜃楼<small>海温 · 低空逆温</small></span></button>
+<button id="flashTab" aria-pressed="false"><svg viewBox="0 0 50 40"><path d="M10 27A15 15 0 0 1 40 27M1 27H49M12 33H38M22 6H28"/></svg><span>绿闪<small>晨昏 · 全剖面</small></span></button>
 </div>
 <div id="notice" role="status"></div>
 <article hidden>
@@ -30,7 +30,7 @@
 <div id="dailyCards"></div>
 <section id="mirage">
 <div class="heading"><h2>低空逆温剖面</h2><span id="date"></span><button id="zoom">显示全高</button></div>
-<div id="runs"></div><div class="plots">
+<div id="boundary"></div><div id="spacing"></div><div id="runs"></div><div class="plots">
 <div>
 <div class="legend"><b>逆温范围</b><i></i>逆温层顶 <span id="scale"></span></div>
 <canvas id="map" tabindex="0" role="slider" aria-label="逐小时温度剖面" aria-valuemin="0" aria-valuemax="23"></canvas>
@@ -58,8 +58,9 @@
 </div>
 </article>
 <details><summary>判读方法与研究依据</summary>
-<p>上蜃景与冷表面上方的暖空气有关。按距地高度合并连续升温段，筛选升温 ≥ 0.5°C、厚度 ≥ 30 m 的层。日间只计层底 ≤ 500 m 的逆温。指数取最强加权升温的 60% 和有效日照时次中出现逆温的占比的 40%。升温按 4°C 封顶，再乘以 1 − 层底米数 / 1000。有效时次不足 75% 时不评分。不能由此推断光学波导或下蜃景。</p>
-<p>绿闪页仅显示日出或日落最近整点的低空逆温。取层底距地不超过 500 m、升温幅度最大的一层，显示层顶与层底温度之差。该值不能直接预测绿闪是否出现。</p>
+<p>上蜃景使用近海参考点的 EC 气温及 Marine 海温。无近海点时标为陆地对照。只比较相邻采样层，层底 ≤ 500 m、层顶 ≤ 1000 m，升温至少 0.5°C、厚度至少 30 m。间隔超过 300 m 时按 300 / 间隔降权。图中色带为插值，不增加实际温度层。</p>
+<p>指数由最强信号（60%）和日间持续率（40%）组成。升温除以 4°C 后封顶为 1，乘以 1 − 层底米数 / 1000，再做间隔和海温修正。2 m 气温比海温每高 1°C，信号增加 5%，反之降低，最多调整 20%，修正后封顶为 1。海温缺测时不修正，未检出逆温时海温不单独加分。有效时次不足 75% 不评分。</p>
+<p>绿闪使用城市日出或日落最近整点，从 2 m 到 500 hPa 的全部有效层合并连续升温段，显示升温幅度最大的一层。不限制层底高度，不使用海温。该值不能直接预测绿闪是否出现。</p>
 <p>上蜃景权重和逆温筛选阈值均为本站经验设定，未经观测样本校准。ECMWF IFS 格点无法解析米级薄层。距地高度近似为位势高度减格点海拔，灰色表示缺测或超出采样范围。方位按 NOAA 近似公式、平坦地平线及天顶距 90.833° 计算，未考虑地形与异常折射。</p>
 <p><a href="https://cloudatlas.wmo.int/en/mirage.html">WMO · 蜃景</a>　<a href="https://cloudatlas.wmo.int/en/green-flash.html">WMO · 绿闪</a>　<a href="https://aty.sdsu.edu/papers/Zenit/glance.html">A. T. Young · 绿闪分类</a>　<a href="https://aty.sdsu.edu/reading.html#mock">Young 等（1997）· 模拟蜃景</a>　<a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA · 太阳位置</a></p>
 </details>

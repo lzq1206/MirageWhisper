@@ -41,12 +41,28 @@ export function detect(points) {
 
 // Keep the actual temperature rise, without a probability conversion.
 export function twilight(sample) {
-  const layer = sample.layers.filter(l=>l.baseM<=500).sort((a,b)=>b.jump-a.jump)[0];
-  const covered = sample.points.filter(p=>p.z<=1500 && Number.isFinite(p.t)).length>=2;
+  const layer = [...sample.layers].sort((a,b)=>b.jump-a.jump)[0];
+  const covered = sample.points.some((p,i)=>Number.isFinite(p.t) && Number.isFinite(sample.points[i+1]?.t));
   return {layer,jump:layer?.jump ?? (covered ? 0 : null)};
 }
 
-export const weight = layer => unit(layer.jump/4)*(1-layer.baseM/1000);
+// A coarse pressure interval cannot resolve a thin inversion.
+export function lowLayers(points) {
+  const layers = [];
+  for (let i=1;i<points.length;i++) {
+    if (points[i].z>1000 || points[i-1].z>500) break;
+    layers.push(...detect([points[i-1],points[i]]));
+  }
+  return layers;
+}
+
+export const weight = layer => unit(layer.jump/4)*(1-layer.baseM/1000)*unit(300/layer.thicknessM);
+
+export function seaFactor({sea,points}) {
+  const air = points[0]?.t;
+  if (!Number.isFinite(sea) || !Number.isFinite(air)) return 1;
+  return 1+Math.max(-.2,Math.min(.2,(air-sea)*.05));
+}
 
 export function forecastDay(day,city,hours,times={}) {
   const sun = solar(day,city);
@@ -59,16 +75,17 @@ export function forecastDay(day,city,hours,times={}) {
   }
   const sunrise = event('sunrise'), sunset = event('sunset');
   const daylight = hours.filter(x=>x.h*60>=sunrise.minute && x.h*60<=sunset.minute);
-  const valid = daylight.filter(x=>x.points.filter(p=>p.z<=1500 && Number.isFinite(p.t)).length>=2);
-  const hits = valid.filter(x=>x.layers.some(l=>l.baseM<=500));
-  const candidates = hits.flatMap(x=>x.layers.filter(l=>l.baseM<=500).map(layer=>({
-    layer,h:x.h,weight:weight(layer)
+  const valid = daylight.filter(x=>x.points.some((p,i)=>p.z<=500 && x.points[i+1]?.z<=1000 &&
+    Number.isFinite(p.t) && Number.isFinite(x.points[i+1].t)));
+  const candidates = valid.flatMap(x=>lowLayers(x.points).map(layer=>({
+    layer,h:x.h,weight:unit(weight(layer)*seaFactor(x))
   })));
+  const hits = valid.filter(x=>candidates.some(c=>c.h===x.h));
   const best = candidates.sort((a,b)=>b.weight-a.weight)[0];
   const persistence = hits.length/(valid.length||1);
   const score = valid.length<daylight.length*.75 || !valid.length ? null :
     Math.round(100*(.6*(best?.weight||0)+.4*persistence));
-  return {day,hours,sunrise,sunset,daytime:{score,best,hits,persistence,valid:valid.length,total:daylight.length}};
+  return {day,hours,sunrise,sunset,daytime:{start:sunrise.time,end:sunset.time,score,best,hits,persistence,valid:valid.length,total:daylight.length}};
 }
 
 export function fromEC(city,data,marine) {

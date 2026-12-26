@@ -1,4 +1,5 @@
-import {weight,detect,forecastDay,fromEC,levels} from './optics.mjs';
+import {offshore} from './offshore.mjs';
+import {weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
 const CITY_LIST_URL = './data/cities.json';
 const EC_URL = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
@@ -78,7 +79,7 @@ function demoCity(city) {
       const points = [2,110,320,550,760,990,1450,1950,3000,4200,5500].map((z,j)=>({
         z,t:surface-z*.006+(j===2?warm:0)
       }));
-      return {h,points,layers:detect(points)};
+      return {h,points,layers:detect(points),sea:offshore[city.name]?surface-2+4*Math.sin(h/3):null};
     });
     return forecastDay(day,city,hours);
   });
@@ -89,19 +90,46 @@ const variables = ['temperature_2m',
   ...levels.flatMap(p=>['temperature_'+p+'hPa','geopotential_height_'+p+'hPa'])];
 
 async function fetchForecast(cities) {
-  const params = new URLSearchParams({latitude:cities.map(c=>c.lat),longitude:cities.map(c=>c.lon),
-    timezone:'Asia/Shanghai',forecast_days:7,hourly:variables,daily:'sunrise,sunset'});
-  const ec = fetchJson(EC_URL+'?models=ecmwf_ifs025&'+params);
-  let marine;
-  if (cities.length===1 && cities[0].coastal) {
+  function query(points) {
+    return new URLSearchParams({latitude:points.map(c=>c.lat),longitude:points.map(c=>c.lon),
+      timezone:'Asia/Shanghai',forecast_days:7,hourly:variables,daily:'sunrise,sunset'});
+  }
+  const getEC = params => fetchJson(EC_URL+'?models=ecmwf_ifs025&'+params);
+  const land = getEC(query(cities));
+  const coast = cities.filter(c=>offshore[c.name]).map(c=>{
+    const [lat,lon] = offshore[c.name];
+    return {...c,lat,lon};
+  });
+  let air,water;
+  if (coast.length) {
+    const params = query(coast);
+    params.set('cell_selection','sea');
+    air = getEC(params).catch(()=>null);
     params.delete('daily');
     params.set('hourly','sea_surface_temperature');
-    marine = fetchJson(MARINE_URL+'?'+params).catch(()=>null);
+    water = fetchJson(MARINE_URL+'?'+params).catch(()=>null);
   }
-  const [results,water] = await Promise.all([ec,marine]);
-  return [results].flat().map((data,i)=>({
-    ...fromEC(cities[i],data,water?.hourly),single:cities.length===1
-  }));
+  const [cityData,airData,seaData] = await Promise.all([land,air,water]);
+  const marine = new Map();
+  coast.forEach((point,i)=>{
+    const data = [airData].flat()[i];
+    if (!data || data.elevation!==0) return;
+    const sea = [seaData].flat()[i];
+    marine.set(point.id,fromEC(point,data,sea?.hourly));
+  });
+  return [cityData].flat().map((data,i)=>{
+    const row = fromEC(cities[i],data);
+    const ocean = marine.get(row.city.id);
+    if (!ocean) return row;
+    // Keep the city profiles at twilight and the offshore profiles in daylight.
+    row.offshore = ocean.city;
+    row.daily = row.daily.map(day=>{
+      const matching = ocean.daily.find(d=>d.day===day.day);
+      if (!matching) throw Error('海陆预报日期不一致');
+      return {...matching,sunrise:day.sunrise,sunset:day.sunset};
+    });
+    return row;
+  });
 }
 
 const el = id => document.getElementById(id);
@@ -142,9 +170,11 @@ function draw() {
     return;
   }
   const grid = profile.map(x=>x.points.map(p=>p.t));
-  const values = grid.flat().filter(Number.isFinite);
+  const full = grid.flat().filter(Number.isFinite);
+  const values = zoom ? profile.flatMap(({points})=>points.filter((p,i)=>!i || points[i-1].z<1000)
+    .map(p=>p.t).filter(Number.isFinite)) : full;
   const min = Math.floor(Math.min(...values)), max = Math.ceil(Math.max(...values));
-  const ceiling = zoom ? 1500 : 6000;
+  const ceiling = zoom ? 1000 : 6000;
   const step = (w - 42) / 24;
   const x = i => 42 + i * step;
   const y = z => h - 24 - z / ceiling * (h - 38);
@@ -201,14 +231,14 @@ function draw() {
   }
   c.restore();
   c.textAlign = 'right';
-  for (let z = 0; z <= ceiling; z += zoom ? 500 : 1000) {
+  for (let z = 0; z <= ceiling; z += zoom ? 200 : 1000) {
     c.fillText(z || '0 m',36,y(z));
     line(c,42,y(z),w,y(z),'#ffffff55');
   }
   c.textAlign = 'center';
   for (let i = 0; i < 24; i += w < 450 ? 4 : 2) c.fillText(pad(i), x(i+.5), h-9);
   c.fillText('时', w-7, h-9);
-  drawCurve(curve, min, max);
+  drawCurve(curve, Math.floor(Math.min(...full)), Math.ceil(Math.max(...full)));
 }
 
 function drawCurve({c,w,h}, min, max) {
@@ -239,7 +269,8 @@ function drawCurve({c,w,h}, min, max) {
 function setHour(value) {
   hour = (value + 24) % 24;
   const layer = strongestSegment(segments[hour] || []);
-  const complete = profile[hour].points.filter(p=>p.z<=1500 && Number.isFinite(p.t)).length>=2;
+  const complete = profile[hour].points.some((p,i,all)=>p.z<=500 && all[i+1]?.z<=1000 &&
+    Number.isFinite(p.t) && Number.isFinite(all[i+1].t));
   el('time').textContent = pad(hour) + ':00';
   el('map').setAttribute('aria-valuenow', hour);
   el('hit').textContent = layer ? (layer.baseM>500?'非低空 ':'')+'层顶 '+Math.round(layer.peakM)+' m' : complete ? '未检出逆温' : '数据不足';
@@ -247,11 +278,19 @@ function setHour(value) {
     ? `${fmt(layer.baseM,0)}–${fmt(layer.topM,0)} m · 升温 ${fmt(layer.jump)}°C · 厚 ${fmt(layer.thicknessM,0)} m · ${fmt(layer.strengthCPerKm)} °C/km`
     : '左低右高 · 橙线表示随高度升温';
   const {sea,points} = profile[hour];
-  if (selected.city.coastal && !demo && !Number.isFinite(sea)) el('stats').textContent += ' · 海温缺测';
-  if (Number.isFinite(sea) && Number.isFinite(points[0].t)) {
-    el('stats').textContent += ' · 邻近海温 '+fmt(sea)+'°C · 气温减海温 '+fmt(points[0].t-sea)+'°C';
-  }
-  if (layer && zoom && layer.topM>1500) el('stats').textContent += ' · 切换全高查看层顶';
+  const air = points[0].t;
+  const diff = Number.isFinite(sea) && Number.isFinite(air) ? air-sea : null;
+  const temp = value=>Number.isFinite(value)?fmt(value)+'°C':'—';
+  el('boundary').innerHTML = `<span>${pad(hour)}:00　${selected.offshore?'近海':demo?'演示':'陆地'}剖面</span>
+    <span>海温 <b>${temp(sea)}</b></span><span>2 m 气温 <b>${temp(air)}</b></span>
+    <span>气温 − 海温 <b>${diff>0?'+':''}${temp(diff)}</b></span>`;
+  el('spacing').innerHTML = points.slice(1).flatMap((p,i)=>{
+    const base = points[i];
+    if (base.z>500 || p.z>1000) return [];
+    const rise = Number.isFinite(p.t) && Number.isFinite(base.t) ? p.t-base.t : null;
+    return [`<span>${fmt(base.z,0)}–${fmt(p.z,0)} m · 间隔 ${fmt(p.z-base.z,0)} m · <b>${rise>0?'+':''}${temp(rise)}</b></span>`];
+  }).join('') || '低空分层数据不足';
+  if (selected.offshore && !Number.isFinite(sea)) el('spacing').append('海温缺测，未修正');
   draw();
 }
 
@@ -269,7 +308,7 @@ const pressed = (id,value) => el(id).setAttribute('aria-pressed',String(value));
 
 function renderMirage(day) {
   profile = day.hours;
-  segments = profile.map(x=>x.layers);
+  segments = profile.map(x=>lowLayers(x.points));
   const {best,hits,persistence,valid,total} = day.daytime;
   const runs = [];
   for (const {h} of hits) {
@@ -284,7 +323,7 @@ function renderMirage(day) {
   el('date').textContent = day.day;
   el('window').innerHTML = `<strong>上蜃景条件　${score(day)} / 100</strong>
     <span>持续率 ${valid?fmt(persistence*100,0)+'%':'—'}　有效 ${valid}/${total} 时次</span>
-    <span>日照 ${day.sunrise.time} – ${day.sunset.time}</span>
+    <span>日照 ${day.daytime.start} – ${day.daytime.end}</span>
     <span>沿开阔水面或平原寻找远处目标的抬升、倒像或拉伸。</span>`;
   setHour(best?.h ?? 12);
 }
@@ -312,26 +351,27 @@ function renderFlash(day) {
     <path stroke="#c1e8dd" d="M0 145h600"/>${ticks}
     <path fill="#83ffc5" d="M${x} 145l-8 -12h16z"/>
     </svg><small>方位示意 · 正北 0°，顺时针计角 · 绿色标记为太阳上缘</small>`;
-  const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '低空数据不足' : '未检出低空逆温';
+  const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '剖面数据不足' : '未检出逆温';
   el('weather').innerHTML = `<h2>${title}</h2>
     <small>最近整点 ${pad(sample.h)}:00 · 距地高度</small>
     <dl><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
     <dt>层顶</dt><dd>${layer?fmt(layer.topM,0)+' m':'—'}</dd>
     <dt>厚度</dt><dd>${layer?fmt(layer.thicknessM,0)+' m':'—'}</dd></dl>
     ${layer?'<small>平均升温梯度 '+fmt(layer.strengthCPerKm)+' °C/km</small>':''}`;
-  el('advice').textContent = '仅比较层底距地 500 m 以内的逆温。0 表示未检出，— 表示数据不足。';
+  const others = sample.layers.filter(l=>l!==layer).map(l=>`${fmt(l.baseM,0)}–${fmt(l.topM,0)} m（+${fmt(l.jump)}°C）`);
+  el('advice').textContent = '比较所有采样层，显示升温最大的一层。'+(others.length?'其他逆温层　'+others.join('、'):'0 表示未检出，— 表示数据不足。');
 }
 
 function renderRanking() {
   const day = selected.daily[dayIndex];
   const rows = allCityData.flatMap(x=>{
     const d = x.daily.find(d=>d.day===day.day);
-    return d && metric(d)!=null ? [{city:x.city,value:metric(d)}] : [];
+    return d && metric(d)!=null ? [{city:x.city,sea:!!x.offshore,value:metric(d)}] : [];
   }).sort((a,b)=>b.value-a.value);
   summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温 (°C)')+' · 有效 '+rows.length+' 城';
   const limit = mode==='daytime' ? 100 : Math.max(1,rows[0]?.value??0);
-  rankingEl.innerHTML = rows.map(({city,value},i)=>`<button data-city="${city.id}" aria-pressed="${city.id===selected.city.id}">
-    <small>${pad(i+1)}</small>${city.name}<meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></button>`).join('');
+  rankingEl.innerHTML = rows.map(({city,value,sea},i)=>`<button data-city="${city.id}" aria-pressed="${city.id===selected.city.id}">
+    <small>${pad(i+1)}</small><span>${city.name}${sea && mode==="daytime"?" · 海":""}</span><meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></button>`).join('');
 }
 
 function updateAllViews() {
@@ -340,6 +380,9 @@ function updateAllViews() {
   pressed('mirageTab',!flash);
   pressed('flashTab',flash);
   if (!selected) return;
+  const location = flash ? selected.city : selected.offshore || selected.city;
+  const kind = flash ? '城市' : selected.offshore ? '近海' : demo ? '模拟' : '陆地对照';
+  cityMetaEl.textContent = `${kind}　${fmt(location.lat,2)}°N　${fmt(location.lon,2)}°E`;
   const {daily} = selected;
   dayIndex = Math.min(dayIndex,daily.length-1);
   const day = daily[dayIndex];
@@ -349,7 +392,7 @@ function updateAllViews() {
     pressed(key,key===mode);
     el(key).innerHTML = `${phaseName(key)} <b>${day[key].time}</b>　${day[key].jump==null?'—':fmt(day[key].jump)+'°C'}`;
   }
-  el('caption').textContent = flash ? phaseName(mode)+'低空逆温升温 · °C' : '上蜃景条件指数　/　满分 100 · 非概率';
+  el('caption').textContent = flash ? phaseName(mode)+'全剖面逆温升温 · °C' : '上蜃景条件指数　/　满分 100 · 非概率';
   dailyCardsEl.innerHTML = daily.map((d,i)=>`<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5).replace('-','/')}<strong>${score(d)}</strong></button>`).join('');
   el('weekTitle').textContent = flash?'晨昏逆温升温对照 · °C':'日间低空逆温记录';
   const labels = flash?['日出','升温','日落','升温']:['指数','最强时刻','升温','持续率'];
@@ -383,19 +426,13 @@ async function load(refresh=false) {
       if (id!==revision) return;
       displayCatalog = buildDisplayCatalog(catalog);
       renderCityOptions(displayCatalog);
+      citySelect.value = "上海";
     }
     const city = displayCatalog.merged.find(c=>c.id===citySelect.value);
     cityMetaEl.textContent = `${city.coastal?'沿海':'内陆'}　${fmt(city.lat,2)}°N　${fmt(city.lon,2)}°E`;
     if (refresh) allCityData = [];
     if (demo && !allCityData.length) allCityData = displayCatalog.merged.map(demoCity);
     let row = allCityData.find(x=>x.city.id===city.id);
-    if (row?.city.coastal && !demo && !row.single) {
-      // A batch comparison omits Marine. Preserve its weather if the network fails.
-      const [detail] = await fetchForecast([city]).catch(()=>[row]);
-      if (id!==revision) return;
-      allCityData[allCityData.indexOf(row)] = detail;
-      row = detail;
-    }
     if (!row) {
       [row] = await fetchForecast([city]);
       if (id!==revision) return;

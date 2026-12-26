@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {detect,twilight,solar,fromEC,forecastDay} from './optics.mjs';
+import {lowLayers,weight,detect,twilight,solar,fromEC,forecastDay} from './optics.mjs';
 
 const city = {lat:40,lon:116};
 const day = '2026-06-21';
@@ -12,12 +12,12 @@ test('rising layers merge, stop at the maximum and never span missing data',()=>
   assert.deepEqual(detect(points([10,10.1,4])),[]);
   assert.equal(detect(points([10,11,12,0]))[0].strengthCPerKm,10);
 });
-test('twilight reports the largest low inversion rise and distinguishes missing samples',()=>{
+test('twilight reports the largest inversion at any height rise and distinguishes missing samples',()=>{
   function read(ts) {
     const p = points(ts);
     return twilight({points:p,layers:detect(p)});
   }
-  assert.equal(read([1,2,0,3,2,1,0,8]).jump,3);
+  assert.equal(read([1,2,0,3,2,1,0,8]).jump,8);
   assert.equal(read([5,3,2]).jump,0);
   assert.equal(read([5,null]).jump,null);
 });
@@ -43,4 +43,27 @@ test('night and elevated inversions do not inflate daylight signal',()=>{
     return {h,points:p,layers:detect(p)};
   });
   assert.equal(forecastDay(day,city,hours).daytime.score,0);
+});
+test('twilight accepts elevated profiles with no low samples',()=>{
+  const p = [{z:1800,t:3},{z:3000,t:7}];
+  assert.equal(twilight({points:p,layers:detect(p)}).jump,4);
+  assert.equal(lowLayers(p).length,0);
+});
+test('daylight uses adjacent intervals and discounts coarse sampling',()=>{
+  const p = [{z:2,t:0},{z:102,t:2},{z:702,t:4},{z:1400,t:9}];
+  const layers = lowLayers(p);
+  assert.deepEqual(layers.map(l=>l.thicknessM),[100,600]);
+  assert.ok(weight(layers[0])>weight(layers[1]));
+  assert.equal(twilight({points:p,layers:detect(p)}).jump,9);
+});
+test('colder sea favors a low inversion only, never changes twilight',()=>{
+  function run(sea,jump=2) {
+    const p = points([12,12+jump]);
+    const hours = Array.from({length:24},(_,h)=>({h,points:p,layers:detect(p),sea}));
+    return forecastDay(day,city,hours);
+  }
+  assert.ok(run(9).daytime.score>run(null).daytime.score);
+  assert.ok(run(15).daytime.score<run(null).daytime.score);
+  assert.equal(run(9).sunset.jump,run(15).sunset.jump);
+  assert.equal(run(5,-2).daytime.score,0);
 });
