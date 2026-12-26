@@ -1,4 +1,5 @@
 import {openCityMap,updateCityMap,focusCity} from './city-map.js';
+import {mapDay} from './map-score.mjs';
 import {offshore} from './offshore.mjs';
 import {weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
 const CITY_LIST_URL = './data/cities.json';
@@ -16,6 +17,7 @@ const rankingEl = document.getElementById('ranking');
 let cityCatalog = [];
 let displayCatalog = [];
 let allCityData = [];
+let nationalSummary = null;
 
 function fmt(n, d = 1) {
   if (n == null || Number.isNaN(n)) return '-';
@@ -353,12 +355,35 @@ function renderFlash(day) {
   el('advice').textContent = '比较距地 10000 米以内的采样层，显示升温最大的一层。'+(others.length?'其他逆温层　'+others.join('、'):'0 表示未检出，— 表示数据不足。');
 }
 
-function renderEmptyMap() {
+function renderMap() {
   if (!displayCatalog.merged) return;
-  const q = el('mapSearch').value.trim();
-  updateCityMap({cities:activeCities().filter(c=>!q || (c.name+c.province).includes(q)),
-    values:new Map(),selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
+  const day = selected?.daily[dayIndex]?.day || new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+  const values = new Map(), provenance = new Map();
+  if (!demo && nationalSummary?.cities) {
+    for (const city of activeCities()) {
+      const row = nationalSummary.cities[city.id];
+      const value = row?.days?.[day]?.[mode];
+      if (Number.isFinite(value)) {
+        values.set(city.id,value);
+        provenance.set(city.id,mode==='daytime' ? '近海预报' : `区域采样 ${row.sample?.name || '附近'}`);
+      }
+    }
+  }
+  for (const row of allCityData) {
+    if (mode==='daytime' && (!row.city.coastal || (!row.offshore && !demo))) continue;
+    const forecast = row.daily.find(d=>d.day===day);
+    const value = forecast ? mapDay(forecast,mode) : null;
+    if (Number.isFinite(value)) { values.set(row.city.id,value); provenance.set(row.city.id,demo?'模拟数据':'城市实时预报'); }
+    else { values.delete(row.city.id); provenance.delete(row.city.id); }
+  }
+  const q=el('mapSearch').value.trim();
+  const cities=activeCities().filter(c=>!q || (c.name+c.province).includes(q));
+  updateCityMap({cities,values,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
+  el('mapLegend').textContent='条件指数 0–100 · 黄 → 红（温差和厚度越大越红）';
+  const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
+  el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''} · 点击选城`;
 }
+function renderEmptyMap() { renderMap(); }
 
 function renderRanking() {
   const day = selected.daily[dayIndex];
@@ -366,13 +391,7 @@ function renderRanking() {
     const d = x.daily.find(d=>d.day===day.day);
     return (mode!=='daytime' || x.city.coastal) && d && metric(d)!=null ? [{city:x.city,sea:!!x.offshore,value:metric(d)}] : [];
   }).sort((a,b)=>b.value-a.value);
-  if (!el('cityMapPanel').hidden) {
-    const values = new Map(rows.map(row=>[row.city.id,row.value]));
-    updateCityMap({cities:activeCities().filter(city=>!el('mapSearch').value.trim() || (city.name+city.province).includes(el('mapSearch').value.trim())), values, selected:selected.city.id, mode,
-      select:id=>{selectedCityId=id;load();}});
-    el('mapLegend').textContent = mode==='daytime' ? '上蜃景指数 0–100 · 红 → 黄 → 绿 → 蓝' : '逆温升温 0–5°C · 红 → 黄 → 绿 → 蓝（≥5°C 同色）';
-    el('mapDescription').textContent = `${day.day} · ${mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温'} · 点击城市圆点查看详情`;
-  }
+  renderMap();
   summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温 (°C)')+' · 有效 '+rows.length+' 城';
   const limit = mode==='daytime' ? 100 : Math.max(1,rows[0]?.value??0);
   rankingEl.innerHTML = rows.map(({city,value,sea},i)=>`<div class="rank-row">
@@ -436,6 +455,8 @@ async function load(refresh=false) {
       const catalog = await loadCityCatalog();
       if (id!==revision) return;
       displayCatalog = buildDisplayCatalog(catalog);
+      try { const response = await fetch('./data/national-summary.json'); if (response.ok) { const data=await response.json(); if(data.version===1 && data.cities) nationalSummary=data; } } catch {}
+      if (id!==revision) return;
       try { openCityMap(); renderEmptyMap(); } catch { el('mapError').hidden = false; }
     }
     const city = activeCities().find(c=>c.id===selectedCityId);
@@ -455,6 +476,7 @@ async function load(refresh=false) {
     statusEl.textContent = demo?'模拟数据 · 仅供演示':'ECMWF IFS 0.25° · 北京时间';
     el('notice').textContent = '';
     updateAllViews();
+    if (!demo && !nationalSummary && !el('compare').disabled) el('compare').click();
   } catch(error) {
     if (id!==revision) return;
     console.error(error);

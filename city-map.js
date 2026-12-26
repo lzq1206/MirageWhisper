@@ -26,7 +26,7 @@ export function updateCityMap(data) {
     button.className = 'city-map-dot';
     button.classList.toggle('selected',city.id===data.selected);
     button.style.backgroundColor = value == null ? '#94a3b8' : color(value,data.mode);
-    const label = value == null ? '未加载或无数据' : data.mode==='daytime' ? `${value} 分` : `${value.toFixed(1)}°C`;
+    const label = value == null ? '无预报数据' : `条件指数 ${value} / 100 · ${data.provenance?.get(city.id) || '区域近似'}`;
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     button.title = `${city.province || ''}${city.name} · ${label}`;
     button.addEventListener('click',()=>data.select(city.id));
@@ -36,8 +36,8 @@ export function updateCityMap(data) {
   });
 }
 function color(value,mode) {
-  const t = Math.min(1,Math.max(0,value/(mode==='daytime'?100:5)));
-  const stops = [[185,28,28],[249,115,22],[250,204,21],[22,163,74],[2,132,199]];
+  const t = Math.min(1,Math.max(0,value/100));
+  const stops = [[255,225,72],[255,179,30],[245,117,21],[221,63,24],[168,17,25]];
   const index = Math.min(3,Math.floor(t*4)), mix = t*4-index;
   return `rgb(${stops[index].map((v,i)=>Math.round(v+(stops[index+1][i]-v)*mix)).join(',')})`;
 }
@@ -45,6 +45,7 @@ export function openCityMap() {
   if (!map) {
     if (!window.maplibregl) throw new Error('地图组件不可用');
     map = new maplibregl.Map({container:'cityMap', style, center:[104.5,30], zoom:3.1, attributionControl:false});
+    map.fitBounds([[73,3],[135,54]], {padding:18,maxZoom:3.1,duration:0});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
     map.on('load',()=>{ if(snapshot) updateCityMap(snapshot); });
     map.on('error',()=>{ document.getElementById('mapError').hidden = false; });
