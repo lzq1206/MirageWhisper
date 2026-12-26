@@ -32,7 +32,7 @@
 <p id="mapDescription">地图点对应城市位置，颜色反映所选日期和观测模式的数据。</p>
 <div class="map-frame"><div id="cityMap" aria-label="城市预报地图"></div><div id="mapError" role="status" hidden>地图加载失败，请检查网络或使用城市列表。</div></div>
 <div class="map-info"><span id="mapLegend"></span><span>灰色：无可用数据</span><span>绿闪地图使用区域采样近似 · 选城后更新 · 非发生概率</span></div>
-<button id="mapLoad">刷新当前模式城市数据</button><span id="mapProgress" role="status"></span>
+
 </div>
 </section>
 <article hidden>
@@ -62,9 +62,10 @@
 </section>
 <div class="lower">
 <section><h2 id="weekTitle"></h2><div id="week"></div></section>
-<section><div class="heading"><h2>城市对比</h2><button id="compare">加载全部城市</button></div><div id="summary"></div><div id="ranking"></div></section>
+
 </div>
 </article>
+<section><h2>城市对比 · 条件指数</h2><div id="summary"></div><div id="ranking"></div></section>
 <details><summary>判读方法与研究依据</summary>
 <p>上蜃景使用近海参考点的 EC 气温及 Marine 海温。无近海数据时不计算海市蜃楼指数。只比较相邻采样层，层顶 ≤ 2000 m，升温至少 0.5°C、厚度至少 30 m。间隔超过 300 m 时按 300 / 间隔降权。图中色带为插值，不增加实际温度层。</p>
 <p>指数由最强信号（60%）和日间持续率（40%）组成。升温除以 4°C 后封顶为 1，乘以 1 − 层底米数 / 2000，再做间隔和海温修正。2 m 气温比海温每高 1°C，信号增加 5%，反之降低，最多调整 20%，修正后封顶为 1。海温缺测时不修正，未检出逆温时海温不单独加分。有效时次不足 75% 不评分。</p>

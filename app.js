@@ -382,20 +382,19 @@ function renderMap() {
   el('mapLegend').textContent='条件指数 0–100 · 黄 → 红（温差和厚度越大越红）';
   const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
   el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''} · 点击选城`;
+  return {day,values};
 }
-function renderEmptyMap() { renderMap(); }
+function renderEmptyMap() { renderRanking(); }
 
 function renderRanking() {
-  const day = selected.daily[dayIndex];
-  const rows = allCityData.flatMap(x=>{
-    const d = x.daily.find(d=>d.day===day.day);
-    return (mode!=='daytime' || x.city.coastal) && d && metric(d)!=null ? [{city:x.city,sea:!!x.offshore,value:metric(d)}] : [];
-  }).sort((a,b)=>b.value-a.value);
-  renderMap();
-  summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温 (°C)')+' · 有效 '+rows.length+' 城';
-  const limit = mode==='daytime' ? 100 : Math.max(1,rows[0]?.value??0);
-  rankingEl.innerHTML = rows.map(({city,value,sea},i)=>`<div class="rank-row">
-    <small>${pad(i+1)}</small><span>${city.name}${sea && mode==="daytime"?" · 海":""}</span><meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></div>`).join('');
+  const mapData = renderMap();
+  if (!mapData) return;
+  const {day,values} = mapData;
+  const rows = activeCities().filter(city=>values.has(city.id))
+    .map(city=>({city,value:values.get(city.id)})).sort((a,b)=>b.value-a.value);
+  summaryEl.textContent = day.slice(5)+' · '+(mode==='daytime'?'海市蜃楼':'日出日落逆温')+'条件指数 · '+rows.length+' 城有数据';
+  rankingEl.innerHTML = rows.map(({city,value},i)=>`<div class="rank-row">
+    <small>${pad(i+1)}</small><span>${city.name}</span><meter min="0" max="100" value="${value}"></meter><b>${value}</b></div>`).join('');
 }
 
 function updateAllViews() {
@@ -442,11 +441,6 @@ async function load(refresh=false) {
   cityMetaEl.textContent = "";
   selected = null;
   article.hidden = true;
-  el('compare').disabled = false;
-  el('mapLoad').disabled = false;
-  el('mapProgress').textContent = '';
-  el('compare').textContent = '加载全部城市';
-  el('compare').hidden = demo;
   el('source').textContent = demo?'返回预报':'切换演示';
   statusEl.textContent = demo?'模拟数据 · 仅供演示':'读取 ECMWF IFS…';
   el('notice').textContent = demo?'':'正在读取所选城市的分层预报…';
@@ -455,7 +449,7 @@ async function load(refresh=false) {
       const catalog = await loadCityCatalog();
       if (id!==revision) return;
       displayCatalog = buildDisplayCatalog(catalog);
-      try { const response = await fetch('./data/national-summary.json'); if (response.ok) { const data=await response.json(); if(data.version===1 && data.cities) nationalSummary=data; } } catch {}
+      try { const response = await fetch('./data/national-summary.json',{cache:'no-cache'}); if (response.ok) { const data=await response.json(); if(data.version===1 && data.cities) nationalSummary=data; } } catch {}
       if (id!==revision) return;
       try { openCityMap(); renderEmptyMap(); } catch { el('mapError').hidden = false; }
     }
@@ -476,7 +470,7 @@ async function load(refresh=false) {
     statusEl.textContent = demo?'模拟数据 · 仅供演示':'ECMWF IFS 0.25° · 北京时间';
     el('notice').textContent = '';
     updateAllViews();
-    if (!demo && !nationalSummary && !el('compare').disabled) el('compare').click();
+
   } catch(error) {
     if (id!==revision) return;
     console.error(error);
@@ -485,41 +479,15 @@ async function load(refresh=false) {
   }
 }
 
-el('compare').onclick = async () => {
-  const id = revision;
-  const batchGroup = mode==='daytime';
-  const missing = activeCities().filter(c=>!allCityData.some(x=>x.city.id===c.id));
-  el('compare').disabled = true;
-  try {
-    for (let i=0;i<missing.length;i+=10) {
-      el('compare').textContent = '已加载 '+allCityData.filter(x=>!batchGroup || x.city.coastal).length+' 城';
-      el('mapProgress').textContent = el('compare').textContent;
-      const rows = await fetchForecast(missing.slice(i,i+10));
-      if (id!==revision || batchGroup !== (mode==='daytime')) return;
-      allCityData.push(...rows);
-      renderRanking();
-    }
-    el('compare').textContent = '已加载全部';
-    el('mapProgress').textContent = '已加载全部城市';
-    el('mapLoad').disabled = true;
-  } catch {
-    if (id!==revision) return;
-    el('compare').disabled = false;
-    el('compare').textContent = '重试剩余城市';
-    el('mapProgress').textContent = '部分城市加载失败，可重试';
-    el('mapLoad').disabled = false;
-  }
-};
 el('mapSearch').oninput = ()=>{
   if (selected) renderRanking(); else renderEmptyMap();
   const query=el('mapSearch').value.trim();
   const matches=activeCities().filter(city=>query && (city.name+city.province).includes(query));
   if(matches.length===1) focusCity(matches[0]);
 };
-el('mapLoad').onclick = () => { el('mapLoad').disabled = true; el('compare').click(); };
 el('source').onclick = ()=>{demo=!demo;dayIndex=0;load(true);};
-el('mirageTab').onclick = ()=>{el('mapSearch').value='';el('mapLoad').disabled=false;el('compare').disabled=false;el('mapProgress').textContent='';mode='daytime';if(!activeCities().some(c=>c.id===selectedCityId)) {selectedCityId='上海';load();} else updateAllViews();};
-el('flashTab').onclick = ()=>{el('mapSearch').value='';el('mapLoad').disabled=false;el('compare').disabled=false;el('mapProgress').textContent='';mode=phase;updateAllViews();};
+el('mirageTab').onclick = ()=>{el('mapSearch').value='';mode='daytime';if(!activeCities().some(c=>c.id===selectedCityId)) {selectedCityId='上海';load();} else updateAllViews();};
+el('flashTab').onclick = ()=>{el('mapSearch').value='';mode=phase;updateAllViews();};
 for (const key of ['sunrise','sunset']) el(key).onclick = ()=>{mode=phase=key;updateAllViews();};
 el('runs').onclick = e=>{if (e.target.dataset.hour) setHour(+e.target.dataset.hour);};
 for (const node of [dailyCardsEl,el('week')]) node.onclick = e => {
