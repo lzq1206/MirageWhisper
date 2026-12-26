@@ -17,18 +17,22 @@
 <nav>
 <select id="citySelect" aria-label="城市"></select>
 <span id="cityMeta"></span>
-<select id="eventType" aria-label="观测窗口">
-<option value="daytime">白天 · 海市蜃楼</option>
-<option value="sunrise">日出 · 绿闪</option>
-<option value="sunset">日落 · 绿闪</option>
-</select>
+<button id="source">切换演示</button>
 </nav>
+<div class="modes">
+<button id="mirageTab" aria-pressed="true"><svg viewBox="0 0 50 40"><path d="M2 27Q16 17 26 22T48 21M2 33Q16 23 26 28T48 27M5 17L18 5L26 13L32 8L44 17Z"/></svg><span>海市蜃楼<small>白天 · 低空逆温</small></span></button>
+<button id="flashTab" aria-pressed="false"><svg viewBox="0 0 50 40"><path d="M10 27A15 15 0 0 1 40 27M1 27H49M12 33H38M22 6H28"/></svg><span>绿闪<small>晨昏 · 地平线</small></span></button>
+</div>
+<div id="notice" role="status"></div>
+<article hidden>
+<div id="phases" hidden><button id="sunrise"></button><button id="sunset"></button></div>
+<div id="caption"></div>
 <div id="dailyCards"></div>
-<section>
-<div class="heading"><h2>逆温层剖面</h2><span id="date"></span><button id="zoom">低空放大</button></div>
-<div class="plots">
+<section id="mirage">
+<div class="heading"><h2>低空逆温剖面</h2><span id="date"></span><button id="zoom">显示全高</button></div>
+<div id="runs"></div><div class="plots">
 <div>
-<div class="legend"><b>逆温范围</b><i></i>温度峰值 <span id="scale"></span></div>
+<div class="legend"><b>逆温范围</b><i></i>逆温层顶 <span id="scale"></span></div>
 <canvas id="map" tabindex="0" role="slider" aria-label="逐小时温度剖面" aria-valuemin="0" aria-valuemax="23"></canvas>
 <div id="hours"></div>
 </div>
@@ -40,11 +44,26 @@
 </div>
 <div id="window"></div>
 </section>
-<div class="lower">
-<section><h2>逐日观测窗口 · 评分</h2><div id="week"></div></section>
-<section><h2>城市排行</h2><div id="summary"></div><div id="ranking"></div></section>
+<section id="flash" hidden>
+<div class="horizon">
+<div id="bearing"></div>
+<div id="weather"></div>
 </div>
-<footer>MirageWhisper　/　Open-Meteo GFS · Marine　 六个气压层，标准大气估算海拔。逆温按低温 → 高温 → 低温识别，色带为层间插值。评分仅用于筛选观测窗口，不代表发生概率。离线模拟仅供演示。</footer>
+<p id="advice"></p>
+<p class="warning">观日安全　请勿直视太阳或通过未安装合规太阳滤镜的相机、望远镜观日。</p>
+</section>
+<div class="lower">
+<section><h2 id="weekTitle"></h2><div id="week"></div></section>
+<section><div class="heading"><h2>城市对比</h2><button id="compare">加载全部城市</button></div><div id="summary"></div><div id="ranking"></div></section>
+</div>
+</article>
+<details><summary>判读方法与研究依据</summary>
+<p>上蜃景与冷表面上方的暖空气有关。按距地高度合并连续升温段，筛选升温 ≥ 0.5°C、厚度 ≥ 30 m 的层。日间只计层底 ≤ 500 m 的逆温。指数取最强加权升温的 60% 和有效日照时次中出现逆温的占比的 40%。升温按 4°C 封顶，再乘以 1 − 层底米数 / 1000。有效时次不足 75% 时不评分。不能由此推断光学波导或下蜃景。</p>
+<p>绿闪可能伴随下蜃景或模拟蜃景，逆温并非必要条件。通透指数 = 100 × (1 − 低云比例) × (1 − 0.25 × 总云比例) × min(能见度 / 20 km, 1)。取最接近晨昏的整点，任一输入缺测时不评分。格点云量无法判断远处特定方向的遮挡。</p>
+<p>两套权重和阈值均为本站经验设定，未经观测样本校准。GFS 格点无法解析米级薄层。距地高度近似为位势高度减格点海拔，灰色表示缺测或超出采样范围。方位按 NOAA 近似公式、平坦地平线及天顶距 90.833° 计算，未考虑地形与异常折射。</p>
+<p><a href="https://cloudatlas.wmo.int/en/mirage.html">WMO · 蜃景</a>　<a href="https://cloudatlas.wmo.int/en/green-flash.html">WMO · 绿闪</a>　<a href="https://aty.sdsu.edu/papers/Zenit/glance.html">A. T. Young · 绿闪分类</a>　<a href="https://aty.sdsu.edu/reading.html#mock">Young 等（1997）· 模拟蜃景</a>　<a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA · 太阳位置</a></p>
+</details>
+<footer>北京时间 UTC+8　/　天气数据来自 <a href="https://open-meteo.com/en/docs/gfs-api">Open-Meteo GFS</a> 与 <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine</a>　/　指数仅用于筛选条件，不代表发生概率。</footer>
 </main>
 <script type="module" src="app.js"></script>
 </body></html>

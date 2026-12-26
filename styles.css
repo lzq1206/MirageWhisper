@@ -13,7 +13,7 @@ button:hover,select:hover{background:#e4eeed}
 header button,#zoom,#eventType,.detail button{border:1px solid var(--rule);padding:0 13px;border-radius:4px}
 nav{padding:18px 0}
 #citySelect{font-size:23px;font-weight:700;max-width:52%}
-#eventType,#zoom,#hit,#scale{margin-left:auto}
+#zoom,#hit,#scale{margin-left:auto}
 #cityMeta,#summary,#hours,#stats,footer,#date{color:#526973;font-size:13px}
 #dailyCards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-block:1px solid var(--rule)}
 #dailyCards button{padding:10px;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:space-evenly}
@@ -64,7 +64,6 @@ header button{margin-left:auto}
 nav{flex-wrap:wrap;gap:4px;padding:10px 0}
 #cityMeta{order:3;width:100%;font-size:12px}
 #citySelect{font-size:18px}
-#eventType{padding:0 5px;max-width:47%}
 section{padding:14px 0}
 .heading{gap:9px}
 h2{font-size:18px}
@@ -73,4 +72,59 @@ h2{font-size:18px}
 #week div,#week button{font-size:12px}
 #window{display:grid;padding:12px;gap:3px}
 #summary{line-height:1.6;padding:10px 0}
+}
+[hidden]{display:none!important}
+#source,#compare{margin-left:auto;padding:0 10px;border:1px solid var(--rule)}
+.modes,#phases,.horizon{display:grid;grid-template-columns:1fr 1fr}
+.modes button{display:flex;align-items:center;justify-content:center;gap:20px;font-weight:700;font-size:21px;text-align:left;padding:15px;background:#e7ebe7}
+.modes svg{width:48px;fill:none;stroke:currentColor;stroke-width:2.5}
+.modes small{display:block;font-weight:400;font-size:13px;letter-spacing:2px}
+#mirageTab[aria-pressed=true]{background:#183b56;color:white;box-shadow:inset 0 -4px #ff7541}
+#flashTab[aria-pressed=true]{background:#07343a;color:#9affc7;box-shadow:inset 0 -4px #30d78f}
+#phases{margin-top:14px;border:1px solid #136254}
+#phases button{font-size:16px;min-height:46px}
+#phases [aria-pressed=true],.green #dailyCards [aria-pressed=true]{background:#08564c;color:white;box-shadow:none}
+.green header{border-color:#0b6d54}
+#caption,#runs{font-size:13px;margin:12px 0;color:#435e69}
+#runs button{color:#164764;background:#e1e9ec;padding:0 12px;margin:2px}
+#runs button:hover{background:#c4d9e5}
+.horizon{grid-template-columns:1.6fr 1fr;background:#082f36;color:#f4faf7;padding:24px;align-items:center;gap:32px}
+#bearing div{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+#bearing strong{font:600 42px monospace}
+#bearing b{margin-left:auto;color:#90ffbd;font-size:22px}
+#bearing svg{width:100%;display:block;fill:#d4eee2;font:16px monospace;text-anchor:middle}
+.horizon small{color:#b7d7cd}
+#weather{border-left:1px solid #52706b;padding-left:30px}
+#weather h2{color:#94ffc2;margin-bottom:6px}
+dl{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:14px 0 0}
+dt,dd{padding:10px 0;border-top:1px solid #416465;line-height:30px;margin:0}
+dd{font:600 22px/30px monospace;text-align:right}
+.warning,#notice:not(:empty){color:#97401c;background:#fff0de;padding:12px;margin:10px 0}
+#flash p{margin-bottom:0}
+details{margin-top:18px;line-height:1.9;max-width:78ch}
+summary{cursor:pointer;font-weight:bold}
+a{color:#11645c}
+@media(max-width:850px){
+.horizon{grid-template-columns:1fr;padding:16px;gap:18px}
+#weather{padding:12px 0 0;border-left:0;border-top:1px solid #52706b}
+dl{grid-template-columns:repeat(3,1fr)}
+dt,dd{text-align:center;padding:0;border:0}
+dd{grid-row:2;font-size:17px}
+#curve{height:245px}
+}
+@media(max-width:590px){
+.modes button{font-size:17px;gap:8px;padding:12px 0}
+.modes small{font-size:11px;letter-spacing:0}
+.modes svg{width:32px}
+#phases button{font-size:13px;padding:0}
+#bearing strong{font-size:26px}
+#bearing div{gap:8px;font-size:12px}
+#bearing b{font-size:16px}
+#bearing svg{font-size:21px}
+#bearing small{font-size:10px}
+.horizon{padding:12px}
+#runs button{font-size:12px;padding:0 6px}
+#source{font-size:13px}
+#date{font-size:11px}
+#zoom{padding:0 6px}
 }
