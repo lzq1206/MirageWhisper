@@ -1,6 +1,6 @@
-import {weight,detect,forecastDay,fromGfs,levels} from './optics.mjs';
+import {weight,detect,forecastDay,fromEC,levels} from './optics.mjs';
 const CITY_LIST_URL = './data/cities.json';
-const GFS_URL = 'https://api.open-meteo.com/v1/gfs';
+const EC_URL = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
 const citySelect = document.getElementById('citySelect');
 let mode = 'daytime', phase = 'sunset';
@@ -78,30 +78,29 @@ function demoCity(city) {
       const points = [2,110,320,550,760,990,1450,1950,3000,4200,5500].map((z,j)=>({
         z,t:surface-z*.006+(j===2?warm:0)
       }));
-      const cloud = Math.round(95*random(10+h));
-      return {h,points,layers:detect(points),cloud,low:Math.round(cloud*random(40+h)),visibility:Math.round(30000*random(70+h))};
+      return {h,points,layers:detect(points)};
     });
     return forecastDay(day,city,hours);
   });
   return {city,daily,demo:true};
 }
 
-const variables = ['temperature_2m','cloud_cover','cloud_cover_low','visibility',
+const variables = ['temperature_2m',
   ...levels.flatMap(p=>['temperature_'+p+'hPa','geopotential_height_'+p+'hPa'])];
 
 async function fetchForecast(cities) {
   const params = new URLSearchParams({latitude:cities.map(c=>c.lat),longitude:cities.map(c=>c.lon),
     timezone:'Asia/Shanghai',forecast_days:7,hourly:variables,daily:'sunrise,sunset'});
-  const gfs = fetchJson(GFS_URL+'?'+params);
+  const ec = fetchJson(EC_URL+'?models=ecmwf_ifs025&'+params);
   let marine;
   if (cities.length===1 && cities[0].coastal) {
     params.delete('daily');
     params.set('hourly','sea_surface_temperature');
     marine = fetchJson(MARINE_URL+'?'+params).catch(()=>null);
   }
-  const [results,water] = await Promise.all([gfs,marine]);
+  const [results,water] = await Promise.all([ec,marine]);
   return [results].flat().map((data,i)=>({
-    ...fromGfs(cities[i],data,water?.hourly),single:cities.length===1
+    ...fromEC(cities[i],data,water?.hourly),single:cities.length===1
   }));
 }
 
@@ -263,7 +262,9 @@ function strongestSegment(list) {
 }
 
 const phaseName = key => key==='sunrise' ? '日出' : '日落';
-const score = day => day[mode].score ?? '—';
+const metric = day => mode==='daytime' ? day.daytime.score : day[mode].jump;
+const jumpText = value => value==null ? '—' : fmt(value);
+const score = day => mode==='daytime' ? day.daytime.score ?? '—' : jumpText(day[mode].jump);
 const pressed = (id,value) => el(id).setAttribute('aria-pressed',String(value));
 
 function renderMirage(day) {
@@ -290,11 +291,7 @@ function renderMirage(day) {
 
 function renderFlash(day) {
   const {time,az,sample} = day[mode];
-  const {h,low,cloud,visibility} = sample;
-  const inversion = sample.layers.find(l=>l.baseM<=500);
-  const context = inversion
-    ? '格点低空逆温层顶约 '+fmt(inversion.topM,0)+' m。模拟蜃景型绿闪通常需要视点位于逆温层上方。'
-    : '未确认低空逆温。暖表面上方仍可能出现下蜃景型绿闪。';
+  const {layer,jump} = day[mode];
   const direction = ['北','东北','东','东南','南','西南','西','西北'][Math.round(az/45)%8];
   const rise = mode==='sunrise';
   const center = rise?90:270;
@@ -315,24 +312,26 @@ function renderFlash(day) {
     <path stroke="#c1e8dd" d="M0 145h600"/>${ticks}
     <path fill="#83ffc5" d="M${x} 145l-8 -12h16z"/>
     </svg><small>方位示意 · 正北 0°，顺时针计角 · 绿色标记为太阳上缘</small>`;
-  el('weather').innerHTML = `<h2>通透指数　${score(day)} / 100</h2>
-    <small>最近整点 ${pad(h)}:00 · 格点条件</small>
-    <dl><dt>水平能见度</dt><dd>${visibility==null?'缺测':fmt(visibility/1000)+' km'}</dd>
-    <dt>低云量</dt><dd>${low==null?'缺测':low+'%'}</dd>
-    <dt>总云量</dt><dd>${cloud==null?'缺测':cloud+'%'}</dd></dl><small>${context}</small>`;
-  el('advice').textContent = `提前确认${az}°方向的地平线无遮挡。${rise?'日出时留意太阳上缘初现的瞬间。':'日落时留意太阳上缘消失前的瞬间。'}绿闪常仅持续一两秒，时刻为估算值。`+
-    (low>=70?'低云偏多，视线可能受阻。':visibility!=null && visibility<10000?'能见度偏低，远处可能有霾或雾。':'');
+  const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '低空数据不足' : '未检出低空逆温';
+  el('weather').innerHTML = `<h2>${title}</h2>
+    <small>最近整点 ${pad(sample.h)}:00 · 距地高度</small>
+    <dl><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
+    <dt>层顶</dt><dd>${layer?fmt(layer.topM,0)+' m':'—'}</dd>
+    <dt>厚度</dt><dd>${layer?fmt(layer.thicknessM,0)+' m':'—'}</dd></dl>
+    ${layer?'<small>平均升温梯度 '+fmt(layer.strengthCPerKm)+' °C/km</small>':''}`;
+  el('advice').textContent = '仅比较层底距地 500 m 以内的逆温。0 表示未检出，— 表示数据不足。';
 }
 
 function renderRanking() {
   const day = selected.daily[dayIndex];
   const rows = allCityData.flatMap(x=>{
     const d = x.daily.find(d=>d.day===day.day);
-    return d && d[mode].score!=null ? [{city:x.city,value:score(d)}] : [];
+    return d && metric(d)!=null ? [{city:x.city,value:metric(d)}] : [];
   }).sort((a,b)=>b.value-a.value);
-  summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'通透指数')+' · 有效 '+rows.length+' 城';
+  summaryEl.textContent = day.day.slice(5)+' · '+(mode==='daytime'?'上蜃景条件':phaseName(mode)+'逆温升温 (°C)')+' · 有效 '+rows.length+' 城';
+  const limit = mode==='daytime' ? 100 : Math.max(1,rows[0]?.value??0);
   rankingEl.innerHTML = rows.map(({city,value},i)=>`<button data-city="${city.id}" aria-pressed="${city.id===selected.city.id}">
-    <small>${pad(i+1)}</small>${city.name}<meter min="0" max="100" value="${value}"></meter><b>${value}</b></button>`).join('');
+    <small>${pad(i+1)}</small>${city.name}<meter min="0" max="${limit}" value="${value}"></meter><b>${mode==='daytime'?value:fmt(value)}</b></button>`).join('');
 }
 
 function updateAllViews() {
@@ -348,16 +347,16 @@ function updateAllViews() {
   el('phases').hidden = el('flash').hidden = !flash;
   for (const key of ['sunrise','sunset']) {
     pressed(key,key===mode);
-    el(key).innerHTML = `${phaseName(key)} <b>${day[key].time}</b>　${day[key].score??'—'} 分`;
+    el(key).innerHTML = `${phaseName(key)} <b>${day[key].time}</b>　${day[key].jump==null?'—':fmt(day[key].jump)+'°C'}`;
   }
-  el('caption').textContent = (flash?phaseName(mode)+'通透指数':'上蜃景条件指数')+'　/　满分 100 · 非概率';
+  el('caption').textContent = flash ? phaseName(mode)+'低空逆温升温 · °C' : '上蜃景条件指数　/　满分 100 · 非概率';
   dailyCardsEl.innerHTML = daily.map((d,i)=>`<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5).replace('-','/')}<strong>${score(d)}</strong></button>`).join('');
-  el('weekTitle').textContent = flash?'晨昏通透指数对照':'日间低空逆温记录';
-  const labels = flash?['日出','指数','日落','指数']:['指数','最强时刻','升温','持续率'];
+  el('weekTitle').textContent = flash?'晨昏逆温升温对照 · °C':'日间低空逆温记录';
+  const labels = flash?['日出','升温','日落','升温']:['指数','最强时刻','升温','持续率'];
   el('week').innerHTML = '<div>日期'+labels.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
     daily.map((d,i)=>{
       const {best,persistence,valid} = d.daytime;
-      const cells = flash?[d.sunrise.time,d.sunrise.score,d.sunset.time,d.sunset.score]:
+      const cells = flash?[d.sunrise.time,jumpText(d.sunrise.jump),d.sunset.time,jumpText(d.sunset.jump)]:
         [score(d),best?pad(best.h)+':00':'—',best?fmt(best.layer.jump)+'°C':'—',valid?fmt(100*persistence,0)+'%':'—'];
       return `<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5)}${cells.map(v=>'<span>'+(v??'—')+'</span>').join('')}</button>`;
     }).join('');
@@ -376,7 +375,7 @@ async function load(refresh=false) {
   el('compare').textContent = '加载全部城市';
   el('compare').hidden = demo;
   el('source').textContent = demo?'返回预报':'切换演示';
-  statusEl.textContent = demo?'模拟数据 · 仅供演示':'读取 GFS…';
+  statusEl.textContent = demo?'模拟数据 · 仅供演示':'读取 ECMWF IFS…';
   el('notice').textContent = demo?'':'正在读取所选城市的分层预报…';
   try {
     if (!displayCatalog.merged) {
@@ -404,7 +403,7 @@ async function load(refresh=false) {
     }
     selected = row;
     article.hidden = false;
-    statusEl.textContent = demo?'模拟数据 · 仅供演示':'GFS 模式预报 · 北京时间';
+    statusEl.textContent = demo?'模拟数据 · 仅供演示':'ECMWF IFS 0.25° · 北京时间';
     el('notice').textContent = '';
     updateAllViews();
   } catch(error) {

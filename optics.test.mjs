@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {detect,clarity,solar,fromGfs,forecastDay} from './optics.mjs';
+import {detect,twilight,solar,fromEC,forecastDay} from './optics.mjs';
 
 const city = {lat:40,lon:116};
 const day = '2026-06-21';
@@ -12,10 +12,14 @@ test('rising layers merge, stop at the maximum and never span missing data',()=>
   assert.deepEqual(detect(points([10,10.1,4])),[]);
   assert.equal(detect(points([10,11,12,0]))[0].strengthCPerKm,10);
 });
-test('clarity is independent of inversion and missing fields are not clear sky',()=>{
-  assert.equal(clarity({low:0,cloud:0,visibility:30000}),100);
-  assert.equal(clarity({low:100,cloud:100,visibility:30000}),0);
-  assert.equal(clarity({low:null,cloud:0,visibility:30000}),null);
+test('twilight reports the largest low inversion rise and distinguishes missing samples',()=>{
+  function read(ts) {
+    const p = points(ts);
+    return twilight({points:p,layers:detect(p)});
+  }
+  assert.equal(read([1,2,0,3,2,1,0,8]).jump,3);
+  assert.equal(read([5,3,2]).jump,0);
+  assert.equal(read([5,null]).jump,null);
 });
 test('Beijing solstice bearings and China standard time',()=>{
   const {sunrise,sunset} = solar(day,city);
@@ -28,10 +32,10 @@ test('below-ground isobars are excluded and missing hours remain unscored',()=>{
   const data = {elevation:450,daily:{time:[day],sunrise:[],sunset:[]},hourly:{
     time:[day+'T00:00'],temperature_2m:[10],temperature_1000hPa:[22],
     geopotential_height_1000hPa:[100],temperature_925hPa:[12],geopotential_height_925hPa:[750]}};
-  const [row] = fromGfs(city,data).daily;
+  const [row] = fromEC(city,data).daily;
   assert.deepEqual(row.hours[0].points,[{z:2,t:10},{z:300,t:12}]);
   assert.equal(row.daytime.score,null);
-  assert.equal(row.sunrise.score,null);
+  assert.equal(row.sunrise.jump,null);
 });
 test('night and elevated inversions do not inflate daylight signal',()=>{
   const hours = Array.from({length:24},(_,h)=>{

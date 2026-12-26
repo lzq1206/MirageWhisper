@@ -21,7 +21,7 @@
 </nav>
 <div class="modes">
 <button id="mirageTab" aria-pressed="true"><svg viewBox="0 0 50 40"><path d="M2 27Q16 17 26 22T48 21M2 33Q16 23 26 28T48 27M5 17L18 5L26 13L32 8L44 17Z"/></svg><span>海市蜃楼<small>白天 · 低空逆温</small></span></button>
-<button id="flashTab" aria-pressed="false"><svg viewBox="0 0 50 40"><path d="M10 27A15 15 0 0 1 40 27M1 27H49M12 33H38M22 6H28"/></svg><span>绿闪<small>晨昏 · 地平线</small></span></button>
+<button id="flashTab" aria-pressed="false"><svg viewBox="0 0 50 40"><path d="M10 27A15 15 0 0 1 40 27M1 27H49M12 33H38M22 6H28"/></svg><span>绿闪<small>晨昏 · 逆温</small></span></button>
 </div>
 <div id="notice" role="status"></div>
 <article hidden>
@@ -59,11 +59,11 @@
 </article>
 <details><summary>判读方法与研究依据</summary>
 <p>上蜃景与冷表面上方的暖空气有关。按距地高度合并连续升温段，筛选升温 ≥ 0.5°C、厚度 ≥ 30 m 的层。日间只计层底 ≤ 500 m 的逆温。指数取最强加权升温的 60% 和有效日照时次中出现逆温的占比的 40%。升温按 4°C 封顶，再乘以 1 − 层底米数 / 1000。有效时次不足 75% 时不评分。不能由此推断光学波导或下蜃景。</p>
-<p>绿闪可能伴随下蜃景或模拟蜃景，逆温并非必要条件。通透指数 = 100 × (1 − 低云比例) × (1 − 0.25 × 总云比例) × min(能见度 / 20 km, 1)。取最接近晨昏的整点，任一输入缺测时不评分。格点云量无法判断远处特定方向的遮挡。</p>
-<p>两套权重和阈值均为本站经验设定，未经观测样本校准。GFS 格点无法解析米级薄层。距地高度近似为位势高度减格点海拔，灰色表示缺测或超出采样范围。方位按 NOAA 近似公式、平坦地平线及天顶距 90.833° 计算，未考虑地形与异常折射。</p>
+<p>绿闪页仅显示日出或日落最近整点的低空逆温。取层底距地不超过 500 m、升温幅度最大的一层，显示层顶与层底温度之差。该值不能直接预测绿闪是否出现。</p>
+<p>上蜃景权重和逆温筛选阈值均为本站经验设定，未经观测样本校准。ECMWF IFS 格点无法解析米级薄层。距地高度近似为位势高度减格点海拔，灰色表示缺测或超出采样范围。方位按 NOAA 近似公式、平坦地平线及天顶距 90.833° 计算，未考虑地形与异常折射。</p>
 <p><a href="https://cloudatlas.wmo.int/en/mirage.html">WMO · 蜃景</a>　<a href="https://cloudatlas.wmo.int/en/green-flash.html">WMO · 绿闪</a>　<a href="https://aty.sdsu.edu/papers/Zenit/glance.html">A. T. Young · 绿闪分类</a>　<a href="https://aty.sdsu.edu/reading.html#mock">Young 等（1997）· 模拟蜃景</a>　<a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA · 太阳位置</a></p>
 </details>
-<footer>北京时间 UTC+8　/　天气数据来自 <a href="https://open-meteo.com/en/docs/gfs-api">Open-Meteo GFS</a> 与 <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine</a>　/　指数仅用于筛选条件，不代表发生概率。</footer>
+<footer>北京时间 UTC+8　/　天气数据来自 <a href="https://open-meteo.com/en/docs/ecmwf-api">Open-Meteo · ECMWF IFS 0.25°</a> 与 <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine</a>　/　指数仅用于筛选条件，不代表发生概率。</footer>
 </main>
 <script type="module" src="app.js"></script>
 </body></html>

@@ -1,5 +1,5 @@
 // Open-Meteo timestamps are local wall times in Asia/Shanghai.
-export const levels = [1000,975,950,925,900,850,800,700,600,500];
+export const levels = [1000,925,850,700,600,500];
 const unit = x => Math.max(0,Math.min(1,x));
 const rad = Math.PI/180;
 const pad = x => String(x).padStart(2,'0');
@@ -39,9 +39,11 @@ export function detect(points) {
   return layers;
 }
 
-export function clarity({low,cloud,visibility}) {
-  if (![low,cloud,visibility].every(Number.isFinite)) return null;
-  return Math.round(100*(1-unit(low/100))*(1-.25*unit(cloud/100))*unit(visibility/20000));
+// Keep the actual temperature rise, without a probability conversion.
+export function twilight(sample) {
+  const layer = sample.layers.filter(l=>l.baseM<=500).sort((a,b)=>b.jump-a.jump)[0];
+  const covered = sample.points.filter(p=>p.z<=1500 && Number.isFinite(p.t)).length>=2;
+  return {layer,jump:layer?.jump ?? (covered ? 0 : null)};
 }
 
 export const weight = layer => unit(layer.jump/4)*(1-layer.baseM/1000);
@@ -53,7 +55,7 @@ export function forecastDay(day,city,hours,times={}) {
     const [h,m] = time.split(':').map(Number);
     const minute = h*60+m;
     const sample = hours[Math.min(23,Math.round(minute/60))];
-    return {time,minute,az:sun[key].az,sample,score:clarity(sample)};
+    return {time,minute,az:sun[key].az,sample,...twilight(sample)};
   }
   const sunrise = event('sunrise'), sunset = event('sunset');
   const daylight = hours.filter(x=>x.h*60>=sunrise.minute && x.h*60<=sunset.minute);
@@ -69,7 +71,7 @@ export function forecastDay(day,city,hours,times={}) {
   return {day,hours,sunrise,sunset,daytime:{score,best,hits,persistence,valid:valid.length,total:daylight.length}};
 }
 
-export function fromGfs(city,data,marine) {
+export function fromEC(city,data,marine) {
   const {daily,hourly,elevation} = data;
   if (!Number.isFinite(elevation) || !daily.time.length) throw Error('缺少预报数据');
   const sea = new Map(marine?.time.map((t,i)=>[t,marine.sea_surface_temperature[i]]));
@@ -84,8 +86,7 @@ export function fromGfs(city,data,marine) {
         if (Number.isFinite(height) && height-elevation>points.at(-1).z)
           points.push({z:height-elevation,t:get('temperature_'+p+'hPa')});
       }
-      return {h,points,layers:detect(points),low:get('cloud_cover_low'),cloud:get('cloud_cover'),
-        visibility:get('visibility'),sea:sea.get(time)};
+      return {h,points,layers:detect(points),sea:sea.get(time)};
     });
     return forecastDay(day,city,hours,{sunrise:daily.sunrise[d],sunset:daily.sunset[d]});
   });
