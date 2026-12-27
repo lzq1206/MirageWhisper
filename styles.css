@@ -155,3 +155,15 @@ dd{grid-row:2;font-size:17px}
 
 .city-search{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:12px}
 .city-search input{padding:9px 12px;border:1px solid #cad4d5;border-radius:4px;max-width:320px;width:100%;font:inherit}
+.sunModel{padding:14px 24px 20px;background:#082f36;color:#effbf5;border-top:1px solid #52706b;font-size:13px}
+.sunHead,.sunScale{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sunHead label{margin-left:auto}
+.sunHead output{font:600 20px monospace;color:#94ffc2}
+.sunHead select,.sunHead button{background:#153f44;border:1px solid #568181;border-radius:5px;padding:0 10px}
+#solarPlay{background:#a3f4ce;color:#08333a;min-width:90px}
+#solarDisc{height:clamp(230px,33vw,400px);margin:12px 0;border-radius:5px}
+#solarSeconds{width:100%;accent-color:#97f7bf;cursor:pointer;margin:12px 0 0}
+.sunScale{justify-content:space-between;margin-bottom:12px}
+.sunScale,#airData,.sunModel details{color:#bbd6d3;font-size:12px}
+.sunModel details{margin-top:8px}
+@media(max-width:590px){.sunModel{padding:12px}.sunHead{gap:6px}.sunHead label{font-size:12px}.sunHead output{font-size:16px}.sunHead button,.sunHead select{padding:0 6px}#sunControls label{margin:0}}

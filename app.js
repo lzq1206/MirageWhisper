@@ -1,3 +1,4 @@
+import {showSolar,stopSolar} from './solar-view.js';
 import {openCityMap,updateCityMap,focusCity} from './city-map.js';
 import {mapDay} from './map-score.mjs';
 import {offshore} from './offshore.mjs';
@@ -73,7 +74,8 @@ function demoCity(city) {
   return {city,daily,demo:true};
 }
 
-const variables = ['temperature_2m',
+const variables = ['temperature_2m','surface_pressure','relative_humidity_2m',
+  ...levels.map(p=>'relative_humidity_'+p+'hPa'),
   ...levels.flatMap(p=>['temperature_'+p+'hPa','geopotential_height_'+p+'hPa'])];
 
 async function fetchForecast(cities) {
@@ -219,6 +221,24 @@ function draw() {
     c.textAlign = 'center';
     c.fillText(Math.round(focus.peakM)+' m',left+33,z);
   }
+  if(mode!=='daytime'){
+    const day=selected.daily[dayIndex];
+    for(const key of ['sunrise','sunset']){
+      // Hourly samples are centred in their one-hour columns.
+      const at=x(day[key].minute/60+.5);
+      const tint=key==='sunrise'?'#ffe290':'#ffb899';
+      line(c,at,14,at,h-24,'#142637',3);
+      c.setLineDash([5,3]);
+      line(c,at,14,at,h-24,tint,2);
+      c.setLineDash([]);
+      const mid=clamp(at,81,w-39);
+      c.fillStyle='#10263a';
+      c.fillRect(mid-38,15,76,22);
+      c.fillStyle=tint;
+      c.textAlign='center';
+      c.fillText(phaseName(key)+' '+day[key].time,mid,26);
+    }
+  }
   c.restore();
   c.textAlign = 'right';
   for (let z = 0; z <= ceiling; z += mode==='daytime' ? 250 : 1000) {
@@ -325,29 +345,12 @@ function renderFlash(day) {
   const {time,az,sample} = day[mode];
   const {layer,jump} = day[mode];
   const direction = ['北','东北','东','东南','南','西南','西','西北'][Math.round(az/45)%8];
-  const rise = mode==='sunrise';
-  const center = rise?90:270;
-  const x = 300+(az-center)*4;
-  const ticks = Array.from({length:25},(_,i)=>{
-    const a = center-60+i*5;
-    return `<path d="M${60+i*20} 145v${i%3?6:13}" stroke="#c1e8dd"/>`+
-      (i%3?'':`<text x="${60+i*20}" y="180">${a}°</text>`);
-  }).join('');
   el('bearing').innerHTML = `<div><span>${day.day} · ${phaseName(mode)}</span><strong>${time}</strong>
-    <b>${direction}　${az}°</b></div>
-    <svg viewBox="0 0 600 200" role="img" aria-label="太阳方位 ${az} 度">
-    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#082f36"/><stop offset="1" stop-color="${rise?'#659d9b':'#ba7856'}"/></linearGradient></defs>
-    <path fill="url(#sky)" d="M0 0h600v145H0z"/>
-    <path d="M${x} 115L${x+(rise?75:-75)} 10" stroke="#fff9" stroke-dasharray="5 7"/>
-    <path fill="#ffd595" d="M${x-47} 145a47 47 0 0 1 94 0"/>
-    <path stroke="#7cffa5" stroke-width="6" d="M${x-16} 99q16 -5 32 0"/>
-    <path stroke="#c1e8dd" d="M0 145h600"/>${ticks}
-    <path fill="#83ffc5" d="M${x} 145l-8 -12h16z"/>
-    </svg><small>方位示意 · 正北 0°，顺时针计角 · 绿色标记为太阳上缘</small>`;
+    <b>${direction}　${az}°</b></div><small>北京时间 · 方位角自正北顺时针计</small>`;
   const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '剖面数据不足' : '未检出逆温';
   el('weather').innerHTML = `<h2>${title}</h2>
     <small>最近整点 ${pad(sample.h)}:00 · 距地高度</small>
-    <dl><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
+    <dl ${layer?'':'hidden'}><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
     <dt>层顶</dt><dd>${layer?fmt(layer.topM,0)+' m':'—'}</dd>
     <dt>厚度</dt><dd>${layer?fmt(layer.thicknessM,0)+' m':'—'}</dd></dl>
     ${layer?'<small>平均升温梯度 '+fmt(layer.strengthCPerKm)+' °C/km</small>':''}`;
@@ -429,6 +432,7 @@ function updateAllViews() {
         [score(d),best?pad(best.h)+':00':'—',best?fmt(best.layer.jump)+'°C':'—',valid?fmt(100*persistence,0)+'%':'—'];
       return `<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5)}${cells.map(v=>'<span>'+(v??'—')+'</span>').join('')}</button>`;
     }).join('');
+  showSolar(day,mode,selected.city,demo);
   if (flash) renderFlash(day);
   if (!noMarine) renderMirage(day);
   renderRanking();
@@ -439,6 +443,7 @@ const article = document.querySelector('article');
 async function load(refresh=false) {
   const id = ++revision;
   cityMetaEl.textContent = "";
+  stopSolar();
   selected = null;
   article.hidden = true;
   el('source').textContent = demo?'返回预报':'切换演示';

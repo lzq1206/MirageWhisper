@@ -99,12 +99,18 @@ export function fromEC(city,data,marine) {
       const i = hourly.time.indexOf(time);
       const get = name => hourly[name]?.[i] ?? null;
       const points = [{z:2,t:get('temperature_2m')}];
+      const surface=get('surface_pressure');
+      const pressures=[surface && surface*Math.exp(-2*9.80665/(287.05*(points[0].t+273.15)))];
+      const humidity=[get('relative_humidity_2m')];
       for (const p of levels) {
         const height = get('geopotential_height_'+p+'hPa');
-        if (Number.isFinite(height) && height-elevation>points.at(-1).z)
+        if (Number.isFinite(height) && height-elevation>points.at(-1).z && (!surface || p<surface)) {
           points.push({z:height-elevation,t:get('temperature_'+p+'hPa')});
+          pressures.push(p);
+          humidity.push(get('relative_humidity_'+p+'hPa'));
+        }
       }
-      return {h,points,layers:detect(points),sea:sea.get(time)};
+      return {h,points,pressures,humidity,elevation,layers:detect(points),sea:sea.get(time)};
     });
     return forecastDay(day,city,hours,{sunrise:daily.sunrise[d],sunset:daily.sunset[d]});
   });

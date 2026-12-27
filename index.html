@@ -41,6 +41,18 @@
 <div id="dailyCards"></div>
 <section id="flash" hidden>
 <div class="horizon"><div id="bearing"></div><div id="weather"></div></div>
+<div class="sunModel">
+<div class="sunHead"><strong>日面折射模拟</strong><output id="sunTime"></output>
+<label>视点离地 <select id="eyeHeight"><option value="2">2 m</option><option value="10">10 m</option><option value="30">30 m</option><option value="100">100 m</option></select></label></div>
+<canvas id="solarDisc" aria-label="折射后的太阳轮廓，水平与垂直角尺度相同"></canvas>
+<div id="sunControls">
+<div class="sunHead"><button id="solarPlay">播放 ×20</button><button id="sunReset">回到时刻线</button><label><input type="checkbox" id="vacuum"> 虚线对照无折射日面</label></div>
+<input id="solarSeconds" aria-label="相对日出或日落秒数" type="range" min="-300" max="300" step="0.1" value="0">
+<div class="sunScale"><span>提前 5 分钟</span><span>预报时刻</span><span>推后 5 分钟</span></div>
+</div>
+<div id="sunReadout"></div><div id="airData"></div>
+<details><summary>如何理解轮廓和颜色</summary>以最近整点的城市气温、气压和湿度剖面为准，假定沿途大气水平一致，地表为光滑球面。分别追迹 650、550、450 nm 光线，色彩和天空亮度为示意。薄层、地形与气溶胶可能显著改变实际日面。时刻线采用接口给出的日出日落时间，模拟的日面接触时刻可能不同。</details>
+</div>
 <p id="advice"></p><p class="warning">观日安全　请勿直视太阳或通过未安装合规太阳滤镜的相机、望远镜观日。</p>
 </section>
 <p id="marineMissing" class="warning" hidden>该沿海城市暂无可用近海剖面，无法计算海市蜃楼条件。请在地图选择其他城市。</p>
