@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {fromEC} from '../optics.mjs';
+import {fromEC,coastalDay} from '../optics.mjs';
 import {mapDay} from '../map-score.mjs';
 import {mapFlash,eyeLevels} from '../map-flash.mjs';
 import {offshore} from '../offshore.mjs';
@@ -9,7 +9,7 @@ const byId=new Map(cities.map(c=>[c.id,c]));
 export function cityDays(row){
   const city=byId.get(row.id);
   const point=offshore[city.name];
-  const oceanDays=row.ocean && point ? fromEC({lat:point[0],lon:point[1]},row.ocean,row.sea?.hourly,row.native?.ocean).daily : [];
+  const oceanDays=row.ocean && point ? fromEC({lat:point[0],lon:point[1]},row.ocean,row.sea?.hourly,row.native?.ocean).daily.map(coastalDay) : [];
   const days=fromEC(city,row.land,null,row.native?.land).daily;
   return {days:Object.fromEntries(days.map(day=>{
     const ocean=oceanDays.find(d=>d.day===day.day);
@@ -22,7 +22,7 @@ export function cityDays(row){
 
 if(process.argv[1]?.endsWith('/build-map-summary.mjs')){
   const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-  const output={version:4,generatedAt:new Date().toISOString(),source:'ECMWF IFS 0.25° / Open-Meteo',cities:{}};
+  const output={version:5,generatedAt:new Date().toISOString(),source:'ECMWF IFS 0.25° / Open-Meteo',cities:{}};
   for(const [i,row] of raw.entries()){
     output.cities[row.id]=cityDays(row);
     if(row.native){

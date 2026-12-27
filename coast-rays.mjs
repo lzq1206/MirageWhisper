@@ -53,3 +53,55 @@ export function traceCoast(layers,eye,angle,ship,city,step=50){
   }
   return {boat,city:z,sea:null};
 }
+
+// A clear angular interval must separate a resolved image from the sea
+// or a lower image. Thresholds are display choices in arcseconds.
+export const minGap=10;
+export const arcsec=Math.PI/648000;
+export const standardCoast={eye:5,boat:55000,extra:4000};
+export const heights={boat:72,city:180};
+export const cityRange=(eye,extra,boat)=>Math.max(boat+5000,horizon(eye)+horizon(heights.city)+extra);
+
+function scan(layers,eye,boat,city,stride,step){
+  const targets=[{key:'boat',height:heights.boat},{key:'city',height:heights.city}];
+  let best=null;
+  // Ascend from below the sea limb. A ray which reaches sea *behind* a
+  // vessel is still a water background, never an air gap.
+  for(let s=-2160;s<=2160;s+=stride){
+    const ray=traceCoast(layers,eye,s*arcsec,boat,city,step);
+    for(const t of targets){
+      const z=ray[t.key];
+      const image=z!=null && z>=0 && z<t.height;
+      if(image){
+        if(t.start==null){
+          t.start=s;
+          t.gap=t.clear||0;
+        }
+        if(t.gap>=minGap && s-t.start>=4 && (!best || t.gap>best.gap)){
+          best={target:t.key,gap:t.gap,bottom:t.start};
+        }
+        t.clear=0;
+      }else{
+        t.start=null;
+        if(ray.sea!=null){t.water=true;t.clear=0;}
+        else if(t.water && !ray.missing && ray.boat>=heights.boat && ray.city>=heights.city) t.clear+=stride;
+        else t.clear=0;
+      }
+    }
+  }
+  return best;
+}
+
+export function detachedImage(layers,{eye,boat,extra}=standardCoast){
+  if(!layers) return null;
+  // Ordered, diverging rays cannot form a second image above a clear gap.
+  if(!layers.some((l,i)=>i && l.gradient<layers[i-1].gradient)) return null;
+  const city=cityRange(eye,extra,boat);
+  // With upward curvature throughout, a ray crossing above both
+  // targets cannot return. Lower rays stay in the same uniform layer.
+  if(layers[0].top>heights.city && layers.every(l=>l.gradient>=-1/(earth+2000))) return null;
+  const candidate=scan(layers,eye,boat,city,2,50);
+  if(!candidate) return null;
+  const fine=scan(layers,eye,boat,city,1,25);
+  return fine && candidate.target===fine.target && Math.abs(candidate.bottom-fine.bottom)<=4 ? fine : null;
+}

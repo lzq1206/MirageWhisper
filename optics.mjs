@@ -1,3 +1,4 @@
+import {marineLayers,detachedImage} from './coast-rays.mjs';
 // Open-Meteo timestamps are local wall times in Asia/Shanghai.
 export const levels = [1000,925,850,700,600,500,400,300];
 const unit = x => Math.max(0,Math.min(1,x));
@@ -124,4 +125,27 @@ export function fromEC(city,data,marine,native) {
     return forecastDay(day,city,hours,{sunrise:daily.sunrise[d],sunset:daily.sunset[d]});
   });
   return {city,daily:rows};
+}
+
+// Convert the meteorological screening result into a sea-lift forecast.
+// Only run finite-distance tracing at offshore sites with daytime inversions.
+export function coastalDay(day){
+  const raw=day.daytime;
+  const hits=[];
+  let best;
+  let valid=raw.valid;
+  for(const sample of raw.hits){
+    const layers=marineLayers(sample);
+    if(!layers){valid--;continue;}
+    const lift=detachedImage(layers);
+    if(!lift) continue;
+    hits.push(sample);
+    const layer=lowLayers(sample.points).sort((a,b)=>weight(b)-weight(a))[0];
+    const strength=unit(weight(layer)*seaFactor(sample));
+    if(!best || strength>best.weight) best={h:sample.h,layer,weight:strength,lift};
+  }
+  const persistence=hits.length/(valid||1);
+  const score=!valid || valid<raw.total*.75 ? null :
+    Math.round(100*(.6*(best?.weight||0)+.4*persistence));
+  return {...day,daytime:{...raw,valid,score,persistence,best,hits,screened:true,inversions:raw.hits.length}};
 }

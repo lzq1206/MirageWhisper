@@ -10,8 +10,8 @@ try:
         published = json.load(response)
     current = json.loads(path.read_text()) if path.exists() else {}
     if (not any(r.get('native') for r in published.get('cities',{}).values())
-            and published.get('version') == 4 and len(published.get('cities',{})) >= 600
-            and (current.get('version') != 4 or published.get('generatedAt','') > current.get('generatedAt',''))):
+            and published.get('version') == 5 and len(published.get('cities',{})) >= 600
+            and (current.get('version') != 5 or published.get('generatedAt','') > current.get('generatedAt',''))):
         path.write_text(json.dumps(published,ensure_ascii=False))
         print('已恢复上次发布的全国缓存',published['generatedAt'])
     else:

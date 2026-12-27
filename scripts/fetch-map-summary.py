@@ -11,7 +11,7 @@ cities = json.loads((root/'data/cities.json').read_text())
 cache=root/'data/national-summary.json'
 if os.getenv('GITHUB_EVENT_NAME')=='push' and cache.exists() and not os.getenv('IFS_ML_URL') and not os.getenv('IFS_ML_FILE'):
     current=json.loads(cache.read_text())
-    if current.get('version')==4 and len(current.get('cities',{}))==len(cities):
+    if current.get('version')==5 and len(current.get('cities',{}))==len(cities):
         age=datetime.now(timezone.utc)-datetime.fromisoformat(current['generatedAt'].replace('Z','+00:00'))
         if 0<=age.total_seconds()<3600:
             print('复用一小时内生成的全国光学缓存')

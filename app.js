@@ -4,7 +4,7 @@ import {openCityMap,updateCityMap,focusCity} from './city-map.js';
 import {mapFlash,flashStrength,markerColor,eyeLevels} from './map-flash.mjs';
 import {mapDay} from './map-score.mjs';
 import {offshore} from './offshore.mjs';
-import {weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
+import {coastalDay,weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
 const CITY_LIST_URL = './data/cities.json';
 const EC_URL = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine';
@@ -113,7 +113,9 @@ async function fetchForecast(cities) {
     const data = [airData].flat()[i];
     if (!data || data.elevation!==0) return;
     const sea = [seaData].flat()[i];
-    marine.set(point.id,fromEC(point,data,sea?.hourly,columns[cities.findIndex(c=>c.id===point.id)]?.ocean));
+    const row=fromEC(point,data,sea?.hourly,columns[cities.findIndex(c=>c.id===point.id)]?.ocean);
+    row.daily=row.daily.map(coastalDay);
+    marine.set(point.id,row);
   });
   return [cityData].flat().map((data,i)=>{
     const row = fromEC(cities[i],data,null,columns[i]?.land);
@@ -344,16 +346,16 @@ function renderMirage(day) {
     if (runs.at(-1)?.end===h-1) runs.at(-1).end = h;
     else runs.push({start:h,end:h});
   }
-  el('runs').innerHTML = '日间低空逆温　'+(runs.map(({start,end})=>
+  el('runs').innerHTML = '日间脱海时段　'+(runs.map(({start,end})=>
     `<button data-hour="${start}">${pad(start)}:00${end===start?'':' – '+pad(end)+':00'}</button>`).join(' ') ||
     (day.daytime.score==null?'数据不足':'未检出'))+
     (best?` <button data-hour="${best.h}">定位最强信号 ↗ ${pad(best.h)}:00</button>`:'');
   el('hours').textContent = '距地高度 · 图中颜色为层间插值 · 上方列出实际分层 · 点击或拖动查看各小时';
   el('date').textContent = day.day;
-  el('window').innerHTML = `<strong>上蜃景条件　${score(day)} / 100</strong>
+  el('window').innerHTML = `<strong>脱海蜃景条件　${score(day)} / 100</strong>
     <span>持续率 ${valid?fmt(persistence*100,0)+'%':'—'}　有效 ${valid}/${total} 时次</span>
     <span>日照 ${day.daytime.start} – ${day.daytime.end}</span>
-    <span>沿开阔水面或平原寻找远处目标的抬升、倒像或拉伸。</span>`;
+    <span>达标逆温 ${day.daytime.inversions??0} 个时次 · 脱海 ${hits.length} 个时次</span>`;
   setHour(mode==='daytime' ? best?.h ?? 12 : day[mode].sample.h);
 }
 
@@ -424,9 +426,9 @@ function renderMap() {
   const cities=activeCities().filter(c=>!q || (c.name+c.province).includes(q));
   updateCityMap({cities,values,greens,arc,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
   const count=[...values.keys()].filter(id=>greens.get(id)>0).length;
-  el('mapLegend').innerHTML=mode==='daytime'?'<span><i></i>日间逆温 · 弱 → 强</span><span class="emptySea">日间未检出逆温</span>':
+  el('mapLegend').innerHTML=mode==='daytime'?'<span><i></i>脱海时段逆温 · 弱 → 强</span><span class="emptySea">未检出脱海</span>':
     `<span><i class="greenScale"></i>分离或悬空绿弧 · 越深越强（${count} 城）</span><span><i></i>绿边或未分离 · 逆温弱 → 强</span>${arc?'<span class="arcKey">选中城市 · 绿环表示贴地残弧</span>':''}`;
-  el('mapNote').textContent=mode==='daytime'?'近海预报 · 非发生概率':`逐城预报 · 视点 ${eye} m · 非发生概率`;
+  el('mapNote').textContent=mode==='daytime'?'视点 5 m · 船 55 km · 城 60 km · 非发生概率':`逐城预报 · 视点 ${eye} m · 非发生概率`;
   const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
   el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''}${summaryStale&&!demo?' · 全国缓存刷新失败':''} · 点击选城`;
   return {day,values,greens};
@@ -468,9 +470,9 @@ function updateAllViews() {
     pressed(key,key===mode);
     el(key).innerHTML = `${phaseName(key)} <b>${day[key].time}</b>　${day[key].jump==null?'—':fmt(day[key].jump)+'°C'}`;
   }
-  el('caption').textContent = flash ? phaseName(mode)+'全剖面逆温升温 · °C' : '上蜃景条件指数　/　满分 100 · 非概率';
+  el('caption').textContent = flash ? phaseName(mode)+'全剖面逆温升温 · °C' : '脱海蜃景条件指数　/　满分 100 · 非概率';
   dailyCardsEl.innerHTML = daily.map((d,i)=>`<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5).replace('-','/')}<strong>${score(d)}</strong></button>`).join('');
-  el('weekTitle').textContent = flash?'晨昏逆温升温对照 · °C':'日间低空逆温记录';
+  el('weekTitle').textContent = flash?'晨昏逆温升温对照 · °C':'日间脱海记录';
   const labels = flash?['日出','升温','日落','升温']:['指数','最强时刻','升温','持续率'];
   el('week').innerHTML = '<div>日期'+labels.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
     daily.map((d,i)=>{
@@ -514,7 +516,7 @@ async function load(refresh=false) {
         const response=await fetch('./data/national-summary.json?refresh='+Date.now(),{cache:'no-store'});
         const data=await response.json();
         if(id!==revision) return;
-        if(!response.ok || data.version!==4 || !data.cities) throw Error('缓存不可用');
+        if(!response.ok || data.version!==5 || !data.cities) throw Error('缓存不可用');
         nationalSummary=data;
         summaryStale=false;
       }catch(error){summaryStale=true;console.warn('未能获取全国预报，保留上次缓存',error);}
@@ -529,6 +531,11 @@ async function load(refresh=false) {
 
     if (demo && !allCityData.length) allCityData = displayCatalog.merged.map(demoCity);
     let row = allCityData.find(x=>x.city.id===city.id);
+    if(demo && row?.city.coastal && !row.daily[0].daytime.screened){
+      for(const day of row.daily) for(const h of day.hours)
+        h.pressures=h.points.map(p=>1013.25*(1-p.z/44330)**5.255);
+      row.daily=row.daily.map(coastalDay);
+    }
     if (!row) {
       [row] = await fetchForecast([city]);
       if (id!==revision) return;

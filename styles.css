@@ -209,3 +209,8 @@ dd{grid-row:2;font-size:17px}
 @media(max-width:610px){#coastModel{padding:12px}.coastHead,.coastInputs{gap:7px 12px}.coastInputs label:first-child{flex-basis:100%}.coastHead label:first-of-type{margin-left:0}}
 #profileSource{color:#426571;font-size:13px;margin:8px 0}
 #spacing.modelLevels{max-height:160px;overflow:auto}
+#coastLimit+.coastHead{margin:12px 0;gap:10px}
+.coastHead button{border:1px solid #688c9e;color:#d7f3fa;border-radius:4px;padding:7px 12px;cursor:pointer}
+#coastExample{background:#ade5ed;color:#102d42;border-color:transparent}
+#coastExample[aria-pressed=true]{background:#ffd596}
+#coastRead{line-height:1.7}

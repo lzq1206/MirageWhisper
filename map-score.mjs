@@ -7,7 +7,7 @@ export function layerIndex(layer) {
 }
 export function mapDay(day,mode) {
   if (mode==='daytime') {
-    if (day.daytime.score == null) return null;
+    if (!day.daytime.screened || day.daytime.score == null) return null;
     const layers=day.daytime.hits.flatMap(sample=>lowLayers(sample.points));
     return layers.length ? Math.max(...layers.map(layerIndex)) : 0;
   }

@@ -35,7 +35,7 @@ export function updateCityMap(data) {
     const metric=green>0 ? '分离或悬空 · 绿光强度 '+green :
       (data.mode==='daytime'?'':city.id===data.arc?'孤立绿弧 · 未见上下分离 · ':green===0?'未见分离 · ':'未判定分离 · ')+'逆温指数 '+value;
     const label = value == null ? '无预报数据' :
-      (empty?'日间未检出达标逆温':metric+' / 100')+' · '+(data.provenance?.get(city.id) || '区域近似');
+      (empty?'日间未检出脱海蜃景':metric+' / 100')+' · '+(data.provenance?.get(city.id) || '区域近似');
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     button.title = `${city.province || ''}${city.name} · ${label}`;
     button.addEventListener('click',()=>data.select(city.id));
