@@ -1,4 +1,4 @@
-import {rayTable,sunPosition} from './solar-rays.mjs';
+import {rayTable,sunPosition,index} from './solar-rays.mjs';
 
 const D=Math.PI/180;
 export const wavelengths=[650,550,450];
@@ -11,9 +11,25 @@ export function sampleSky(nodes,eye,lower=-2880,upper=12800){
     const w=nm/1000;
     return .008569*w**-4*(1+.0113*w**-2+.00013*w**-4)/10332;
   });
+  const angles=new Set();
+  for(let i=lower;i<=upper;i+=i<800?1:4) angles.add(i/8000);
+  // A descending ray tangent to a shell boundary can be the final ray
+  // reaching the Sun. Resolve the cusp itself, not only its grid neighbours.
+  const observer=nodes.find(n=>n.z===eye);
+  for(const node of nodes){
+    if(node.z===0 || node.z>=eye) continue;
+    for(const nm of wavelengths){
+      const ratio=node.r*index(node,nm)/(observer.r*index(observer,nm));
+      if(ratio>=1) continue;
+      const tangent=-Math.acos(ratio)/D;
+      for(let j=-16;j<=16;j++){
+        const h=tangent+j/128000;
+        if(h>=lower/8000 && h<=upper/8000) angles.add(h);
+      }
+    }
+  }
   const rows=[];
-  for(let i=lower;i<=upper;i+=i<800?1:4){
-    const h=i/8000;
+  for(const h of [...angles].sort((a,b)=>a-b)){
     const rays=traces.map((trace,c)=>{
       const ray=trace(h);
       return ray && {alt:ray.alt,flux:Math.exp(-extinction[c]*ray.column)};
@@ -68,7 +84,7 @@ export function findContact(rows,ms,city){
         continue;
       }
       last=h;
-      const width=h<.1?1/8000:1/2000;
+      const width=((rows[i+1]?.h??h)-(rows[i-1]?.h??h))/2;
       const flux=(ray,w)=>w*(ray?.flux??0)*(.4+.6*Math.PI/4*w/sun.radius);
       power+=width*(flux(rays[1],half)-flux(rays[2],chord(rays[2],sun)));
       count++;
@@ -91,17 +107,28 @@ export function findContact(rows,ms,city){
   return separated??peak;
 }
 
+// A trapped ray may sit between two escaping branches. The gap blocks
+// direct solar radiance, but cannot be used as a second ground horizon.
+export function horizonAltitude(rows){
+  return rows.find(row=>row.rays.some(Boolean))?.h??-Infinity;
+}
+
 export function framing(rows,sun,compare){
-  let top=-Infinity,bottom=Infinity,half=0;
+  let top=-Infinity,bottom=Infinity,half=0,greenTop=-Infinity,greenBottom=Infinity;
   for(const {h,rays} of rows){
-    const width=chord(rays[1],sun);
+    const green=chord(rays[1],sun);
+    if(green){
+      greenTop=h;
+      greenBottom=Math.min(greenBottom,h);
+    }
+    const width=Math.max(green,chord(rays[0],sun));
     if(width){
       top=Math.max(top,h);
       bottom=Math.min(bottom,h);
       half=Math.max(half,width);
     }
   }
-  const span=half?top-bottom:0;
+  const span=Math.max(0,greenTop-greenBottom);
   if(!half) top=bottom=0;
   if(compare){
     top=Math.max(top,sun.alt+sun.radius);
@@ -109,14 +136,19 @@ export function framing(rows,sun,compare){
     half=Math.max(half,sun.radius);
   }
   const fov=Math.max(half? .075 : .6,2*half,top-bottom)*1.09;
-  return {center:(top+bottom)/2,fov,span};
+  return {center:(top+bottom)/2,fov,span,visible:half>0};
 }
 
 export function raysAt(rows,h){
-  const i=h<.1 ? (h+.36)*8000 : 3680+(h-.1)*2000;
-  const a=rows[Math.floor(i)],b=rows[Math.floor(i)+1];
-  if(!a || !b) return [null,null,null];
-  const t=i-Math.floor(i);
+  let lo=0,hi=rows.length-1;
+  if(h<rows[lo].h || h>rows[hi].h) return [null,null,null];
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(rows[mid].h<=h) lo=mid;
+    else hi=mid;
+  }
+  const a=rows[lo],b=rows[hi];
+  const t=(h-a.h)/(b.h-a.h);
   return a.rays.map((r,k)=>{
     const s=b.rays[k];
     if(!r || !s) return t<.5?r:s;

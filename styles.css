@@ -184,3 +184,8 @@ dd{grid-row:2;font-size:17px}
 #ranking .rank-row{grid-template-columns:36px 85px 1fr 72px}
 .mapBar{background:#e8eeef;height:7px}
 .mapBar i{display:block;height:100%}
+.city-map-dot.selected.arc{outline:3px solid #008747;box-shadow:0 0 0 5px white}
+.arcKey::before{content:"";width:10px;height:10px;box-sizing:border-box;border:2px solid #008747;border-radius:50%}
+.city-search{white-space:nowrap}
+.city-search input{min-width:0}
+#limbZoom{margin:0 0 8px;background:transparent;border:1px solid #719f97;color:#bfffe6;border-radius:4px;padding:0 10px}

@@ -392,12 +392,15 @@ function renderMap() {
     if (Number.isFinite(value)) { values.set(row.city.id,value); provenance.set(row.city.id,demo?'模拟数据':'城市实时预报'); }
     else { values.delete(row.city.id); provenance.delete(row.city.id); }
   }
+  const active=mode!=='daytime' && selected?.daily[dayIndex]?.[mode]===currentFlash?.event && currentFlash;
+  const arc=active?.arc?selectedCityId:null;
+  if(active) provenance.set(selectedCityId,(demo?'模拟数据':'城市预报')+' · 视点 '+active.eye+' m');
   const q=el('mapSearch').value.trim();
   const cities=activeCities().filter(c=>!q || (c.name+c.province).includes(q));
-  updateCityMap({cities,values,greens,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
+  updateCityMap({cities,values,greens,arc,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
   const count=[...values.keys()].filter(id=>greens.get(id)>0).length;
   el('mapLegend').innerHTML=mode==='daytime'?'<span><i></i>逆温指数 · 黄 → 红</span>':
-    `<span><i class="greenScale"></i>上下分离 · 越深越强（${count} 城）</span><span><i></i>绿边或未分离 · 逆温弱 → 强</span>`;
+    `<span><i class="greenScale"></i>上下分离 · 越深越强（${count} 城）</span><span><i></i>绿边或未分离 · 逆温弱 → 强</span>${arc?'<span class="arcKey">选中城市 · 绿环表示孤立绿弧</span>':''}`;
   el('mapNote').textContent=mode==='daytime'?'近海预报 · 非发生概率':'区域近似 · 视点 2 m · 选城后按当前视点更新 · 非发生概率';
   const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
   el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''} · 点击选城`;
@@ -452,7 +455,7 @@ function updateAllViews() {
     }).join('');
   showSolar(day,mode,selected.city,demo,(peak,eye,changed)=>{
     const strength=peak===undefined?null:flashStrength(peak);
-    currentFlash={event:day[mode],strength};
+    currentFlash={event:day[mode],strength,eye,arc:!!peak && !peak.detached};
     if(eye===2) localFlash.set(day[mode],strength);
     if(changed) renderRanking();
   });

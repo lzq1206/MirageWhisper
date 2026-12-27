@@ -28,9 +28,10 @@ export function updateCityMap(data) {
     button.classList.toggle('selected',city.id===data.selected);
     const green = data.greens.get(city.id);
     button.classList.toggle('detached',green>0);
+    button.classList.toggle('arc',city.id===data.arc);
     button.style.backgroundColor = markerColor(value,green);
     const metric=green>0 ? '上下分离 · 绿光强度 '+green :
-      (data.mode==='daytime'?'':green===0?'未见分离 · ':'未判定分离 · ')+'逆温指数 '+value;
+      (data.mode==='daytime'?'':city.id===data.arc?'孤立绿弧 · 未见上下分离 · ':green===0?'未见分离 · ':'未判定分离 · ')+'逆温指数 '+value;
     const label = value == null ? '无预报数据' : `${metric} / 100 · ${data.provenance?.get(city.id) || '区域近似'}`;
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     button.title = `${city.province || ''}${city.name} · ${label}`;

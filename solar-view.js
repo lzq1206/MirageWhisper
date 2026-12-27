@@ -1,6 +1,6 @@
 import {atmosphere,sunPosition} from './solar-rays.mjs';
 
-import {sampleSky,findContact,framing,raysAt,chord} from './solar-scope.mjs';
+import {sampleSky,findContact,framing,raysAt,chord,horizonAltitude} from './solar-scope.mjs';
 
 // Apply the same linear-light exposure and sRGB transfer to every channel.
 const encode=Uint8ClampedArray.from({length:4097},(_,i)=>{
@@ -61,11 +61,12 @@ function rebuild(changed=false){
     (data.humidity?.every(Number.isFinite)?'':' · 缺湿度层按干空气估算');
   stopSolar();
   field=sampleSky(nodes,eye);
+  scene.horizon=horizonAltitude(field);
   scene.peak=findContact(field,scene.ms,scene.city);
   scene.report(scene.peak,eye,changed);
   get('peak').disabled=get('slow').disabled=!scene.peak;
   get('contactInfo').textContent=scene.peak?
-    '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 分离绿像':' · 色散残弧'):
+    '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 上下分离约 '+scene.peak.gap.toFixed(1)+'″':' · 仅剩绿弧，未见上下分离'):
     '此剖面未分辨出独立绿光，显示日面全景';
   seek(scene.peak?.seconds??wholeTime());
 }
@@ -80,6 +81,7 @@ function wholeTime(){
 
 function seek(seconds){
   stopSolar();
+  scene.zoom=false;
   slider.value=seconds;
   paint();
 }
@@ -92,7 +94,8 @@ function drawImage(image,sun,scale,zero){
     const rays=raysAt(field,h);
     // Low exposure keeps the attenuated limb distinct from the sky.
     const haze=Math.exp(-Math.max(0,h)*1.8);
-    const r=rays[1]?22+56*haze:6,g=rays[1]?29+11*haze:18,b=rays[1]?43-16*haze:25;
+    const sky=h>=scene.horizon;
+    const r=sky?22+56*haze:6,g=sky?29+11*haze:18,b=sky?43-16*haze:25;
     for(let p=y*W*4;p<(y+1)*W*4;p+=4){
       pixels[p]=r; pixels[p+1]=g; pixels[p+2]=b; pixels[p+3]=255;
     }
@@ -124,34 +127,24 @@ function paint(){
   const sun=sunPosition(scene.ms+1000*Number(slider.value),scene.city);
   const {alt,radius}=sun;
   const compare=get('vacuum').checked;
-  let {center,fov,span}=framing(field,sun,compare);
+  let {center,fov,span,visible}=framing(field,sun,compare);
   // Hold the telescope at contact instead of snapping back to a wide view.
-  if(!span && !compare && scene.peak){
+  if(!visible && !compare && scene.peak){
     const contact=sunPosition(scene.ms+scene.peak.seconds*1000,scene.city);
     ({center,fov}=framing(field,contact,false));
+  }
+  const peak=scene.peak;
+  const zoom=get('limbZoom');
+  zoom.hidden=compare || !peak?.detached || +slider.value!==peak.seconds;
+  if(zoom.hidden) scene.zoom=false;
+  zoom.textContent=scene.zoom?'恢复完整视场':'放大分离处';
+  if(scene.zoom){
+    center=(peak.upper+peak.lower)/2;
+    fov=Math.min(fov,Math.max(30,peak.gap*4)/3600);
   }
   const scale=W/fov,zero=H/2+center*scale;
   drawImage(frameData,sun,scale,zero);
   ctx.putImageData(frameData,0,0);
-  const peak=scene.peak;
-  if(!compare && peak?.detached && +slider.value===peak.seconds){
-    // Reproject the central section at equal angular scales, without
-    // stretching the original pixels or assigning artificial colours.
-    const w=Math.round(W*.54),h=Math.round(H*.19);
-    const detail=ctx.createImageData(w,h);
-    const zoom=h*3600/Math.max(9,peak.gap*3.5);
-    drawImage(detail,sun,zoom,h/2+(peak.upper+peak.lower)*zoom/2);
-    const left=Math.round((W-w)/2),y=Math.round(H*.12);
-    ctx.putImageData(detail,left,y);
-    ctx.strokeStyle='#ffffff99';
-    ctx.lineWidth=2;
-    ctx.strokeRect(left,y,w,h);
-    ctx.font='24px sans-serif';
-    ctx.fillStyle='white';
-    ctx.textAlign='center';
-    ctx.fillText('中心局部 ×'+(zoom/scale).toFixed(1)+' · 间隔约 '+peak.gap.toFixed(1)+'″',W/2,y-16);
-    ctx.textAlign='start';
-  }
   if(compare){
     ctx.strokeStyle='#ffffffcc';
     ctx.lineWidth=1.4;
@@ -161,20 +154,8 @@ function paint(){
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  const minutes=fov<.16?1:fov<.5?3:10;
-  const base=H-36, end=base-scale*minutes/60;
-  ctx.strokeStyle='#ffffffbb';
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(26,base);ctx.lineTo(38,base);
-  ctx.moveTo(32,base);ctx.lineTo(32,end);
-  ctx.moveTo(26,end);ctx.lineTo(38,end);
-  ctx.stroke();
-  ctx.font='24px monospace';
-  ctx.fillStyle='white';
-  ctx.fillText(minutes+'′',46,(base+end)/2+8);
   get('sunTime').textContent=stamp(+slider.value);
-  get('scopeInfo').textContent='视场 '+(fov*60).toFixed(2)+'′ · 自动跟踪　'+
+  get('scopeInfo').textContent='视场 '+(fov*60).toFixed(2)+(scene.zoom?'′ · 中心局部　':'′ · 自动跟踪　')+
     (scene.peak && +slider.value===scene.peak.seconds?'绿光定格':'');
   get('sunReadout').textContent='几何高度 '+alt.toFixed(3)+'°　'+
     (span?'可见高度 '+(span*60).toFixed(2)+'′（550 nm）':'550 nm 日面不可见');
@@ -203,6 +184,7 @@ get('slow').onclick=()=>{
 slider.oninput=()=>seek(+slider.value);
 get('sunReset').onclick=()=>seek(0);
 get('peak').onclick=()=>{get('vacuum').checked=false;seek(scene.peak.seconds);};
+get('limbZoom').onclick=()=>{stopSolar();scene.zoom=!scene.zoom;paint();};
 get('whole').onclick=()=>{get('vacuum').checked=false;seek(wholeTime());};
 get('eyeHeight').onchange=()=>rebuild(true);
 get('vacuum').onchange=paint;
