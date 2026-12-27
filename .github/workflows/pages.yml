@@ -29,7 +29,11 @@ jobs:
       - name: Restore previous published cache
         run: python3 scripts/restore-map-cache.py
       - name: Refresh national forecast cache
-        run: python3 scripts/fetch-map-summary.py || echo "Forecast update failed; keeping the previous cache with its timestamp."
+        env:
+          IFS_ML_URL: ${{ secrets.IFS_ML_URL }}
+        run: |
+          if [ -n "$IFS_ML_URL" ]; then python3 -m pip install eccodes numpy || echo "GRIB dependencies unavailable, using pressure levels"; fi
+          python3 scripts/fetch-map-summary.py || echo "Forecast update failed; keeping the previous cache with its timestamp."
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:

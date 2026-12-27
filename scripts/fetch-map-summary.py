@@ -9,7 +9,7 @@ cities = json.loads((root/'data/cities.json').read_text())
 # Avoid repeating a full upstream download immediately after a fresh cache
 # was committed or restored. Scheduled and manual refreshes always run.
 cache=root/'data/national-summary.json'
-if os.getenv('GITHUB_EVENT_NAME')=='push' and cache.exists():
+if os.getenv('GITHUB_EVENT_NAME')=='push' and cache.exists() and not os.getenv('IFS_ML_URL') and not os.getenv('IFS_ML_FILE'):
     current=json.loads(cache.read_text())
     if current.get('version')==4 and len(current.get('cities',{}))==len(cities):
         age=datetime.now(timezone.utc)-datetime.fromisoformat(current['generatedAt'].replace('Z','+00:00'))
@@ -57,6 +57,24 @@ for i in range(0,len(points),30):
     for city,air,water in zip(chunk,ocean,sea):
         if air.get('elevation')==0:rows[city['id']].update(ocean=air,sea=water)
 with tempfile.TemporaryDirectory() as tmp:
+    source=os.getenv('IFS_ML_FILE')
+    url=os.getenv('IFS_ML_URL')
+    if source or url:
+        try:
+            from ifs_model import extract
+            if not source:
+                import shutil
+                if not url.startswith('https://'):raise ValueError('HTTPS required')
+                source=Path(tmp)/'forecast.grib'
+                with urllib.request.urlopen(url,timeout=120) as res, source.open('wb') as f:
+                    shutil.copyfileobj(res,f)
+            sites=[dict(c,kind='land') for c in cities]+[dict(c,kind='ocean') for c in points]
+            columns=extract(source,sites)
+            for key,profiles in columns.items():
+                rows[key]['native']=profiles
+            print('模式层覆盖城市数',len(columns))
+        except Exception as exc:
+            print('模式层不可用，使用等压面',type(exc).__name__,file=sys.stderr)
     raw=Path(tmp)/'raw.json';output=Path(tmp)/'summary.json'
     raw.write_text(json.dumps(list(rows.values()),ensure_ascii=False))
     subprocess.run(['node','scripts/build-map-summary.mjs',str(raw),str(output)],check=True)

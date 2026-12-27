@@ -89,13 +89,22 @@ export function forecastDay(day,city,hours,times={}) {
   return {day,hours,sunrise,sunset,daytime:{start:sunrise.time,end:sunset.time,score,best,hits,persistence,valid:valid.length,total:daylight.length}};
 }
 
-export function fromEC(city,data,marine) {
+export function fromEC(city,data,marine,native) {
   const {daily,hourly,elevation} = data;
   if (!Number.isFinite(elevation) || !daily.time.length) throw Error('缺少预报数据');
   const sea = new Map(marine?.time.map((t,i)=>[t,marine.sea_surface_temperature[i]]));
   const rows = daily.time.map((day,d)=>{
     const hours = Array.from({length:24},(_,h)=>{
       const time = day+'T'+pad(h)+':00';
+      const ml=native?.[time];
+      if(ml && Number.isFinite(ml.elevation) && Array.isArray(ml.levels) &&
+        ml.levels.length<=138 && ml.levels[0]?.[0]===2 && ml.levels.at(-1)?.[0]>=10000 &&
+        ml.levels.every((r,j)=>Array.isArray(r) && r.length===4 && r.every(Number.isFinite) &&
+          r[2]>0 && (!j || (r[0]>ml.levels[j-1][0] && r[2]<ml.levels[j-1][2])))){
+        const points=ml.levels.map(([z,t])=>({z,t}));
+        return {h,points,pressures:ml.levels.map(r=>r[2]),humidity:ml.levels.map(r=>r[3]),
+          elevation:ml.elevation,layers:detect(points),sea:sea.get(time),native:true};
+      }
       const i = hourly.time.indexOf(time);
       const get = name => hourly[name]?.[i] ?? null;
       const points = [{z:2,t:get('temperature_2m')}];

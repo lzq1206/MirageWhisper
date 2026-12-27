@@ -207,3 +207,5 @@ dd{grid-row:2;font-size:17px}
 .coastInputs input{display:block;width:100%;margin:8px 0 0;accent-color:#84d4ea;cursor:pointer}
 #coastLimit,#coastModel details{color:#b8d3e2;font-size:12px;margin-top:8px}
 @media(max-width:610px){#coastModel{padding:12px}.coastHead,.coastInputs{gap:7px 12px}.coastInputs label:first-child{flex-basis:100%}.coastHead label:first-of-type{margin-left:0}}
+#profileSource{color:#426571;font-size:13px;margin:8px 0}
+#spacing.modelLevels{max-height:160px;overflow:auto}

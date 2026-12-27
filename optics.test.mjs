@@ -75,3 +75,21 @@ test('daytime includes intervals up to 2 km and excludes higher layers',()=>{
   const points = [{z:2,t:5},{z:1300,t:4},{z:1900,t:6},{z:2300,t:10}];
   assert.deepEqual(lowLayers(points).map(l=>[l.baseM,l.topM]),[[1300,1900]]);
 });
+
+test('model columns replace one complete hour only and reject broken pressure order',()=>{
+  const day='2026-12-27';
+  const time=[day+'T16:00',day+'T17:00',day+'T18:00'];
+  const hourly={time,temperature_2m:[6,6,6],temperature_1000hPa:[5,5,5],
+    geopotential_height_1000hPa:[110,110,110]};
+  const data={hourly,elevation:100,daily:{time:[day],sunrise:[day+'T07:00'],sunset:[time[1]]}};
+  const levels=Array.from({length:82},(_,i)=>[i?10+(i-1)*125:2,5+i*.01,1000-8*i,56]);
+  const native={[time[1]]:{levels,elevation:75},[time[2]]:{levels:[levels[0],levels[0],...levels.slice(1)],elevation:75}};
+  const result=fromEC({lat:31,lon:121},data,null,native).daily[0];
+  assert.equal(result.sunset.sample.native,true);
+  assert.equal(result.sunset.sample.elevation,75);
+  assert.equal(result.sunset.sample.points.length,82);
+  for(const h of [16,18]){
+    assert.equal(result.hours[h].elevation,100);
+    assert.deepEqual(result.hours[h].points,[{z:2,t:6},{z:10,t:5}]);
+  }
+});

@@ -100,16 +100,23 @@ async function fetchForecast(cities) {
     params.set('hourly','sea_surface_temperature');
     water = fetchJson(MARINE_URL+'?'+params).catch(()=>null);
   }
-  const [cityData,airData,seaData] = await Promise.all([land,air,water]);
+  const model=Promise.all(cities.map(async city=>{
+    const name=nationalSummary?.cities?.[city.id]?.native;
+    if(!/^point-\d+\.json$/.test(name)) return null;
+    try{
+      return await fetchJson('./data/ifs-ml/'+name+'?run='+encodeURIComponent(nationalSummary.generatedAt));
+    }catch{return null;}
+  }));
+  const [cityData,airData,seaData,columns] = await Promise.all([land,air,water,model]);
   const marine = new Map();
   coast.forEach((point,i)=>{
     const data = [airData].flat()[i];
     if (!data || data.elevation!==0) return;
     const sea = [seaData].flat()[i];
-    marine.set(point.id,fromEC(point,data,sea?.hourly));
+    marine.set(point.id,fromEC(point,data,sea?.hourly,columns[cities.findIndex(c=>c.id===point.id)]?.ocean));
   });
   return [cityData].flat().map((data,i)=>{
-    const row = fromEC(cities[i],data);
+    const row = fromEC(cities[i],data,null,columns[i]?.land);
     const ocean = marine.get(row.city.id);
     if (!ocean) {
       if (row.city.coastal) row.daily = row.daily.map(day=>({...day,daytime:{...day.daytime,score:null,best:null,hits:[]}}));
@@ -263,11 +270,14 @@ function drawCurve({c,w,h}, min, max) {
     line(c,0,y(layer.peakM),w,y(layer.peakM),'#efff4a',7);
   }
   let prev;
-  points.forEach(({z,t}) => {
+  points.forEach(({z,t},i) => {
     line(c,40,y(z),w-43,y(z),'#173c5022');
     c.fillStyle = '#48616c';
-    c.fillText(Math.round(z)+'m',0,y(z));
-    c.fillText(Number.isFinite(t) ? fmt(t)+'°' : '—', w-40,y(z));
+    const stride=Math.max(1,Math.ceil(points.length*16/(h-32)));
+    if(i===0 || i===points.length-1 || (i%stride===0 && i+stride<points.length)){
+      c.fillText(Math.round(z)+'m',0,y(z));
+      c.fillText(Number.isFinite(t) ? fmt(t)+'°' : '—', w-40,y(z));
+    }
     if (!Number.isFinite(t)) { prev = null; return; }
     if (prev) line(c,x(prev.t),y(prev.z),x(t),y(z),t > prev.t ? '#ed5327' : '#17476b',2.5);
     c.beginPath();
@@ -284,6 +294,8 @@ function setHour(value) {
   const complete = profile[hour].points.some((p,i,all)=>p.z<(mode==='daytime'?2000:10000) && all[i+1]?.z<=(mode==='daytime'?2000:10000) &&
     Number.isFinite(p.t) && Number.isFinite(all[i+1].t));
   el('time').textContent = pad(hour) + ':00';
+  el('profileSource').textContent=demo?'模拟数据':profile[hour].native?
+    'IFS 原生模式层 · L137 · 2 m 诊断气温':'IFS 等压面 · 2 m 诊断气温';
   el('map').setAttribute('aria-valuenow', hour);
   el('hit').textContent = layer ? '层顶 '+Math.round(layer.peakM)+' m' : complete ? '未检出逆温' : '数据不足';
   el('stats').textContent = layer
@@ -296,11 +308,12 @@ function setHour(value) {
   el('boundary').innerHTML = `<span>${pad(hour)}:00　${selected.offshore?'近海':demo?'演示':'陆地'}剖面</span>
     <span>海温 <b>${temp(sea)}</b></span><span>2 m 气温 <b>${temp(air)}</b></span>
     <span>气温 − 海温 <b>${diff>0?'+':''}${temp(diff)}</b></span>`;
+  el('spacing').classList.toggle('modelLevels',!!profile[hour].native);
   el('spacing').innerHTML = points.slice(1).flatMap((p,i)=>{
     const base = points[i];
     if (p.z>(mode==='daytime'?2000:10000)) return [];
     const rise = Number.isFinite(p.t) && Number.isFinite(base.t) ? p.t-base.t : null;
-    return [`<span>${fmt(base.z,0)}–${fmt(p.z,0)} m · 间隔 ${fmt(p.z-base.z,0)} m · <b>${rise>0?'+':''}${temp(rise)}</b></span>`];
+    return [`<span>${profile[hour].native?'L'+(137-i)+' · ':''}${fmt(base.z,0)}–${fmt(p.z,0)} m · 间隔 ${fmt(p.z-base.z,0)} m · <b>${rise>0?'+':''}${temp(rise)}</b></span>`];
   }).join('') || '分层数据不足';
   if (mode==='daytime' && selected.offshore && !Number.isFinite(sea)) el('spacing').append('海温缺测，未修正');
   if(mode==='daytime') showCoast(profile[hour],demo);
@@ -357,7 +370,7 @@ function renderFlash(day) {
   });
   const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '剖面数据不足' : thin.length?'薄层逆温 · 未计入指数':'未检出达标逆温';
   el('weather').innerHTML = `<h2>${title}</h2>
-    <small>最近整点 ${pad(sample.h)}:00 · 距地高度</small>
+    <small>最近整点 ${pad(sample.h)}:00 · ${demo?'演示':sample.native?'IFS 原生模式层 L137':'IFS 等压面'} · 距地高度</small>
     ${thin.length?'<div>'+thin.join('、')+'</div>':''}
     <dl ${layer?'':'hidden'}><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
     <dt>层顶</dt><dd>${layer?fmt(layer.topM,0)+' m':'—'}</dd>
@@ -523,7 +536,7 @@ async function load(refresh=false) {
     }
     selected = row;
     article.hidden = false;
-    statusEl.textContent = demo?'模拟数据 · 仅供演示':'ECMWF IFS 0.25° · 北京时间';
+    statusEl.textContent = demo?'模拟数据 · 仅供演示':'ECMWF IFS · 北京时间';
     el('notice').textContent = '';
     updateAllViews();
 
