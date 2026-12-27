@@ -1,3 +1,4 @@
+import {markerColor} from './map-flash.mjs';
 // Map style and geographic data match WeatherWhisper's SparkMap.
 const style = {
   version: 8,
@@ -25,8 +26,12 @@ export function updateCityMap(data) {
     button.type = 'button';
     button.className = 'city-map-dot';
     button.classList.toggle('selected',city.id===data.selected);
-    button.style.backgroundColor = value == null ? '#94a3b8' : color(value,data.mode);
-    const label = value == null ? '无预报数据' : `条件指数 ${value} / 100 · ${data.provenance?.get(city.id) || '区域近似'}`;
+    const green = data.greens.get(city.id);
+    button.classList.toggle('detached',green>0);
+    button.style.backgroundColor = markerColor(value,green);
+    const metric=green>0 ? '上下分离 · 绿光强度 '+green :
+      (data.mode==='daytime'?'':green===0?'未见分离 · ':'未判定分离 · ')+'逆温指数 '+value;
+    const label = value == null ? '无预报数据' : `${metric} / 100 · ${data.provenance?.get(city.id) || '区域近似'}`;
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     button.title = `${city.province || ''}${city.name} · ${label}`;
     button.addEventListener('click',()=>data.select(city.id));
@@ -34,12 +39,6 @@ export function updateCityMap(data) {
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     return marker;
   });
-}
-function color(value,mode) {
-  const t = Math.min(1,Math.max(0,value/100));
-  const stops = [[255,225,72],[255,179,30],[245,117,21],[221,63,24],[168,17,25]];
-  const index = Math.min(3,Math.floor(t*4)), mix = t*4-index;
-  return `rgb(${stops[index].map((v,i)=>Math.round(v+(stops[index+1][i]-v)*mix)).join(',')})`;
 }
 export function openCityMap() {
   if (!map) {

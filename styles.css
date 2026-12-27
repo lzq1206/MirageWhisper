@@ -175,3 +175,12 @@ dd{grid-row:2;font-size:17px}
 .sunScale,#airData,.sunModel details{color:#bbd6d3;font-size:12px}
 .sunModel details{margin-top:8px}
 @media(max-width:590px){.sunModel{padding:12px}.sunHead{gap:6px}.sunHead label{font-size:12px}.sunHead output{font-size:16px}.sunHead button,.sunHead select{padding:0 6px}#sunControls label{margin:0}}
+#mapLegend,#mapLegend span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#mapLegend{gap:6px 18px}
+#mapLegend i{width:64px;height:10px;border-radius:2px;background:linear-gradient(90deg,#ffe148,#ffb31e,#f57515,#dd3f18,#a81119)}
+#mapLegend i.greenScale{background:linear-gradient(90deg,#a1f27e,#66db5d,#26b757,#008442,#004227)}
+.city-map-dot.detached{z-index:2;width:17px;height:17px;box-shadow:0 0 0 1px #004227}
+.city-map-dot.selected{z-index:3;width:19px;height:19px}
+#ranking .rank-row{grid-template-columns:36px 85px 1fr 72px}
+.mapBar{background:#e8eeef;height:7px}
+.mapBar i{display:block;height:100%}

@@ -1,5 +1,6 @@
 import {showSolar,stopSolar} from './solar-view.js';
 import {openCityMap,updateCityMap,focusCity} from './city-map.js';
+import {mapFlash,flashStrength,markerColor} from './map-flash.mjs';
 import {mapDay} from './map-score.mjs';
 import {offshore} from './offshore.mjs';
 import {weight,lowLayers,detect,forecastDay,fromEC,levels} from './optics.mjs';
@@ -347,7 +348,7 @@ function renderFlash(day) {
   const direction = ['北','东北','东','东南','南','西南','西','西北'][Math.round(az/45)%8];
   el('bearing').innerHTML = `<div><span>${day.day} · ${phaseName(mode)}</span><strong>${time}</strong>
     <b>${direction}　${az}°</b></div><small>北京时间 · 方位角自正北顺时针计</small>`;
-  const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '剖面数据不足' : '未检出逆温';
+  const title = layer ? '逆温升温　+'+fmt(jump)+'°C' : jump==null ? '剖面数据不足' : '未检出达标逆温';
   el('weather').innerHTML = `<h2>${title}</h2>
     <small>最近整点 ${pad(sample.h)}:00 · 距地高度</small>
     <dl ${layer?'':'hidden'}><dt>层底</dt><dd>${layer?fmt(layer.baseM,0)+' m':'—'}</dd>
@@ -355,19 +356,22 @@ function renderFlash(day) {
     <dt>厚度</dt><dd>${layer?fmt(layer.thicknessM,0)+' m':'—'}</dd></dl>
     ${layer?'<small>平均升温梯度 '+fmt(layer.strengthCPerKm)+' °C/km</small>':''}`;
   const others = detect(sample.points.filter(p=>p.z<=10000)).filter(l=>!layer || l.baseM!==layer.baseM || l.topM!==layer.topM).map(l=>`${fmt(l.baseM,0)}–${fmt(l.topM,0)} m（+${fmt(l.jump)}°C）`);
-  el('advice').textContent = '比较距地 10000 米以内的采样层，显示升温最大的一层。'+(others.length?'其他逆温层　'+others.join('、'):'0 表示未检出，— 表示数据不足。');
+  el('advice').textContent = '比较距地 10000 米以内的采样层，显示升温最大的一层。'+(others.length?'其他逆温层　'+others.join('、'):'0 表示未达到升温 0.5°C、厚度 30 m 的筛选标准，— 表示数据不足。光线追迹仍使用全部有效层。');
 }
 
+const localFlash=new WeakMap();
+let currentFlash;
 function renderMap() {
   if (!displayCatalog.merged) return;
   const day = selected?.daily[dayIndex]?.day || new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-  const values = new Map(), provenance = new Map();
+  const values = new Map(), greens=new Map(), provenance = new Map();
   if (!demo && nationalSummary?.cities) {
     for (const city of activeCities()) {
       const row = nationalSummary.cities[city.id];
       const value = row?.days?.[day]?.[mode];
       if (Number.isFinite(value)) {
         values.set(city.id,value);
+        if(mode!=='daytime') greens.set(city.id,row.days[day].flash?.[mode]);
         provenance.set(city.id,mode==='daytime' ? '近海预报' : `区域采样 ${row.sample?.name || '附近'}`);
       }
     }
@@ -376,28 +380,42 @@ function renderMap() {
     if (mode==='daytime' && (!row.city.coastal || (!row.offshore && !demo))) continue;
     const forecast = row.daily.find(d=>d.day===day);
     const value = forecast ? mapDay(forecast,mode) : null;
+    if(mode!=='daytime' && forecast){
+      const event=forecast[mode];
+      if(selected===row && currentFlash?.event===event){
+        greens.set(row.city.id,currentFlash.strength);
+      }else{
+        if(!localFlash.has(event) && !demo) localFlash.set(event,mapFlash(forecast,mode,row.city));
+        greens.set(row.city.id,localFlash.get(event));
+      }
+    }
     if (Number.isFinite(value)) { values.set(row.city.id,value); provenance.set(row.city.id,demo?'模拟数据':'城市实时预报'); }
     else { values.delete(row.city.id); provenance.delete(row.city.id); }
   }
   const q=el('mapSearch').value.trim();
   const cities=activeCities().filter(c=>!q || (c.name+c.province).includes(q));
-  updateCityMap({cities,values,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
-  el('mapLegend').textContent='逆温条件指数 0–100 · 黄 → 红（温差和厚度越大越红）';
+  updateCityMap({cities,values,greens,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
+  const count=[...values.keys()].filter(id=>greens.get(id)>0).length;
+  el('mapLegend').innerHTML=mode==='daytime'?'<span><i></i>逆温指数 · 黄 → 红</span>':
+    `<span><i class="greenScale"></i>上下分离 · 越深越强（${count} 城）</span><span><i></i>绿边或未分离 · 逆温弱 → 强</span>`;
+  el('mapNote').textContent=mode==='daytime'?'近海预报 · 非发生概率':'区域近似 · 视点 2 m · 选城后按当前视点更新 · 非发生概率';
   const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
   el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''} · 点击选城`;
-  return {day,values};
+  return {day,values,greens};
 }
 function renderEmptyMap() { renderRanking(); }
 
 function renderRanking() {
   const mapData = renderMap();
   if (!mapData) return;
-  const {day,values} = mapData;
+  const {day,values,greens} = mapData;
   const rows = activeCities().filter(city=>values.has(city.id))
-    .map(city=>({city,value:values.get(city.id)})).sort((a,b)=>b.value-a.value);
+    .map(city=>({city,value:values.get(city.id),green:greens.get(city.id)||0}))
+    .sort((a,b)=>b.green-a.green || b.value-a.value);
   summaryEl.textContent = day.slice(5)+' · '+(mode==='daytime'?'海市蜃楼':'日出日落逆温')+'条件指数 · '+rows.length+' 城有数据';
-  rankingEl.innerHTML = rows.map(({city,value},i)=>`<div class="rank-row">
-    <small>${pad(i+1)}</small><span>${city.name}</span><meter min="0" max="100" value="${value}"></meter><b>${value}</b></div>`).join('');
+  if(mode!=='daytime') summaryEl.textContent+=' · 分离绿像按绿光强度优先排列';
+  rankingEl.innerHTML = rows.map(({city,value,green},i)=>`<div class="rank-row">
+    <small>${pad(i+1)}</small><span>${city.name}</span><span class="mapBar"><i style="width:${green||value}%;background:${markerColor(value,green)}"></i></span><b>${green?'分离 '+green:value}</b></div>`).join('');
 }
 
 function updateAllViews() {
@@ -432,7 +450,12 @@ function updateAllViews() {
         [score(d),best?pad(best.h)+':00':'—',best?fmt(best.layer.jump)+'°C':'—',valid?fmt(100*persistence,0)+'%':'—'];
       return `<button data-index="${i}" aria-pressed="${i===dayIndex}">${d.day.slice(5)}${cells.map(v=>'<span>'+(v??'—')+'</span>').join('')}</button>`;
     }).join('');
-  showSolar(day,mode,selected.city,demo);
+  showSolar(day,mode,selected.city,demo,(peak,eye,changed)=>{
+    const strength=peak===undefined?null:flashStrength(peak);
+    currentFlash={event:day[mode],strength};
+    if(eye===2) localFlash.set(day[mode],strength);
+    if(changed) renderRanking();
+  });
   if (flash) renderFlash(day);
   if (!noMarine) renderMirage(day);
   renderRanking();
@@ -454,7 +477,7 @@ async function load(refresh=false) {
       const catalog = await loadCityCatalog();
       if (id!==revision) return;
       displayCatalog = buildDisplayCatalog(catalog);
-      try { const response = await fetch('./data/national-summary.json',{cache:'no-cache'}); if (response.ok) { const data=await response.json(); if(data.version===1 && data.cities) nationalSummary=data; } } catch {}
+      try { const response = await fetch('./data/national-summary.json',{cache:'no-cache'}); if (response.ok) { const data=await response.json(); if([1,2].includes(data.version) && data.cities) nationalSummary=data; } } catch {}
       if (id!==revision) return;
       try { openCityMap(); renderEmptyMap(); } catch { el('mapError').hidden = false; }
     }

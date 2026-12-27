@@ -24,7 +24,7 @@ export function stopSolar(){
   get('slow').textContent='慢放 ×0.25';
 }
 
-export function showSolar(day,mode,city,demo){
+export function showSolar(day,mode,city,demo,report){
   stopSolar();
   scene=null;
   if(mode==='daytime') return;
@@ -33,13 +33,13 @@ export function showSolar(day,mode,city,demo){
   const ms=Date.parse(day.day+'T'+event.time+':00+08:00');
   // For demo data only, derive standard pressures at the synthetic levels.
   const data=demo?{...sample,pressures:sample.points.map(p=>1013.25*(1-p.z/44330)**5.255)}:sample;
-  scene={ms,data,city,layer:event.layer,rising:mode==='sunrise',demo};
+  scene={ms,data,city,report,layer:event.layer,rising:mode==='sunrise',demo};
   canvas.hidden=false;
   get('vacuum').checked=false;
   rebuild();
 }
 
-function rebuild(){
+function rebuild(changed=false){
   if(!scene || !canvas.clientWidth) return;
   const {data,layer,demo}=scene;
   const eye=Number(get('eyeHeight').value);
@@ -48,6 +48,7 @@ function rebuild(){
   get('sunReadout').hidden=!nodes;
   if(!nodes){
     get('airData').textContent='气压或温度剖面不完整，无法模拟日面。';
+    scene.report(undefined,eye,changed);
     field=null;
     get('scopeInfo').textContent='';
     get('sunTime').textContent='';
@@ -61,6 +62,7 @@ function rebuild(){
   stopSolar();
   field=sampleSky(nodes,eye);
   scene.peak=findContact(field,scene.ms,scene.city);
+  scene.report(scene.peak,eye,changed);
   get('peak').disabled=get('slow').disabled=!scene.peak;
   get('contactInfo').textContent=scene.peak?
     '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 分离绿像':' · 色散残弧'):
@@ -82,25 +84,9 @@ function seek(seconds){
   paint();
 }
 
-function paint(){
-  if(!scene || !field || !canvas.clientWidth) return;
-  const W=Math.min(1200,canvas.clientWidth*2), H=W;
-  const ctx=canvas.getContext('2d');
-  if(!frameData || canvas.width!==W){
-    canvas.width=canvas.height=W;
-    frameData=ctx.createImageData(W,H);
-  }
-  const sun=sunPosition(scene.ms+1000*Number(slider.value),scene.city);
+function drawImage(image,sun,scale,zero){
+  const {width:W,height:H,data:pixels}=image;
   const {alt,radius}=sun;
-  const compare=get('vacuum').checked;
-  let {center,fov,span}=framing(field,sun,compare);
-  // Hold the telescope at contact instead of snapping back to a wide view.
-  if(!span && !compare && scene.peak){
-    const contact=sunPosition(scene.ms+scene.peak.seconds*1000,scene.city);
-    ({center,fov}=framing(field,contact,false));
-  }
-  const scale=W/fov,zero=H/2+center*scale;
-  const pixels=frameData.data;
   for(let y=0;y<H;y++){
     const h=(zero-y-.5)/scale;
     const rays=raysAt(field,h);
@@ -125,8 +111,48 @@ function paint(){
       }
     });
   }
+}
+
+function paint(){
+  if(!scene || !field || !canvas.clientWidth) return;
+  const W=Math.min(1200,canvas.clientWidth*2), H=W;
+  const ctx=canvas.getContext('2d');
+  if(!frameData || canvas.width!==W){
+    canvas.width=canvas.height=W;
+    frameData=ctx.createImageData(W,H);
+  }
+  const sun=sunPosition(scene.ms+1000*Number(slider.value),scene.city);
+  const {alt,radius}=sun;
+  const compare=get('vacuum').checked;
+  let {center,fov,span}=framing(field,sun,compare);
+  // Hold the telescope at contact instead of snapping back to a wide view.
+  if(!span && !compare && scene.peak){
+    const contact=sunPosition(scene.ms+scene.peak.seconds*1000,scene.city);
+    ({center,fov}=framing(field,contact,false));
+  }
+  const scale=W/fov,zero=H/2+center*scale;
+  drawImage(frameData,sun,scale,zero);
   ctx.putImageData(frameData,0,0);
-  if(get('vacuum').checked){
+  const peak=scene.peak;
+  if(!compare && peak?.detached && +slider.value===peak.seconds){
+    // Reproject the central section at equal angular scales, without
+    // stretching the original pixels or assigning artificial colours.
+    const w=Math.round(W*.54),h=Math.round(H*.19);
+    const detail=ctx.createImageData(w,h);
+    const zoom=h*3600/Math.max(9,peak.gap*3.5);
+    drawImage(detail,sun,zoom,h/2+(peak.upper+peak.lower)*zoom/2);
+    const left=Math.round((W-w)/2),y=Math.round(H*.12);
+    ctx.putImageData(detail,left,y);
+    ctx.strokeStyle='#ffffff99';
+    ctx.lineWidth=2;
+    ctx.strokeRect(left,y,w,h);
+    ctx.font='24px sans-serif';
+    ctx.fillStyle='white';
+    ctx.textAlign='center';
+    ctx.fillText('中心局部 ×'+(zoom/scale).toFixed(1)+' · 间隔约 '+peak.gap.toFixed(1)+'″',W/2,y-16);
+    ctx.textAlign='start';
+  }
+  if(compare){
     ctx.strokeStyle='#ffffffcc';
     ctx.lineWidth=1.4;
     ctx.setLineDash([5,5]);
@@ -178,6 +204,6 @@ slider.oninput=()=>seek(+slider.value);
 get('sunReset').onclick=()=>seek(0);
 get('peak').onclick=()=>{get('vacuum').checked=false;seek(scene.peak.seconds);};
 get('whole').onclick=()=>{get('vacuum').checked=false;seek(wholeTime());};
-get('eyeHeight').onchange=rebuild;
+get('eyeHeight').onchange=()=>rebuild(true);
 get('vacuum').onchange=paint;
 new ResizeObserver(paint).observe(canvas);

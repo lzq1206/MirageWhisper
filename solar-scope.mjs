@@ -5,14 +5,14 @@ export const wavelengths=[650,550,450];
 
 // One grid shared by the detector and the renderer, independent of screen size.
 // Finer than one arcsecond around the depressed horizon (eye <= 100 m).
-export function sampleSky(nodes,eye){
+export function sampleSky(nodes,eye,lower=-2880,upper=12800){
   const traces=wavelengths.map(nm=>rayTable(nodes,eye,nm));
   const extinction=wavelengths.map(nm=>{
     const w=nm/1000;
     return .008569*w**-4*(1+.0113*w**-2+.00013*w**-4)/10332;
   });
   const rows=[];
-  for(let i=-2880;i<=12800;i+=i<800?1:4){
+  for(let i=lower;i<=upper;i+=i<800?1:4){
     const h=i/8000;
     const rays=traces.map((trace,c)=>{
       const ray=trace(h);
@@ -47,7 +47,7 @@ export function findContact(rows,ms,city){
       envelope.push({i,alt});
     }
   }
-  let peak=null;
+  let peak=null, separated=null;
   for(let tick=-3000;tick<=3000;tick++){
     const sun=sunPosition(ms+tick*100,city);
     const upper=sun.alt+sun.radius;
@@ -73,12 +73,22 @@ export function findContact(rows,ms,city){
       power+=width*(flux(rays[1],half)-flux(rays[2],chord(rays[2],sun)));
       count++;
     }
-    if(count>=2 && power>(peak?.power??1e-10)){
-      const detached=rows.some(({rays})=>chord(rays[0],sun)>0);
-      peak={seconds:tick/10,power,detached};
+    if(count<2 || power<=1e-10) continue;
+    // A lone final arc is not a detached image. Require simultaneous red
+    // light below the dark interval, never just a gap in the upper limb.
+    let lower=null;
+    for(let i=envelope[lo].i-1;i>=0;i--){
+      if(rows[i].h>=last) continue;
+      if(chord(rows[i].rays[0],sun)){lower=rows[i].h;break;}
+    }
+    const gap=lower===null?0:(last-lower)*3600;
+    if(gap>=2){
+      if(power>(separated?.power??0)) separated={seconds:tick/10,power,detached:true,gap,lower,upper:last};
+    }else if(power>(peak?.power??0)){
+      peak={seconds:tick/10,power,detached:false};
     }
   }
-  return peak;
+  return separated??peak;
 }
 
 export function framing(rows,sun,compare){
