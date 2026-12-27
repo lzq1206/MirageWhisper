@@ -83,11 +83,16 @@ export function atmosphere(sample,eye) {
 // Bouguer invariant b=n r cos(apparent altitude). Piecewise linear q=n r.
 // Integrate dφ=b dr/(r sqrt(q²-b²)), with u=sqrt(q-b) to remove
 // the turning-point singularity. Downward rays traverse the lower arc twice.
-export function rayTable(nodes,eye,nm) {
+export function rayTable(nodes,eye,nm,cacheUpper=false) {
   const k=nodes.findIndex(a=>a.z===eye);
   if(k<0) throw Error('Missing eye level');
   const q=nodes.map(a=>a.r*index(a,nm));
-  return angle=>{
+  // The path above the observer is shared by upward and turned rays.
+  // During batch forecasts interpolate only that smooth part. Never
+  // interpolate across a duct or the lower turning point.
+  const cache=[];
+  const smooth=cacheUpper && q.slice(k+1).every(x=>x>q[k]+.5);
+  function trace(angle,exact=false){
     const b=q[k]*cos(angle);
     let phi=0, column=0;
     function arc(i,j,factor,turn=false){
@@ -113,6 +118,16 @@ export function rayTable(nodes,eye,nm) {
       if(i===0) return null;
       arc(i,i-1,2,true);
     }
+    if(smooth && !exact && Math.abs(angle)<=.4){
+      const u=Math.abs(angle)*250;
+      const j=Math.max(0,Math.floor(u)-1),t=u-j;
+      for(let i=j;i<=j+3;i++) cache[i]??=trace(i/250,true);
+      const interp=key=>cache[j][key]*(1-t)*(2-t)*(3-t)/6+
+        cache[j+1][key]*t*(2-t)*(3-t)/2+
+        cache[j+2][key]*t*(t-1)*(3-t)/2+
+        cache[j+3][key]*t*(t-1)*(t-2)/6;
+      return {alt:interp('alt')-phi/D,column:interp('column')+column};
+    }
     for(let i=k+1;i<nodes.length;i++){
       if(q[i]<=b) return null;
       arc(i-1,i,1);
@@ -120,4 +135,5 @@ export function rayTable(nodes,eye,nm) {
     if(!Number.isFinite(phi)) return null;
     return {alt:(Math.acos(b/q.at(-1))-phi)/D,column};
   };
+  return angle=>trace(angle);
 }

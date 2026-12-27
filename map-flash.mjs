@@ -4,32 +4,32 @@ import {sampleSky,findContact} from './solar-scope.mjs';
 // Fixed logarithmic scale of the model's integrated green excess (degree²).
 // The same strength keeps the same colour across dates and cities.
 export function flashStrength(peak){
-  if(!peak?.detached || !(peak.gap>=2) || !(peak.power>1e-10)) return 0;
+  if(!(peak?.detached || peak?.floating) || !(peak.gap>=2) || !(peak.power>1e-10)) return 0;
   return Math.max(1,Math.min(100,Math.round(100*(Math.log10(peak.power)+10)/6)));
 }
 
-// At 2 m, descending rays below -0.05° hit the surface. The upward branch
-// is monotone by the spherical ray integral. Only a fold in the downward
-// mapping can separate the upper image from a lower disc. Screen that
-// branch at the viewer's full angular resolution before tracing the sky.
-export function mapFlash(day,mode,city){
+export const eyeLevels=[2,10,30,100];
+
+export function mapFlash(day,mode,city,eye=2){
   const event=day[mode];
-  const nodes=atmosphere(event.sample,2);
+  const nodes=atmosphere(event.sample,eye);
   if(!nodes) return null;
-  const horizon=sampleSky(nodes,2,-400,0);
-  let previous=-Infinity;
-  let folded=!horizon.at(-1).rays[1];
-  for(const {rays} of horizon){
-    const green=rays[1];
-    if(!green) continue;
-    if(green.alt<previous){folded=true;break;}
-    previous=green.alt;
+  // Above horizontal the ray mapping is monotone. A separated feature
+  // needs a fold below it, or a horizontal duct. If a fold is present
+  // search the complete downward branch and include the upper limb.
+  const lower=-Math.ceil(400*Math.sqrt(eye/2));
+  const rows=sampleSky(nodes,eye,lower,80,true);
+  let previous=-Infinity,folded=!rows.at(-1).rays[1];
+  for(const {rays} of rows){
+    if(!rays[1]) continue;
+    if(rays[1].alt<previous){folded=true;break;}
+    previous=rays[1].alt;
   }
-  // A trapped horizontal ray also requires full tracing: the red and
-  // green escape angles can differ across a refractive duct.
   if(!folded) return 0;
   const at=Date.parse(day.day+'T'+event.time+':00+08:00');
-  return flashStrength(findContact(sampleSky(nodes,2),at,city));
+  const field=rows.find(r=>r.h===0)?.rays[1]?rows:sampleSky(nodes,eye);
+  const peak=findContact(field,at,city);
+  return flashStrength(peak);
 }
 
 export function markerColor(index,green=0){

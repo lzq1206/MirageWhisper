@@ -11,7 +11,7 @@ cities = json.loads((root/'data/cities.json').read_text())
 cache=root/'data/national-summary.json'
 if os.getenv('GITHUB_EVENT_NAME')=='push' and cache.exists():
     current=json.loads(cache.read_text())
-    if current.get('version')==2 and len(current.get('cities',{}))==len(cities):
+    if current.get('version')==4 and len(current.get('cities',{}))==len(cities):
         age=datetime.now(timezone.utc)-datetime.fromisoformat(current['generatedAt'].replace('Z','+00:00'))
         if 0<=age.total_seconds()<3600:
             print('复用一小时内生成的全国光学缓存')
@@ -21,11 +21,11 @@ text = (root/'offshore.mjs').read_text().split('export const offshore = ',1)[1].
 offshore = json.loads(text)
 fields=['temperature_2m','surface_pressure','relative_humidity_2m']+[f'{kind}{p}hPa' for p in [1000,925,850,700,600,500,400,300] for kind in ['temperature_','geopotential_height_','relative_humidity_']]
 def fetch(points,marine=False,coastal=False):
-    requested=[f for f in fields if not coastal or (not f.startswith("relative_humidity") and f!="surface_pressure")]
+    requested=fields
     q={'latitude':','.join(str(p['lat']) for p in points),'longitude':','.join(str(p['lon']) for p in points),
        'timezone':'Asia/Shanghai','forecast_days':7,'hourly':','.join(['sea_surface_temperature'] if marine else requested)}
-    if marine:q['cell_selection']='sea'
-    else:q.update(models='ecmwf_ifs025',daily='sunrise,sunset')
+    if marine or coastal:q['cell_selection']='sea'
+    if not marine:q.update(models='ecmwf_ifs025',daily='sunrise,sunset')
     url=('https://marine-api.open-meteo.com/v1/marine' if marine else 'https://api.open-meteo.com/v1/forecast')+'?'+urllib.parse.urlencode(q)
     for attempt in range(3):
         try:
@@ -38,24 +38,14 @@ def fetch(points,marine=False,coastal=False):
             if attempt==2:raise RuntimeError(f'无法获取预报：{exc}') from exc
             time.sleep(65 if getattr(exc,"code",None)==429 else 2**attempt*3)
     return []
-# A 1.5° regional grid reduces upstream load. Every city is assigned its
-# nearest grid representative; the selected city is loaded separately in the UI.
-import math
-groups={}
-for city in cities:
-    key=(round(city['lat']/1.5),round(city['lon']/1.5))
-    groups.setdefault(key,[]).append(city)
-representatives=[]
-for (lat,lon),members in groups.items():
-    representatives.append(min(members,key=lambda c:(c['lat']-lat*1.5)**2+(c['lon']-lon*1.5)**2))
+# Cache each city at its own coordinates, exactly as in the detail request.
 rows={}
-for i in range(0,len(representatives),30):
-    chunk=representatives[i:i+30]
+for i in range(0,len(cities),30):
+    chunk=cities[i:i+30]
     for city,data in zip(chunk,fetch(chunk)):
-        key=(round(city['lat']/1.5),round(city['lon']/1.5))
-        for member in groups[key]:
-            rows[member['id']]={'id':member['id'],'land':data,'sample':{'lat':city['lat'],'lon':city['lon'],'name':city['name']}}
-    print(f'区域 {min(i+30,len(representatives))}/{len(representatives)}',flush=True)
+        rows[city['id']]={'id':city['id'],'land':data}
+    print(f'城市 {len(rows)}/{len(cities)}',flush=True)
+    time.sleep(7)
 points=[{'id':c['id'],'lat':offshore[c['name']][0],'lon':offshore[c['name']][1]} for c in cities if c['coastal'] and c['name'] in offshore]
 for i in range(0,len(points),30):
     chunk=points[i:i+30]

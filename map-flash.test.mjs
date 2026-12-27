@@ -38,3 +38,14 @@ test('EC Jiamusi sunset profile maps a separated image despite a sub-30 m invers
   const day={day:'2026-12-27',sunset:{time:'15:36',sample}};
   assert.equal(mapFlash(day,'sunset',{lat:46.8,lon:130.318}),65);
 });
+
+test('Qianshan floating green arc is scored at 100 m but not 2 m',()=>{
+  const z=[2,198,828,1501,3039,4239,5631,7263.36,9247.81];
+  const points=[4.1,5.2,.2,-1.9,-5.2,-9,-17.5,-29.3,-43].map((t,i)=>({z:z[i],t}));
+  const sample={points,pressures:[1024.447498020302,1000,925,850,700,600,500,400,300],
+    humidity:[45,38,40,17,4,4,17,22,12],elevation:28};
+  const day={day:'2026-12-27',sunset:{time:'17:19',sample}};
+  const city={lat:30.638222,lon:116.573665};
+  assert.equal(mapFlash(day,'sunset',city,2),0);
+  assert.ok(mapFlash(day,'sunset',city,100)>0);
+});

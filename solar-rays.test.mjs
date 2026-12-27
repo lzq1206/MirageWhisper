@@ -41,3 +41,18 @@ test('inversion enhances bending and a sufficiently strong duct blocks the ray',
   assert.ok(rayTable(profile(15),2,550)(1));
   assert.equal(atmosphere({points:[{z:2,t:15},{z:5000,t:-20}]},2),null);
 });
+
+test('Jiamusi lower image turns above ground and reverses vertical order',()=>{
+  const z=[2,9,590,1212,2610,3700,4968,6457.51,8319.61];
+  const points=[-17.4,-16.7,-20.3,-23.3,-30.7,-33,-39.2,-50,-55.5].map((t,i)=>({z:z[i],t}));
+  const nodes=atmosphere({points,pressures:[1000.8325781268686,1000,925,850,700,600,500,400,300],
+    humidity:[77,91,92,96,100,100,100,90,44],elevation:82},2);
+  const ray=rayTable(nodes,2,650);
+  const q=nodes.map(n=>n.r*index(n,650));
+  const b=q[1]*Math.cos(.008*Math.PI/180);
+  const turn=2*(b-q[0])/(q[1]-q[0]);
+  assert.ok(turn>1.9 && turn<2);
+  assert.ok(ray(-.009).alt>ray(-.008).alt);
+  assert.ok(ray(.009).alt>ray(.008).alt);
+  assert.equal(ray(-.04),null);
+});

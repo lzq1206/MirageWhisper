@@ -18,7 +18,7 @@ const style = {
 let map, markers = [], snapshot;
 export function updateCityMap(data) {
   snapshot = data;
-  if (!map || !map.loaded()) return;
+  if (!map || !map.isStyleLoaded()) return;
   markers.forEach(marker=>marker.remove());
   markers = data.cities.map(city=>{
     const value = data.values.get(city.id);
@@ -29,10 +29,13 @@ export function updateCityMap(data) {
     const green = data.greens.get(city.id);
     button.classList.toggle('detached',green>0);
     button.classList.toggle('arc',city.id===data.arc);
-    button.style.backgroundColor = markerColor(value,green);
-    const metric=green>0 ? '上下分离 · 绿光强度 '+green :
+    const empty=data.mode==='daytime' && value===0;
+    button.classList.toggle('no-inversion',empty);
+    button.style.backgroundColor = empty?'transparent':markerColor(value,green);
+    const metric=green>0 ? '分离或悬空 · 绿光强度 '+green :
       (data.mode==='daytime'?'':city.id===data.arc?'孤立绿弧 · 未见上下分离 · ':green===0?'未见分离 · ':'未判定分离 · ')+'逆温指数 '+value;
-    const label = value == null ? '无预报数据' : `${metric} / 100 · ${data.provenance?.get(city.id) || '区域近似'}`;
+    const label = value == null ? '无预报数据' :
+      (empty?'日间未检出达标逆温':metric+' / 100')+' · '+(data.provenance?.get(city.id) || '区域近似');
     button.setAttribute('aria-label',`${city.province || ''}${city.name}，${label}，选择城市`);
     button.title = `${city.province || ''}${city.name} · ${label}`;
     button.addEventListener('click',()=>data.select(city.id));

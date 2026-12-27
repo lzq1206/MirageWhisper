@@ -189,3 +189,21 @@ dd{grid-row:2;font-size:17px}
 .city-search{white-space:nowrap}
 .city-search input{min-width:0}
 #limbZoom{margin:0 0 8px;background:transparent;border:1px solid #719f97;color:#bfffe6;border-radius:4px;padding:0 10px}
+.emptySea::before,.city-map-dot.no-inversion{border:1.5px solid #667d87;box-shadow:0 0 0 1px #fff;border-radius:50%;width:11px;height:11px}
+.emptySea::before{content:""}
+.city-map-dot.no-inversion.selected{width:17px;height:17px;outline-offset:2px}
+#mapEyeLabel{margin-left:auto}
+#coastModel{background:#102d42;color:#f3fbff;padding:18px 22px;font-size:13px}
+.coastHead,.coastInputs{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}
+.coastHead h2{font-size:18px}
+.coastHead label:first-of-type{margin-left:auto}
+.coastHead select,#mapEye{border:1px solid #7894a4;border-radius:4px;padding:0 8px}
+.coastHead select{background:#14374d}
+#coastScope{height:clamp(190px,26vw,325px);margin:12px 0;border-radius:4px}
+#coastClock,.coastInputs output{color:#99e9ff;font:600 15px monospace}
+.coastInputs{margin:16px 0}
+.coastInputs label{flex:1;min-width:130px}
+.coastInputs output{float:right}
+.coastInputs input{display:block;width:100%;margin:8px 0 0;accent-color:#84d4ea;cursor:pointer}
+#coastLimit,#coastModel details{color:#b8d3e2;font-size:12px;margin-top:8px}
+@media(max-width:610px){#coastModel{padding:12px}.coastHead,.coastInputs{gap:7px 12px}.coastInputs label:first-child{flex-basis:100%}.coastHead label:first-of-type{margin-left:0}}

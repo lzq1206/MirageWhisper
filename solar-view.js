@@ -66,7 +66,7 @@ function rebuild(changed=false){
   scene.report(scene.peak,eye,changed);
   get('peak').disabled=get('slow').disabled=!scene.peak;
   get('contactInfo').textContent=scene.peak?
-    '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 上下分离约 '+scene.peak.gap.toFixed(1)+'″':' · 仅剩绿弧，未见上下分离'):
+    '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 上下分离约 '+scene.peak.gap.toFixed(1)+'″':scene.peak.floating?' · 绿弧离地平线约 '+scene.peak.gap.toFixed(1)+'″':' · 地平线残弧'):
     '此剖面未分辨出独立绿光，显示日面全景';
   seek(scene.peak?.seconds??wholeTime());
 }
@@ -135,7 +135,7 @@ function paint(){
   }
   const peak=scene.peak;
   const zoom=get('limbZoom');
-  zoom.hidden=compare || !peak?.detached || +slider.value!==peak.seconds;
+  zoom.hidden=compare || !(peak?.detached || peak?.floating) || +slider.value!==peak.seconds;
   if(zoom.hidden) scene.zoom=false;
   zoom.textContent=scene.zoom?'恢复完整视场':'放大分离处';
   if(scene.zoom){

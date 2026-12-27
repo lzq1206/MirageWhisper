@@ -9,8 +9,8 @@ try:
     with urllib.request.urlopen(req, timeout=15) as response:
         published = json.load(response)
     current = json.loads(path.read_text()) if path.exists() else {}
-    if (published.get('version') == 2 and len(published.get('cities',{})) >= 600
-            and (current.get('version') != 2 or published.get('generatedAt','') > current.get('generatedAt',''))):
+    if (published.get('version') == 4 and len(published.get('cities',{})) >= 600
+            and (current.get('version') != 4 or published.get('generatedAt','') > current.get('generatedAt',''))):
         path.write_text(json.dumps(published,ensure_ascii=False))
         print('已恢复上次发布的全国缓存',published['generatedAt'])
     else:

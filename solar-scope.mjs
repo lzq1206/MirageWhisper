@@ -5,8 +5,8 @@ export const wavelengths=[650,550,450];
 
 // One grid shared by the detector and the renderer, independent of screen size.
 // Finer than one arcsecond around the depressed horizon (eye <= 100 m).
-export function sampleSky(nodes,eye,lower=-2880,upper=12800){
-  const traces=wavelengths.map(nm=>rayTable(nodes,eye,nm));
+export function sampleSky(nodes,eye,lower=-2880,upper=12800,batch=false){
+  const traces=wavelengths.map(nm=>rayTable(nodes,eye,nm,batch));
   const extinction=wavelengths.map(nm=>{
     const w=nm/1000;
     return .008569*w**-4*(1+.0113*w**-2+.00013*w**-4)/10332;
@@ -63,10 +63,21 @@ export function findContact(rows,ms,city){
       envelope.push({i,alt});
     }
   }
-  let peak=null, separated=null;
+  let peak=null, separated=null, floating=null;
+  const horizon=rows.find(row=>row.rays[1])?.h;
+  // Interpolate the smooth solar trajectory at 0.1 s using 5 s anchors.
+  // The contact search retains the same time resolution as the slider.
+  let start,end;
+
   for(let tick=-3000;tick<=3000;tick++){
-    const sun=sunPosition(ms+tick*100,city);
+    if(tick%50===0){
+      start=end??sunPosition(ms+tick*100,city);
+      end=sunPosition(ms+(tick+50)*100,city);
+    }
+    const f=((tick+3000)%50)/50;
+    const sun={alt:start.alt+f*(end.alt-start.alt),radius:start.radius+f*(end.radius-start.radius)};
     const upper=sun.alt+sun.radius;
+    if(upper<=low || sun.alt-sun.radius>envelope[0].alt) continue;
     let lo=0,hi=envelope.length;
     while(lo<hi){
       const mid=(lo+hi)>>1;
@@ -100,11 +111,14 @@ export function findContact(rows,ms,city){
     const gap=lower===null?0:(last-lower)*3600;
     if(gap>=2){
       if(power>(separated?.power??0)) separated={seconds:tick/10,power,detached:true,gap,lower,upper:last};
+    }else if(lower===null && (last-horizon)*3600>=2){
+      if(power>(floating?.power??0)) floating={seconds:tick/10,power,detached:false,
+        floating:true,gap:(last-horizon)*3600,upper:last,lower:horizon};
     }else if(power>(peak?.power??0)){
       peak={seconds:tick/10,power,detached:false};
     }
   }
-  return separated??peak;
+  return separated??floating??peak;
 }
 
 // A trapped ray may sit between two escaping branches. The gap blocks
