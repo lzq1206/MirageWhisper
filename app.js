@@ -382,7 +382,7 @@ function renderMap() {
   const q=el('mapSearch').value.trim();
   const cities=activeCities().filter(c=>!q || (c.name+c.province).includes(q));
   updateCityMap({cities,values,provenance,selected:selectedCityId,mode,select:id=>{selectedCityId=id;load();}});
-  el('mapLegend').textContent='条件指数 0–100 · 黄 → 红（温差和厚度越大越红）';
+  el('mapLegend').textContent='逆温条件指数 0–100 · 黄 → 红（温差和厚度越大越红）';
   const stamp=nationalSummary?.generatedAt && !demo ? new Date(nationalSummary.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : null;
   el('mapDescription').textContent = `${day} · ${mode==='daytime'?'海市蜃楼':'日出日落逆温'}${mode==='sunrise'?' · 日出':mode==='sunset'?' · 日落':''} · 地图 ${values.size}/${activeCities().length} 城有数据${stamp?' · 全国缓存 '+stamp+'（北京时间）':''} · 点击选城`;
   return {day,values};

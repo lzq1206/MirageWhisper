@@ -1,16 +1,27 @@
-import {atmosphere,rayTable,sunPosition} from './solar-rays.mjs';
+import {atmosphere,sunPosition} from './solar-rays.mjs';
 
+import {sampleSky,findContact,framing,raysAt,chord} from './solar-scope.mjs';
+
+// Apply the same linear-light exposure and sRGB transfer to every channel.
+const encode=Uint8ClampedArray.from({length:4097},(_,i)=>{
+  const x=i/4096;
+  return 255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055);
+});
+const decode=Float64Array.from({length:256},(_,i)=>{
+  const x=i/255;
+  return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+});
 const get=id=>document.getElementById(id);
 const canvas=get('solarDisc'), slider=get('solarSeconds'), play=get('solarPlay');
-const colors=[650,550,450];
 const D=Math.PI/180;
-let scene, frame, field, sky, frameData, geometry;
+let scene, frame, field, frameData;
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 export function stopSolar(){
   cancelAnimationFrame(frame);
   frame=null;
   play.textContent='播放 ×20';
+  get('slow').textContent='慢放 ×0.25';
 }
 
 export function showSolar(day,mode,city,demo){
@@ -24,7 +35,7 @@ export function showSolar(day,mode,city,demo){
   const data=demo?{...sample,pressures:sample.points.map(p=>1013.25*(1-p.z/44330)**5.255)}:sample;
   scene={ms,data,city,layer:event.layer,rising:mode==='sunrise',demo};
   canvas.hidden=false;
-  slider.value=scene.rising?90:-90;
+  get('vacuum').checked=false;
   rebuild();
 }
 
@@ -38,6 +49,7 @@ function rebuild(){
   if(!nodes){
     get('airData').textContent='气压或温度剖面不完整，无法模拟日面。';
     field=null;
+    get('scopeInfo').textContent='';
     get('sunTime').textContent='';
     return;
   }
@@ -46,71 +58,70 @@ function rebuild(){
     (layer?`逆温层底 → 层顶密度　${density(layer.baseM)} → ${density(layer.topM)} kg/m³`:
     `2 m 空气密度　${density(2)} kg/m³`)+
     (data.humidity?.every(Number.isFinite)?'':' · 缺湿度层按干空气估算');
-  const ratio=2;
-  const W=canvas.width=Math.round(canvas.clientWidth*ratio);
-  const H=canvas.height=Math.round(canvas.clientHeight*ratio);
-  const compare=get('vacuum').checked;
-  const scale=H/(compare?2.7:1.95), zero=H*(compare ? .55 : .76);
-  geometry={W,H,scale,zero};
-  const rays=colors.map(nm=>rayTable(nodes,eye,nm));
-  const ctx=canvas.getContext('2d');
-  const gradient=ctx.createLinearGradient(0,0,0,H);
-  gradient.addColorStop(0,'#17324a');
-  gradient.addColorStop(.48,'#844d50');
-  gradient.addColorStop(.78,'#cd6842');
-  gradient.addColorStop(1,'#e57b47');
-  ctx.fillStyle=gradient;
-  ctx.fillRect(0,0,W,H);
-  const rows=[];
-  for(let y=0;y<H;y++){
-    const alt=(zero-y-.5)/scale;
-    const channels=rays.map((trace,i)=>{
-      const result=trace(alt);
-      if(!result) return null;
-      // Rayleigh extinction (Hansen–Travis optical depth approximation, scaled by slant mass).
-      const w=colors[i]/1000;
-      const tau=.008569*w**-4*(1+.0113*w**-2+.00013*w**-4);
-      return {alt:result.alt,transmission:Math.exp(-tau*result.column/10332)};
-    });
-    if(!channels[1]){
-      ctx.fillStyle='#102939';
-      ctx.fillRect(0,y,W,1);
-    }
-    rows.push(channels);
-  }
-  field=rows;
-  sky=ctx.getImageData(0,0,W,H);
-  frameData=ctx.createImageData(W,H);
+  stopSolar();
+  field=sampleSky(nodes,eye);
+  scene.peak=findContact(field,scene.ms,scene.city);
+  get('peak').disabled=get('slow').disabled=!scene.peak;
+  get('contactInfo').textContent=scene.peak?
+    '模拟绿光峰值　'+stamp(scene.peak.seconds)+(scene.peak.detached?' · 分离绿像':' · 色散残弧'):
+    '此剖面未分辨出独立绿光，显示日面全景';
+  seek(scene.peak?.seconds??wholeTime());
+}
+
+function stamp(seconds){
+  return clock.format(scene.ms+Math.round(seconds*1000))+'.'+((Math.round(seconds*10)%10+10)%10);
+}
+
+function wholeTime(){
+  return Math.max(-300,Math.min(300,(scene.peak?.seconds??0)+(scene.rising?1:-1)*260));
+}
+
+function seek(seconds){
+  stopSolar();
+  slider.value=seconds;
   paint();
 }
 
 function paint(){
-  if(!scene || !field) return;
-  const {W,H,scale,zero}=geometry;
-  const time=scene.ms+1000*Number(slider.value);
-  const {alt,radius}=sunPosition(time,scene.city);
+  if(!scene || !field || !canvas.clientWidth) return;
+  const W=Math.min(1200,canvas.clientWidth*2), H=W;
   const ctx=canvas.getContext('2d');
-  // Equal angular scales. For each apparent scanline, the inverse ray
-  // gives the true altitude; intersect its small circle with the solar cap.
-  frameData.data.set(sky.data);
+  if(!frameData || canvas.width!==W){
+    canvas.width=canvas.height=W;
+    frameData=ctx.createImageData(W,H);
+  }
+  const sun=sunPosition(scene.ms+1000*Number(slider.value),scene.city);
+  const {alt,radius}=sun;
+  const compare=get('vacuum').checked;
+  let {center,fov,span}=framing(field,sun,compare);
+  // Hold the telescope at contact instead of snapping back to a wide view.
+  if(!span && !compare && scene.peak){
+    const contact=sunPosition(scene.ms+scene.peak.seconds*1000,scene.city);
+    ({center,fov}=framing(field,contact,false));
+  }
+  const scale=W/fov,zero=H/2+center*scale;
   const pixels=frameData.data;
-  let top=H,bottom=-1;
   for(let y=0;y<H;y++){
-    field[y].forEach((ray,i)=>{
-      if(!ray) return;
+    const h=(zero-y-.5)/scale;
+    const rays=raysAt(field,h);
+    // Low exposure keeps the attenuated limb distinct from the sky.
+    const haze=Math.exp(-Math.max(0,h)*1.8);
+    const r=rays[1]?22+56*haze:6,g=rays[1]?29+11*haze:18,b=rays[1]?43-16*haze:25;
+    for(let p=y*W*4;p<(y+1)*W*4;p+=4){
+      pixels[p]=r; pixels[p+1]=g; pixels[p+2]=b; pixels[p+3]=255;
+    }
+    rays.forEach((ray,i)=>{
+      const half=chord(ray,sun)*scale;
+      if(!half) return;
       const v=(ray.alt-alt)/radius;
-      if(Math.abs(v)>=1) return;
-      if(i===1){top=Math.min(top,y);bottom=y;}
-      const half=Math.acos(Math.min(1,(Math.cos(radius*D)-Math.sin(alt*D)*Math.sin(ray.alt*D))/
-        (Math.cos(alt*D)*Math.cos(ray.alt*D))))*scale/D;
       const start=Math.max(0,Math.floor(W/2-half)),end=Math.min(W,Math.ceil(W/2+half));
-      const flux=ray.transmission*55;
+      const flux=ray.flux*65;
       for(let x=start;x<end;x++){
         const dx=Math.abs(x+.5-W/2);
         const mu=Math.sqrt(Math.max(0,(1-v*v)*(1-(dx/half)**2)));
         const brightness=flux*(.4+.6*mu)*Math.min(1,Math.max(0,half+.5-dx));
         const p=4*(y*W+x)+i;
-        pixels[p]=255-(255-pixels[p])/(1+brightness);
+        pixels[p]=encode[Math.round(4096*(decode[pixels[p]]+brightness)/(1+brightness))];
       }
     });
   }
@@ -124,8 +135,8 @@ function paint(){
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  // Angular ruler, ten arcminutes in the same projection as the Sun.
-  const base=H-36, end=base-scale/6;
+  const minutes=fov<.16?1:fov<.5?3:10;
+  const base=H-36, end=base-scale*minutes/60;
   ctx.strokeStyle='#ffffffbb';
   ctx.lineWidth=2;
   ctx.beginPath();
@@ -135,27 +146,38 @@ function paint(){
   ctx.stroke();
   ctx.font='24px monospace';
   ctx.fillStyle='white';
-  ctx.fillText('10′',46,(base+end)/2+8);
-  get('sunTime').textContent=clock.format(time);
-  get('sunReadout').textContent='太阳中心几何高度 '+alt.toFixed(3)+'°　'+
-    (bottom<0?'日面不可见':'可见垂直跨度 '+((bottom-top+1)*60/scale).toFixed(1)+'′（550 nm）');
+  ctx.fillText(minutes+'′',46,(base+end)/2+8);
+  get('sunTime').textContent=stamp(+slider.value);
+  get('scopeInfo').textContent='视场 '+(fov*60).toFixed(2)+'′ · 自动跟踪　'+
+    (scene.peak && +slider.value===scene.peak.seconds?'绿光定格':'');
+  get('sunReadout').textContent='几何高度 '+alt.toFixed(3)+'°　'+
+    (span?'可见高度 '+(span*60).toFixed(2)+'′（550 nm）':'550 nm 日面不可见');
 }
 
-play.onclick=()=>{
+function animate(button,offset,end,speed){
   if(frame) return stopSolar();
-  if(+slider.value>=300) slider.value=-300;
-  const start=performance.now(), offset=+slider.value;
-  play.textContent='暂停';
+  const start=performance.now();
+  button.textContent='暂停';
   function tick(now){
-    slider.value=Math.min(300,offset+(now-start)/50);
-    paint();
-    if(+slider.value>=300) stopSolar();
+    const next=Math.min(end,offset+(now-start)*speed/1000);
+    if(+slider.value!==Math.round(next*10)/10){
+      slider.value=next;
+      paint();
+    }
+    if(next>=end) stopSolar();
     else frame=requestAnimationFrame(tick);
   }
   frame=requestAnimationFrame(tick);
+}
+play.onclick=()=>animate(play,-300,300,20);
+get('slow').onclick=()=>{
+  const peak=scene.peak.seconds;
+  animate(get('slow'),Math.max(-300,peak-3),Math.min(300,peak+3),.25);
 };
-slider.oninput=()=>{stopSolar();paint();};
-get('sunReset').onclick=()=>{stopSolar();slider.value=0;paint();};
+slider.oninput=()=>seek(+slider.value);
+get('sunReset').onclick=()=>seek(0);
+get('peak').onclick=()=>{get('vacuum').checked=false;seek(scene.peak.seconds);};
+get('whole').onclick=()=>{get('vacuum').checked=false;seek(wholeTime());};
 get('eyeHeight').onchange=rebuild;
-get('vacuum').onchange=rebuild;
-new ResizeObserver(()=>{if(scene && !canvas.hidden) rebuild();}).observe(canvas);
+get('vacuum').onchange=paint;
+new ResizeObserver(paint).observe(canvas);
