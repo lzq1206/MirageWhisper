@@ -5,12 +5,26 @@ export const wavelengths=[650,550,450];
 
 // One grid shared by the detector and the renderer, independent of screen size.
 // Finer than one arcsecond around the depressed horizon (eye <= 100 m).
+export function extinctionAt(nm){
+  const w=nm/1000;
+  return .008569*w**-4*(1+.0113*w**-2+.00013*w**-4)/10332;
+}
+
 export function sampleSky(nodes,eye,lower=-2880,upper=12800,batch=false){
   const traces=wavelengths.map(nm=>rayTable(nodes,eye,nm,batch));
-  const extinction=wavelengths.map(nm=>{
-    const w=nm/1000;
-    return .008569*w**-4*(1+.0113*w**-2+.00013*w**-4)/10332;
-  });
+  const extinction=wavelengths.map(extinctionAt);
+  const rows=[];
+  for(const h of skyAngles(nodes,eye,lower,upper,wavelengths)){
+    const rays=traces.map((trace,c)=>{
+      const ray=trace(h);
+      return ray && {alt:ray.alt,flux:Math.exp(-extinction[c]*ray.column)};
+    });
+    rows.push({h,rays});
+  }
+  return rows;
+}
+
+export function skyAngles(nodes,eye,lower,upper,bands){
   const angles=new Set();
   for(let i=lower;i<=upper;i+=i<800?1:4) angles.add(i/8000);
   // A descending ray tangent to a shell boundary can be the final ray
@@ -18,7 +32,7 @@ export function sampleSky(nodes,eye,lower=-2880,upper=12800,batch=false){
   const observer=nodes.find(n=>n.z===eye);
   for(const node of nodes){
     if(node.z===0 || node.z>=eye) continue;
-    for(const nm of wavelengths){
+    for(const nm of bands){
       const ratio=node.r*index(node,nm)/(observer.r*index(observer,nm));
       if(ratio>=1) continue;
       const tangent=-Math.acos(ratio)/D;
@@ -28,15 +42,7 @@ export function sampleSky(nodes,eye,lower=-2880,upper=12800,batch=false){
       }
     }
   }
-  const rows=[];
-  for(const h of [...angles].sort((a,b)=>a-b)){
-    const rays=traces.map((trace,c)=>{
-      const ray=trace(h);
-      return ray && {alt:ray.alt,flux:Math.exp(-extinction[c]*ray.column)};
-    });
-    rows.push({h,rays});
-  }
-  return rows;
+  return [...angles].sort((a,b)=>a-b);
 }
 
 // Angular half-width of a small circle cut through the solar cap.
@@ -50,7 +56,7 @@ export function chord(ray,sun){
 // Search for the first/last isolated green cap, not the ordinary coloured
 // rim on a bright disc. Integrate transmitted green chord area over altitude.
 // For a given row mean limb darkening uses mean sqrt(1-x²) = pi/4.
-export function findContact(rows,ms,city){
+export function findContact(rows,ms,city,minPower=1e-10){
   // Running minima from the top locate the highest image even when a
   // folded ray mapping places a detached green image above a red disc.
   const envelope=[];
@@ -100,7 +106,7 @@ export function findContact(rows,ms,city){
       power+=width*(flux(rays[1],half)-flux(rays[2],chord(rays[2],sun)));
       count++;
     }
-    if(count<2 || power<=1e-10) continue;
+    if(count<2 || power<=minPower) continue;
     // A lone final arc is not a detached image. Require simultaneous red
     // light below the dark interval, never just a gap in the upper limb.
     let lower=null;
@@ -115,7 +121,7 @@ export function findContact(rows,ms,city){
       if(power>(floating?.power??0)) floating={seconds:tick/10,power,detached:false,
         floating:true,gap:(last-horizon)*3600,upper:last,lower:horizon};
     }else if(power>(peak?.power??0)){
-      peak={seconds:tick/10,power,detached:false};
+      peak={seconds:tick/10,power,detached:false,upper:last};
     }
   }
   return separated??floating??peak;

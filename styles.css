@@ -166,7 +166,6 @@ dd{grid-row:2;font-size:17px}
 #solarDisc{width:100%;aspect-ratio:1;height:auto;border-radius:5px;background:#081722}
 #contactInfo{margin:16px 0 10px;color:#a3f4ce;font-size:15px}
 #sunControls .sunHead{gap:8px;margin-bottom:8px}
-#peak{background:#a3f4ce;color:#08333a}
 #scopeInfo{color:#9ed5d2;font-variant-numeric:tabular-nums}
 #sunControls button:disabled{opacity:.45;cursor:default}
 @media(max-width:820px){.scopeGrid{grid-template-columns:1fr;gap:12px}#contactInfo{margin:6px 0}}
@@ -214,3 +213,17 @@ dd{grid-row:2;font-size:17px}
 #coastExample{background:#ade5ed;color:#102d42;border-color:transparent}
 #coastExample[aria-pressed=true]{background:#ffd596}
 #coastRead{line-height:1.7}
+.spectralModes,.spectralStops{display:grid;gap:6px;margin:12px 0;grid-template-columns:repeat(2,1fr)}
+.spectralModes{background:#081f28;border-radius:6px;padding:3px}
+.spectralModes button{border-radius:4px;color:#bed3d7;background:transparent;border:0}
+.spectralModes button[aria-pressed=true]{background:#28535b;color:white}
+.spectralStops{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spectralStops button{--ink:#92edbc;border:1px solid #41626c;border-top:3px solid var(--ink);color:#c7dfe3;background:#102e39;padding:7px 0;border-radius:5px;font:12px system-ui}
+.spectralStops #bluePeak{--ink:#81bfff}
+.spectralStops #violetPeak{--ink:#d8b0ff}
+.spectralStops button[aria-pressed=true]{border-color:var(--ink);background:#21434c}
+.spectralStops b{font-size:14px;color:var(--ink)}
+.spectralStops small{display:block;font:600 clamp(11px,3.1vw,14px) monospace;color:#fff;margin-top:5px}
+#spectralRead{min-height:24px;color:#bfd7db;font-size:12px;margin-bottom:9px;font-variant-numeric:tabular-nums}
+#limbZoom{margin:0}
+@media(max-width:380px){.spectralStops button{font-size:10px}.spectralStops b{font-size:12px}}

@@ -118,7 +118,7 @@ export function rayTable(nodes,eye,nm,cacheUpper=false) {
       if(i===0) return null;
       arc(i,i-1,2,true);
     }
-    if(smooth && !exact && Math.abs(angle)<=.4){
+    if(smooth && !exact && Math.abs(angle)<=1.61){
       const u=Math.abs(angle)*250;
       const j=Math.max(0,Math.floor(u)-1),t=u-j;
       for(let i=j;i<=j+3;i++) cache[i]??=trace(i/250,true);
