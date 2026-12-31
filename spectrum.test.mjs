@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {atmosphere,rayTable,sunPosition} from './solar-rays.mjs';
-import {bands,extent,rgb,spectrum,spectralLine,traceSpectrum} from './spectrum.mjs';
+import {applyAerosol,bands,extent,rgb,spectrum,spectralLine,traceSpectrum} from './spectrum.mjs';
 import {extinctionAt} from './solar-scope.mjs';
 import {xyz} from './data/cie-1931.mjs';
 
@@ -65,4 +65,32 @@ test('no spectral image can be produced through the ground',()=>{
   const buf=new Float64Array(30).fill(1);
   assert.equal(spectralLine(table,-.25,{alt:-.25,radius:.26},1000,buf,null),0);
   assert.ok(buf.every(v=>v===0));
+});
+
+test('aerosol path follows curved rays and decreases away from the horizon',()=>{
+  const exact=rayTable(nodes,2,550,false,true);
+  const cached=rayTable(nodes,2,550,true,true);
+  assert.ok(Math.abs(exact(89).aerosolMass-1)<.005);
+  assert.ok(exact(0).aerosolMass>exact(1).aerosolMass);
+  for(const h of [-.02,.0007,.4013,1.1]){
+    assert.ok(Math.abs(exact(h).aerosolMass/cached(h).aerosolMass-1)<1e-5);
+    assert.equal(exact(h).alt,rayTable(nodes,2,550)(h).alt);
+  }
+});
+
+test('aerosol presets redden the direct disc reversibly without moving its limbs',()=>{
+  const table=traceSpectrum(nodes,2,ms,city,0);
+  const sun=sunPosition(ms-165000,city);
+  const green=extent(table,sun,550);
+  const red=extent(table,sun,650);
+  const blue=extent(table,sun,450);
+  applyAerosol(table,ms,city,.035);
+  const hazy=extent(table,sun,550);
+  assert.equal(hazy.low,green.low);
+  assert.equal(hazy.high,green.high);
+  assert.ok(hazy.transmission<green.transmission);
+  assert.ok(extent(table,sun,450).transmission/blue.transmission <
+    extent(table,sun,650).transmission/red.transmission);
+  applyAerosol(table,ms,city,0);
+  assert.deepEqual(extent(table,sun,550),green);
 });

@@ -1,4 +1,5 @@
-import {bands,extent,spectralLine} from './spectrum.mjs';
+import {diffuseLight,shoulder,skyLight} from './sunlight.mjs';
+import {bands,extent,spectralLine,applyAerosol} from './spectrum.mjs';
 import {atmosphere,sunPosition} from './solar-rays.mjs';
 
 import {sampleSky,findContact,framing,raysAt,chord,horizonAltitude} from './solar-scope.mjs';
@@ -20,7 +21,7 @@ function cancelTrace(){
   worker?.terminate();
   worker=null;
 }
-let scene, frame, field, frameData;
+let scene, frame, field, frameData, radiance;
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 export function stopSolar(){
@@ -101,7 +102,7 @@ function rebuild(changed=false){
       if(!scene.interacted)seek(scene.peak?.seconds??wholeTime());
       else paint();
     };
-    task.postMessage({nodes,eye,ms:scene.ms,city:{lat:scene.city.lat,lon:scene.city.lon}});
+    task.postMessage({nodes,eye,aod:+get('aod').value,ms:scene.ms,city:{lat:scene.city.lat,lon:scene.city.lon}});
   }catch{failed();}
 }
 
@@ -112,6 +113,9 @@ function syncControls(){
     button.setAttribute('aria-pressed',String(scene.selected===i));
     button.querySelector('small').textContent=peak?stamp(peak.seconds):scene.table?'无候选':scene.status.includes('追迹')?'计算中':'—';
   });
+  get('aod').disabled=!scene.table;
+  get('sunEV').disabled=!scene.table;
+  get('lightSettings').hidden=scene.enhanced;
   get('enhance').disabled=!scene.table;
   get('enhance').setAttribute('aria-pressed',String(scene.enhanced));
   get('natural').setAttribute('aria-pressed',String(!scene.enhanced));
@@ -145,7 +149,57 @@ function seek(seconds){
   paint();
 }
 
+function naturalImage(image,sun,scale,zero){
+  const {width:W,height:H,data:pixels}=image;
+  const half=W/2;
+  const gain=1050*2**Number(get('sunEV').value);
+  const stride=half*3;
+  if(!radiance || radiance.length!==H*stride)radiance=new Float32Array(H*stride);
+  const n=64,grid=new Float32Array(n*n);
+  const floor=Math.floor;
+  for(let y=0;y<H;y++){
+    const h=(zero-y-.5)/scale;
+    const line=radiance.subarray(y*stride,(y+1)*stride);
+    const count=spectralLine(scene.table,h,sun,scale,line,null);
+    const row=floor((y+.5)*n/H)*n;
+    for(let x=0;x<count;x++){
+      const k=3*x;
+      const light=Math.max(0,.2126*line[k]+.7152*line[k+1]+.0722*line[k+2]);
+      const j=floor((x+.5)*n/W);
+      grid[row+n/2+j]+=light;
+      grid[row+n/2-1-j]+=light;
+    }
+  }
+  diffuseLight(grid,n,W/scale);
+  const scatter=.085*gain*(n/W)**2;
+  const skyExposure=(gain/1050)**.55;
+  for(let y=0;y<H;y++){
+    const h=(zero-y-.5)/scale;
+    const sky=skyLight(h,scene.horizon,sun.alt);
+    const gy=Math.max(0,Math.min(n-1.001,(y+.5)*n/H-.5));
+    const row=floor(gy)*n,dy=gy-floor(gy);
+    for(let x=0;x<half;x++){
+      const gx=Math.min(n-1.001,n/2+(x+.5)*n/W-.5);
+      const i=row+floor(gx),dx=gx-floor(gx);
+      const halo=h<scene.horizon?0:scatter*(
+        (1-dy)*((1-dx)*grid[i]+dx*grid[i+1])+dy*((1-dx)*grid[i+n]+dx*grid[i+n+1]));
+      const k=y*stride+x*3;
+      const r=Math.max(0,radiance[k])*gain;
+      const g=Math.max(0,radiance[k+1])*gain;
+      const b=Math.max(0,radiance[k+2])*gain;
+      const max=Math.max(r,g,b);
+      const white=.014*max*max/(max+10);
+      const p=4*(y*W+half+x),q=p-4*(2*x+1);
+      pixels[p]=pixels[q]=encode[Math.round(4096*shoulder(r+white+sky[0]*skyExposure+halo))];
+      pixels[p+1]=pixels[q+1]=encode[Math.round(4096*shoulder(g+white+sky[1]*skyExposure+halo*.36))];
+      pixels[p+2]=pixels[q+2]=encode[Math.round(4096*shoulder(b+white+sky[2]*skyExposure+halo*.085))];
+      pixels[p+3]=pixels[q+3]=255;
+    }
+  }
+}
+
 function drawImage(image,sun,scale,zero,gain){
+  if(scene.table && !scene.enhanced)return naturalImage(image,sun,scale,zero);
   const line=new Float64Array(image.width/2*3);
   const band=scene.enhanced?bands[scene.selected]:null;
   const {width:W,height:H,data:pixels}=image;
@@ -294,3 +348,17 @@ get('whole').onclick=()=>{get('vacuum').checked=false;seek(wholeTime());};
 get('eyeHeight').onchange=()=>rebuild(true);
 get('vacuum').onchange=paint;
 new ResizeObserver(paint).observe(canvas);
+
+get('sunEV').oninput=()=>{
+  const ev=+get('sunEV').value;
+  get('evRead').textContent=(ev>0?'+':'')+ev+' EV';
+  paint();
+};
+get('aod').onchange=()=>{
+  stopSolar();
+  applyAerosol(scene.table,scene.ms,scene.city,+get('aod').value);
+  scene.contacts=scene.table.contacts;
+  scene.peak=scene.contacts[scene.selected];
+  syncControls();
+  paint();
+};

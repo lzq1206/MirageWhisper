@@ -83,10 +83,13 @@ export function atmosphere(sample,eye) {
 // Bouguer invariant b=n r cos(apparent altitude). Piecewise linear q=n r.
 // Integrate dφ=b dr/(r sqrt(q²-b²)), with u=sqrt(q-b) to remove
 // the turning-point singularity. Downward rays traverse the lower arc twice.
-export function rayTable(nodes,eye,nm,cacheUpper=false) {
+export function rayTable(nodes,eye,nm,cacheUpper=false,aerosols=false) {
   const k=nodes.findIndex(a=>a.z===eye);
   if(k<0) throw Error('Missing eye level');
   const q=nodes.map(a=>a.r*index(a,nm));
+  // Exponential boundary layer normalized to unit vertical optical depth.
+  // z is height above local ground. Only spectral views need this integral.
+  const haze=aerosols?nodes.map(a=>Math.exp(-a.z/1200)/1200):null;
   // The path above the observer is shared by upward and turned rays.
   // During batch forecasts interpolate only that smooth part. Never
   // interpolate across a duct or the lower turning point.
@@ -94,7 +97,7 @@ export function rayTable(nodes,eye,nm,cacheUpper=false) {
   const smooth=cacheUpper && q.slice(k+1).every(x=>x>q[k]+.5);
   function trace(angle,exact=false){
     const b=q[k]*cos(angle);
-    let phi=0, column=0;
+    let phi=0, column=0, aerosolMass=0;
     function arc(i,j,factor,turn=false){
       const a=nodes[i], c=nodes[j];
       const u=Math.sqrt(Math.max(0,q[i]-b)), v=turn?0:Math.sqrt(Math.max(0,q[j]-b));
@@ -109,6 +112,7 @@ export function rayTable(nodes,eye,nm,cacheUpper=false) {
         const r=a.r+(c.r-a.r)*x;
         const ds=factor*dr/((u+v)*Math.sqrt(2*b+w*w));
         phi+=ds*b/r;
+        if(haze)aerosolMass+=ds*(b+w*w)*(haze[i]+(haze[j]-haze[i])*x);
         column+=ds*(b+w*w)*(a.rho+(c.rho-a.rho)*x);
       }
     }
@@ -126,14 +130,15 @@ export function rayTable(nodes,eye,nm,cacheUpper=false) {
         cache[j+1][key]*t*(2-t)*(3-t)/2+
         cache[j+2][key]*t*(t-1)*(3-t)/2+
         cache[j+3][key]*t*(t-1)*(t-2)/6;
-      return {alt:interp('alt')-phi/D,column:interp('column')+column};
+      return {alt:interp('alt')-phi/D,column:interp('column')+column,
+        aerosolMass:haze?interp('aerosolMass')+aerosolMass:0};
     }
     for(let i=k+1;i<nodes.length;i++){
       if(q[i]<=b) return null;
       arc(i-1,i,1);
     }
     if(!Number.isFinite(phi)) return null;
-    return {alt:(Math.acos(b/q.at(-1))-phi)/D,column};
+    return {alt:(Math.acos(b/q.at(-1))-phi)/D,column,aerosolMass};
   };
   return angle=>trace(angle);
 }

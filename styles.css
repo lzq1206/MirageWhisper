@@ -227,3 +227,9 @@ dd{grid-row:2;font-size:17px}
 #spectralRead{min-height:24px;color:#bfd7db;font-size:12px;margin-bottom:9px;font-variant-numeric:tabular-nums}
 #limbZoom{margin:0}
 @media(max-width:380px){.spectralStops button{font-size:10px}.spectralStops b{font-size:12px}}
+#lightSettings:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:#c4dede;font-size:12px}
+#lightSettings label{display:flex;gap:6px;align-items:center}
+#lightSettings select{background:#123b42;border:1px solid #568181;border-radius:4px;color:white;padding:0 5px}
+#lightSettings label:last-child{flex:1;min-width:135px}
+#sunEV{flex:1;min-width:45px;width:60px;accent-color:#ffc385}
+#evRead{font:12px monospace;min-width:50px;text-align:right}

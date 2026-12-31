@@ -21,22 +21,38 @@ export const rgb=xyz.map(([x,y,z],i)=>[
   .0557*x-.204*y+1.057*z
 ].map(c=>c*solar[i]/Y));
 
-export function traceSpectrum(nodes,eye,ms,city){
+// Ångström law. The optical depth is a user-selected scenario, not EC data.
+export const defaultAOD=.035;
+const angstrom=spectrum.map(nm=>(nm/550)**-1.3);
+
+export function traceSpectrum(nodes,eye,ms,city,aod=defaultAOD){
   const anchors=bands.flatMap(b=>[b.nm,b.limit]);
   const angles=skyAngles(nodes,eye,-2880,12800,anchors);
   const heights=Float64Array.from(angles);
   const width=spectrum.length;
   const alt=new Float64Array(width*angles.length).fill(NaN);
-  const flux=new Float32Array(alt.length);
+  const molecular=new Float32Array(alt.length);
+  const aerosol=new Float32Array(alt.length);
   for(const [i,nm] of spectrum.entries()){
-    const trace=rayTable(nodes,eye,nm,true),k=extinctionAt(nm);
+    const trace=rayTable(nodes,eye,nm,true,true),k=extinctionAt(nm);
     for(let j=0;j<angles.length;j++){
       const ray=trace(angles[j]);
       if(!ray) continue;
       alt[j*width+i]=ray.alt;
-      flux[j*width+i]=Math.exp(-k*ray.column);
+      molecular[j*width+i]=Math.exp(-k*ray.column);
+      aerosol[j*width+i]=ray.aerosolMass*angstrom[i];
     }
   }
+  const table={heights,alt,molecular,aerosol,flux:new Float32Array(alt.length)};
+  applyAerosol(table,ms,city,aod);
+  return table;
+}
+
+export function applyAerosol(table,ms,city,aod){
+  const {heights,alt,flux,molecular,aerosol}=table;
+  const width=spectrum.length;
+  for(let i=0;i<flux.length;i++)flux[i]=molecular[i]*Math.exp(-aod*aerosol[i]);
+  const angles=Array.from(heights);
   // Only a spectral contact, not a test of human perception. Exclude
   // every sampled longer wavelength from the upper cap, including red.
   const contacts=bands.map(({nm,limit})=>{
@@ -50,7 +66,7 @@ export function traceSpectrum(nodes,eye,ms,city){
     });
     return findContact(rows,ms,city,0);
   });
-  return {heights,alt,flux,contacts};
+  table.contacts=contacts;
 }
 
 // Frame the selected wavelength even after the 550 nm image disappears.
