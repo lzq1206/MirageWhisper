@@ -21,7 +21,7 @@ export const rgb=xyz.map(([x,y,z],i)=>[
   .0557*x-.204*y+1.057*z
 ].map(c=>c*solar[i]/Y));
 
-// Ångström law. The optical depth is a user-selected scenario, not EC data.
+// Ångström law. CAMS supplies column AOD, not the wavelength exponent.
 export const defaultAOD=.035;
 const angstrom=spectrum.map(nm=>(nm/550)**-1.3);
 
@@ -43,7 +43,7 @@ export function traceSpectrum(nodes,eye,ms,city,aod=defaultAOD){
       aerosol[j*width+i]=ray.aerosolMass*angstrom[i];
     }
   }
-  const table={heights,alt,molecular,aerosol,flux:new Float32Array(alt.length)};
+  const table={heights,alt,molecular,aerosol,flux:new Float64Array(alt.length)};
   applyAerosol(table,ms,city,aod);
   return table;
 }

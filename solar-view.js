@@ -1,5 +1,5 @@
 import {diffuseLight,shoulder,skyLight} from './sunlight.mjs';
-import {bands,extent,spectralLine,applyAerosol} from './spectrum.mjs';
+import {bands,extent,spectralLine,applyAerosol,defaultAOD} from './spectrum.mjs';
 import {atmosphere,sunPosition} from './solar-rays.mjs';
 
 import {sampleSky,findContact,framing,raysAt,chord,horizonAltitude} from './solar-scope.mjs';
@@ -41,10 +41,26 @@ export function showSolar(day,mode,city,demo,report){
   const ms=Date.parse(day.day+'T'+event.time+':00+08:00');
   // For demo data only, derive standard pressures at the synthetic levels.
   const data=demo?{...sample,pressures:sample.points.map(p=>1013.25*(1-p.z/44330)**5.255)}:sample;
-  scene={ms,data,city,report,layer:event.layer,rising:mode==='sunrise',demo};
+  const forecast=demo?{reason:'演示剖面'}:event.aod??{reason:'预报不可用'};
+  get('aod').value='auto';
+  scene={ms,data,city,report,forecast,eventTime:day.day.slice(5)+' '+event.time,layer:event.layer,rising:mode==='sunrise',demo};
   canvas.hidden=false;
   get('vacuum').checked=false;
   rebuild();
+}
+
+function selectedAOD(){
+  const {forecast,eventTime,demo}=scene;
+  const auto=get('aod').value==='auto';
+  const value=auto?(forecast.value??defaultAOD):Number(get('aod').value);
+  const read=get('aodRead');
+  const source=demo?'演示':forecast.value==null?'CAMS '+forecast.reason:
+    'CAMS 全球'+(forecast.interpolated?'插值':'预报');
+  const label=auto?(forecast.value==null?' · 清透假设':''):' · 手动对照';
+  read.dataset.fallback=String(auto && forecast.value==null);
+  read.textContent='AOD₅₅₀ '+value.toFixed(3)+label+' ｜ '+eventTime+' · '+source+
+    (!auto && forecast.value!=null?' '+forecast.value.toFixed(3):'');
+  return value;
 }
 
 function rebuild(changed=false){
@@ -55,6 +71,7 @@ function rebuild(changed=false){
   scene.enhanced=false;
   scene.interacted=false;
   const {data,layer,demo}=scene;
+  const aod=selectedAOD();
   const eye=Number(get('eyeHeight').value);
   const nodes=atmosphere(data,eye);
   get('sunControls').hidden=canvas.hidden=!nodes;
@@ -79,12 +96,12 @@ function rebuild(changed=false){
   scene.report(scene.peak,eye,changed);
 
   scene.contacts=[scene.peak,null,null];
-  scene.status='三波段预览 · 正在追迹 81 个波长';
+  scene.status='三波段预览（未计气溶胶）· 正在追迹 81 个波长';
   syncControls();
   seek(scene.peak?.seconds??wholeTime());
   const failed=()=>{
     cancelTrace();
-    scene.status='全光谱不可用 · 三波段预览';
+    scene.status='全光谱不可用 · 三波段预览未计气溶胶';
     syncControls();
     paint();
   };
@@ -102,7 +119,7 @@ function rebuild(changed=false){
       if(!scene.interacted)seek(scene.peak?.seconds??wholeTime());
       else paint();
     };
-    task.postMessage({nodes,eye,aod:+get('aod').value,ms:scene.ms,city:{lat:scene.city.lat,lon:scene.city.lon}});
+    task.postMessage({nodes,eye,aod,ms:scene.ms,city:{lat:scene.city.lat,lon:scene.city.lon}});
   }catch{failed();}
 }
 
@@ -172,6 +189,7 @@ function naturalImage(image,sun,scale,zero){
   }
   diffuseLight(grid,n,W/scale);
   const scatter=.085*gain*(n/W)**2;
+  let brightest=0;
   const skyExposure=(gain/1050)**.55;
   for(let y=0;y<H;y++){
     const h=(zero-y-.5)/scale;
@@ -188,6 +206,7 @@ function naturalImage(image,sun,scale,zero){
       const g=Math.max(0,radiance[k+1])*gain;
       const b=Math.max(0,radiance[k+2])*gain;
       const max=Math.max(r,g,b);
+      if(max>brightest)brightest=max;
       const white=.014*max*max/(max+10);
       const p=4*(y*W+half+x),q=p-4*(2*x+1);
       pixels[p]=pixels[q]=encode[Math.round(4096*shoulder(r+white+sky[0]*skyExposure+halo))];
@@ -196,6 +215,7 @@ function naturalImage(image,sun,scale,zero){
       pixels[p+3]=pixels[q+3]=255;
     }
   }
+  return brightest;
 }
 
 function drawImage(image,sun,scale,zero,gain){
@@ -281,12 +301,13 @@ function paint(){
     fov=Math.min(fov,Math.max(30,(peak.gap??0)*4)/3600);
   }
   const scale=W/fov,zero=H/2+center*scale;
-  const gain=scene.enhanced && range?4/Math.max(range.transmission,1e-35):65;
-  drawImage(frameData,sun,scale,zero,gain);
+  const gain=scene.enhanced && range?4/Math.max(range.transmission,1e-300):65;
+  const brightest=drawImage(frameData,sun,scale,zero,gain);
   const transmission=range?(range.transmission*100).toPrecision(3)+'%':'无直射光';
   get('spectralRead').textContent=scene.table?
     (scene.enhanced?'单色伪彩 · 自动增益，非肉眼亮度':'CIE 1931 · 81 波长')+
     '　'+band.nm+' nm '+(range?'透过率 ':'')+transmission:'';
+  get('weakSignal').hidden=!(range && brightest<.005);
   ctx.putImageData(frameData,0,0);
   if(compare){
     ctx.strokeStyle='#ffffffcc';
@@ -349,6 +370,7 @@ get('eyeHeight').onchange=()=>rebuild(true);
 get('vacuum').onchange=paint;
 new ResizeObserver(paint).observe(canvas);
 
+get('showWeak').onclick=()=>get('enhance').click();
 get('sunEV').oninput=()=>{
   const ev=+get('sunEV').value;
   get('evRead').textContent=(ev>0?'+':'')+ev+' EV';
@@ -356,7 +378,7 @@ get('sunEV').oninput=()=>{
 };
 get('aod').onchange=()=>{
   stopSolar();
-  applyAerosol(scene.table,scene.ms,scene.city,+get('aod').value);
+  applyAerosol(scene.table,scene.ms,scene.city,selectedAOD());
   scene.contacts=scene.table.contacts;
   scene.peak=scene.contacts[scene.selected];
   syncControls();

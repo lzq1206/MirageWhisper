@@ -233,3 +233,7 @@ dd{grid-row:2;font-size:17px}
 #lightSettings label:last-child{flex:1;min-width:135px}
 #sunEV{flex:1;min-width:45px;width:60px;accent-color:#ffc385}
 #evRead{font:12px monospace;min-width:50px;text-align:right}
+#aodRead{font-size:12px;line-height:1.65;margin:9px 0;color:#acdbdb;font-variant-numeric:tabular-nums}
+#aodRead[data-fallback=true]{color:#ffd699}
+#weakSignal{color:#ffd699;font-size:12px;margin:0 0 8px}
+#showWeak{color:inherit;background:transparent;margin-left:6px;padding:0 8px;border:1px solid #a88857;border-radius:4px}

@@ -1,3 +1,4 @@
+import {fetchAerosol,aerosolAt} from './aerosol.mjs';
 import {showCoast} from './coast-view.js';
 import {showSolar,stopSolar} from './solar-view.js';
 import {openCityMap,updateCityMap,focusCity} from './city-map.js';
@@ -87,6 +88,7 @@ async function fetchForecast(cities) {
   }
   const getEC = params => fetchJson(EC_URL+'?models=ecmwf_ifs025&'+params);
   const land = getEC(query(cities));
+  const aerosols=Promise.all(cities.map(city=>fetchAerosol(city)));
   const coast = cities.filter(c=>offshore[c.name]).map(c=>{
     const [lat,lon] = offshore[c.name];
     return {...c,lat,lon};
@@ -107,7 +109,7 @@ async function fetchForecast(cities) {
       return await fetchJson('./data/ifs-ml/'+name+'?run='+encodeURIComponent(nationalSummary.generatedAt));
     }catch{return null;}
   }));
-  const [cityData,airData,seaData,columns] = await Promise.all([land,air,water,model]);
+  const [cityData,airData,seaData,columns,cams] = await Promise.all([land,air,water,model,aerosols]);
   const marine = new Map();
   coast.forEach((point,i)=>{
     const data = [airData].flat()[i];
@@ -119,6 +121,11 @@ async function fetchForecast(cities) {
   });
   return [cityData].flat().map((data,i)=>{
     const row = fromEC(cities[i],data,null,columns[i]?.land);
+    // The observer is on land, even for cities with a separate marine profile.
+    for(const day of row.daily)for(const phase of ['sunrise','sunset']){
+      const event=day[phase];
+      event.aod=aerosolAt(cams[i],day.day,event.time);
+    }
     const ocean = marine.get(row.city.id);
     if (!ocean) {
       if (row.city.coastal) row.daily = row.daily.map(day=>({...day,daytime:{...day.daytime,score:null,best:null,hits:[]}}));

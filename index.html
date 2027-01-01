@@ -53,9 +53,10 @@
 <button id="natural" aria-pressed="true">自然色</button><button id="enhance" aria-pressed="false" disabled>光谱增强</button>
 </div>
 <div id="lightSettings">
-<label>气溶胶假设 <select id="aod" disabled><option value="0">无气溶胶</option><option value="0.035" selected>清透</option><option value="0.06">略浑浊</option></select></label>
+<label>气溶胶 <select id="aod" disabled><option value="auto" selected>自动预报</option><option value="0">无气溶胶</option><option value="0.035">清透</option><option value="0.06">略浑浊</option></select></label>
 <label>曝光 <input type="range" id="sunEV" min="-2" max="2" step="0.5" value="0" disabled><output id="evRead">0 EV</output></label>
 </div>
+<div id="aodRead" aria-live="polite"></div>
 <div class="spectralStops" role="group" aria-label="波长定格">
 <button id="peak"><b>绿光</b> 550 nm<small>计算中</small></button>
 <button id="bluePeak" disabled><b>蓝光</b> 450 nm<small>计算中</small></button>
@@ -63,13 +64,14 @@
 </div>
 <div id="contactInfo" aria-live="polite"></div>
 <div id="spectralRead"></div>
+<div id="weakSignal" hidden>直射光极弱 <button id="showWeak">增强查看轮廓</button></div>
 <div class="sunHead"><button id="limbZoom" hidden>放大光弧</button><button id="slow">慢放 ×0.25</button><button id="whole">看完整日面</button></div>
 <div class="sunHead"><button id="solarPlay">播放 ×20</button><button id="sunReset">预报时刻</button><label><input type="checkbox" id="vacuum"> 无折射对照</label></div>
 <input id="solarSeconds" aria-label="相对日出或日落秒数" type="range" min="-300" max="300" step="0.1" value="0">
 <div class="sunScale"><span>提前 5 分钟</span><span>预报时刻</span><span>推后 5 分钟</span></div>
 </div>
 <div id="scopeInfo"></div><div id="sunReadout"></div><div id="airData"></div>
-<details><summary>如何理解光谱和定格</summary>自然色按 380–780 nm 每 5 nm 追迹，使用 5772 K 黑体近似太阳光谱、瑞利散射、气溶胶消光和 CIE 1931 标准观察者配色函数。气溶胶为假设情景，550 nm 垂直光学厚度分别设为 0、0.035（清透）和 0.06（略浑浊），不代表现场实测。切换情景会更新透过率和定格候选。曝光只改变自然色的显示，天空和光晕为示意。光谱增强仅展示所选单一波长的自动增益伪彩影像，微弱信号不代表肉眼可见。<br>在预报时刻前后各 5 分钟内每 0.1 秒搜索一次。绿、蓝、紫定格分别寻找 550、450、410 nm 上方光弧，不含 580、490、435 nm 及更长波长的直接日光。优先定位分离或悬空光弧，再比较透射通量。各波长可能连续过渡，定格不等于出现独立闪光。透过率为当前所选波长日面光线的最大值。<br>全国地图仍按 650、550、450 nm 快速筛选，绿色表示模型检出分离绿像或悬空绿弧，候选时刻可能与光谱定格不同。使用最近整点的气温、气压和湿度剖面，假定沿途大气水平一致，地表为光滑球面。未计云、臭氧吸收、湍流和具体仪器响应。</details>
+<details><summary>如何理解光谱和定格</summary>自然色按 380–780 nm 每 5 nm 追迹，使用 5772 K 黑体近似太阳光谱、瑞利散射、气溶胶消光和 CIE 1931 标准观察者配色函数。自动预报使用 CAMS 全球模式的 550 nm 整层气溶胶光学厚度（AOD），按北京时间插值到日出或日落，前后 5 分钟共用该值。约 45 km 网格，预报约 5 天，缺测时采用清透假设 0.035。手动对照可选 0、0.035 和 0.06。气溶胶垂直分布和波长依赖仍为假设，沿途实际能见度可能不同。切换情景会更新透过率和定格候选。曝光只改变自然色的显示，天空和光晕为示意。光谱增强仅展示所选单一波长的自动增益伪彩影像，微弱信号不代表肉眼可见。<br>在预报时刻前后各 5 分钟内每 0.1 秒搜索一次。绿、蓝、紫定格分别寻找 550、450、410 nm 上方光弧，不含 580、490、435 nm 及更长波长的直接日光。优先定位分离或悬空光弧，再比较透射通量。各波长可能连续过渡，定格不等于出现独立闪光。透过率为当前所选波长日面光线的最大值。<br>全国地图仍按 650、550、450 nm 快速筛选，绿色表示模型检出分离绿像或悬空绿弧，候选时刻可能与光谱定格不同。使用最近整点的气温、气压和湿度剖面，假定沿途大气水平一致，地表为光滑球面。未计云、臭氧吸收、湍流和具体仪器响应。</details>
 </div></div></div>
 <p id="advice"></p><p class="warning">观日安全　请勿直视太阳或通过未安装合规太阳滤镜的相机、望远镜观日。</p>
 </section>
@@ -119,7 +121,7 @@
 <p>上蜃景权重和逆温筛选阈值均为本站经验设定，未经观测样本校准。ECMWF IFS 格点无法解析米级薄层。距地高度近似为位势高度减格点海拔，灰色表示缺测或超出采样范围。方位按 NOAA 近似公式、平坦地平线及天顶距 90.833° 计算，未考虑地形与异常折射。</p>
 <p><a href="https://cloudatlas.wmo.int/en/mirage.html">WMO · 蜃景</a>　<a href="https://cloudatlas.wmo.int/en/green-flash.html">WMO · 绿闪</a>　<a href="https://aty.sdsu.edu/papers/Zenit/glance.html">A. T. Young · 绿闪分类</a>　<a href="https://aty.sdsu.edu/reading.html#mock">Young 等（1997）· 模拟蜃景</a>　<a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA · 太阳位置</a></p>
 </details>
-<footer>北京时间 UTC+8　/　天气数据来自 <a href="https://open-meteo.com/en/docs/ecmwf-api">Open-Meteo · ECMWF IFS 0.25°</a> 与 <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine</a>　/　指数仅用于筛选条件，不代表发生概率。</footer>
+<footer>北京时间 UTC+8　/　天气数据来自 <a href="https://open-meteo.com/en/docs/ecmwf-api">Open-Meteo · ECMWF IFS 0.25°</a> 与 <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine</a>　/　气溶胶 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo · CAMS Global</a>（Copernicus CAMS / CAMS ENSEMBLE）　/　指数仅用于筛选条件，不代表发生概率。</footer>
 </main>
 <script src="vendor/maplibre-gl.js"></script>
 <script type="module" src="app.js"></script>
